@@ -141,17 +141,18 @@
   </div>
   <script type="module">
     const h = "https://";
-    const cdn = h + "cdn." + "jsdelivr.net/npm/";
-    const MP_BASE = cdn + "@mediapipe/tasks-vision@0.10.14";
+    const cdnHost = "cdn." + "jsdelivr.net";
+    const MP_BASE = h + cdnHost + "/npm/@mediapipe/tasks-vision@0.10.14";
+    const ZIP_URL = h + cdnHost + "/npm/jszip@3.10.1/+esm";
     const gHost = "storage." + "googleapis.com";
     const gPath = "/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
     const MODEL_URL = h + gHost + gPath;
 
     const [{ FaceLandmarker, FilesetResolver }, jszipMod] = await Promise.all([
       import(MP_BASE + "/+esm"),
-      import(cdn + "jszip@3.10.1/+esm")
+      import(ZIP_URL)
     ]);
-    const JSZip = jszipMod.default;
+    const JSZip = jszipMod.default || jszipMod;
 
     const video = document.getElementById("webcam");
     const statusText = document.getElementById("status");
@@ -172,7 +173,7 @@
     const optRoll = document.getElementById("opt-roll");
     [optScale, optY, optMove, optRoll].forEach(el => {
       el.addEventListener("input", () => {
-        document.getElementById("val-" + el.id.split("-").at(1)).textContent = el.value;
+        document.getElementById("val-" + el.id.split("-")[1]).textContent = el.value;
       });
     });
 
@@ -185,32 +186,44 @@
     let offsetX = 0, offsetY = 0, offsetRoll = 0, rawX = 0, rawY = 0, rawRoll = 0;
     let curX = 0, curY = 0, curRoll = 0, curEyeL = 1, curEyeR = 1, curMouthX = 1, curMouthY = 0.15;
 
-    const sjisDecoder = new TextDecoder("shift-jis");
-    const decodeZipFilename = (bytes) => {
-      try { return sjisDecoder.decode(bytes); }
-      catch { return new TextDecoder("utf-8").decode(bytes); }
-    };
+    function decodeZipFilename(bytes) {
+      try {
+        return new TextDecoder("shift-jis").decode(bytes);
+      } catch (e) {
+        return new TextDecoder("utf-8").decode(bytes);
+      }
+    }
 
-    zipBtn.addEventListener("click", () => zipInput.click());
+    zipBtn.addEventListener("click", () => {
+      zipInput.value = "";
+      zipInput.click();
+    });
 
     zipInput.addEventListener("change", async (e) => {
-      const file = e.target.files.at(0);
+      const file = e.target.files[0];
       if (!file) return;
-      statusText.textContent = "ZIPを解析中...";
+      statusText.textContent = "ZIPを展開中...";
       try {
-        const zip = await JSZip.loadAsync(file, { decodeFileName: decodeZipFilename });
+        const buf = await file.arrayBuffer();
+        const zip = await JSZip.loadAsync(buf, { decodeFileName: decodeZipFilename });
         const folderMap = new Map();
 
-        for (const path of Object.keys(zip.files).sort()) {
+        const allPaths = Object.keys(zip.files).sort();
+        for (const path of allPaths) {
           const entry = zip.files[path];
           if (entry.dir || !path.toLowerCase().endsWith(".png")) continue;
           const parts = path.split("/");
-          const folder = parts.length >= 2 ? parts.at(-2) : "ルート";
-          const name = parts.at(-1);
+          const folder = parts.length >= 2 ? parts[parts.length - 2] : "ルート";
+          const name = parts[parts.length - 1];
           if (/(km|kt|kw)\d+\.png$/i.test(name)) continue;
 
           if (!folderMap.has(folder)) folderMap.set(folder, []);
           folderMap.get(folder).push({ name, entry });
+        }
+
+        if (folderMap.size === 0) {
+          statusText.textContent = "ZIP内にPNG画像が見つかりませんでした";
+          return;
         }
 
         const getPriority = (f) => {
@@ -233,7 +246,8 @@
           for (const it of items) {
             const prefix = it.name.replace(/\.png$/i, "").replace(/[a-zA-Z]+$/, "") || it.name;
             if (!groups[prefix]) groups[prefix] = [];
-            const url = URL.createObjectURL(await it.entry.async("blob"));
+            const blob = await it.entry.async("blob");
+            const url = URL.createObjectURL(blob);
             groups[prefix].push({ name: it.name, url });
           }
           const prefixes = Object.keys(groups);
@@ -247,7 +261,7 @@
             mode: isEye ? "eye" : (isMouth ? "mouth" : "none"),
             groups,
             prefixes,
-            selectedPrefix: prefixes.at(0),
+            selectedPrefix: prefixes[0],
             lastIdx: -1
           });
         }
@@ -257,9 +271,10 @@
         zipLayersEl.style.display = "block";
         useZipAvatar = true;
         settingsPanel.style.display = "block";
-        statusText.textContent = "読み込み完了！右の⚙設定パネルでパーツや大きさを調整できます";
+        statusText.textContent = `読み込み完了！（${folderLayers.length}フォルダ検出）`;
       } catch (err) {
         statusText.textContent = "ZIPエラー: " + err.message;
+        console.error(err);
       }
     });
     function rebuildLayers() {
@@ -271,7 +286,7 @@
         img.className = "avatar-layer";
         img.style.display = layer.visible ? "block" : "none";
         const frames = layer.groups[layer.selectedPrefix] || [];
-        if (frames.length > 0) img.src = frames.at(0).url;
+        if (frames.length > 0) img.src = frames[0].url;
         layer.imgEl = img;
         layer.lastIdx = -1;
         zipLayersEl.appendChild(img);
@@ -299,8 +314,8 @@
         upBtn.textContent = "▲";
         upBtn.disabled = idx === 0;
         upBtn.addEventListener("click", () => {
-          const prev = folderLayers.at(idx - 1);
-          folderLayers[idx - 1] = folderLayers.at(idx);
+          const prev = folderLayers[idx - 1];
+          folderLayers[idx - 1] = folderLayers[idx];
           folderLayers[idx] = prev;
           rebuildLayers();
         });
@@ -310,8 +325,8 @@
         downBtn.textContent = "▼";
         downBtn.disabled = idx === folderLayers.length - 1;
         downBtn.addEventListener("click", () => {
-          const next = folderLayers.at(idx + 1);
-          folderLayers[idx + 1] = folderLayers.at(idx);
+          const next = folderLayers[idx + 1];
+          folderLayers[idx + 1] = folderLayers[idx];
           folderLayers[idx] = next;
           rebuildLayers();
         });
@@ -333,7 +348,7 @@
           layer.selectedPrefix = selPart.value;
           layer.lastIdx = -1;
           const f = layer.groups[layer.selectedPrefix];
-          if (f && f.length > 0) img.src = f.at(0).url;
+          if (f && f.length > 0) img.src = f[0].url;
         });
 
         const selMode = document.createElement("select");
@@ -399,12 +414,12 @@
         const results = faceLandmarker.detectForVideo(video, performance.now());
 
         if (results.faceLandmarks.length > 0 && results.faceBlendshapes.length > 0) {
-          const lm = results.faceLandmarks.at(0);
-          const bs = results.faceBlendshapes.at(0).categories;
+          const lm = results.faceLandmarks[0];
+          const bs = results.faceBlendshapes[0].categories;
           let eyeL = 0, eyeR = 0, jaw = 0, smL = 0, smR = 0, puck = 0;
 
           for (let i = 0; i < bs.length; i++) {
-            const item = bs.at(i);
+            const item = bs[i];
             const c = item.categoryName, s = item.score;
             if (c === "eyeBlinkLeft") eyeL = s;
             else if (c === "eyeBlinkRight") eyeR = s;
@@ -419,7 +434,7 @@
           const baseScale = parseFloat(optScale.value);
           const baseY = parseFloat(optY.value);
 
-          const pL = lm.at(33), pR = lm.at(263), nose = lm.at(1);
+          const pL = lm[33], pR = lm[263], nose = lm[1];
           rawRoll = -Math.atan2(pR.y - pL.y, pR.x - pL.x) * 57.2958 * rollSens;
           rawX = (0.5 - nose.x) * moveSens;
           rawY = (nose.y - 0.5) * (moveSens * 0.75);
@@ -434,7 +449,7 @@
             const openVal = Math.min(1, jaw * 1.6);
 
             for (let i = 0; i < folderLayers.length; i++) {
-              const l = folderLayers.at(i);
+              const l = folderLayers[i];
               if (!l.visible || l.mode === "none") continue;
               const frames = l.groups[l.selectedPrefix];
               if (!frames || frames.length <= 1) continue;
@@ -443,7 +458,7 @@
               const fIdx = Math.min(frames.length - 1, Math.floor(ratio * frames.length));
               if (fIdx !== l.lastIdx) {
                 l.lastIdx = fIdx;
-                l.imgEl.src = frames.at(fIdx).url;
+                l.imgEl.src = frames[fIdx].url;
               }
             }
           } else {
