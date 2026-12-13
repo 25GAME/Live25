@@ -2,13 +2,14 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <title>Canvas高速描画版 Live2D風トラッキング</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>口ブレ補正付き Live2D風トラッキング</title>
   <style>
     body {
       margin: 0; display: flex; flex-direction: column; align-items: center;
       justify-content: flex-start; padding-top: 4vh; height: 100vh;
       box-sizing: border-box; background-color: #1e1e2e; color: #fff;
-      font-family: sans-serif; overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif; overflow: hidden;
     }
     #stage-wrapper {
       position: relative; width: 340px; height: 380px;
@@ -43,19 +44,19 @@
       width: 32px; height: 18px; background-color: #ff8fa3;
       border-radius: 50%; position: absolute; bottom: -5px; left: 7px;
     }
-    /* 高速合成用の1枚Canvas */
     #avatar-canvas {
       width: 100%; height: 100%; object-fit: contain;
       display: none; pointer-events: none;
     }
     .controls {
       margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px;
-      justify-content: center; z-index: 20;
+      justify-content: center; z-index: 20; padding: 0 10px;
     }
     .btn {
-      padding: 7px 14px; font-size: 12px; font-weight: bold;
+      padding: 8px 14px; font-size: 12px; font-weight: bold;
       border: none; border-radius: 20px; cursor: pointer;
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      -webkit-tap-highlight-color: transparent;
     }
     #pause-btn { background-color: #89b4fa; color: #1e1e2e; }
     #pause-btn.paused { background-color: #a6e3a1; }
@@ -63,8 +64,8 @@
     #zip-btn { background-color: #f9e2af; color: #1e1e2e; }
     #settings-btn { background-color: #fab387; color: #1e1e2e; }
     #settings-panel {
-      position: fixed; top: 12px; right: 12px; width: 290px; max-height: 82vh;
-      background-color: rgba(24, 24, 37, 0.95); border: 1px solid #45475a;
+      position: fixed; top: 10px; right: 10px; width: 290px; max-height: 78vh;
+      background-color: rgba(24, 24, 37, 0.96); border: 1px solid #45475a;
       border-radius: 12px; padding: 12px; box-sizing: border-box;
       overflow-y: auto; z-index: 30; display: none; font-size: 12px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
@@ -78,7 +79,7 @@
       margin-bottom: 6px; gap: 6px;
     }
     .slider-row label { flex: 1; color: #cdd6f4; }
-    .slider-row input[type="range"] { width: 110px; }
+    .slider-row input[type="range"] { width: 105px; }
     .slider-row span { width: 34px; text-align: right; color: #a6adc8; }
     .layer-item {
       background-color: #313244; border-radius: 8px; padding: 6px 8px;
@@ -91,12 +92,12 @@
     }
     .mini-btn {
       background: #45475a; color: #fff; border: none; border-radius: 4px;
-      padding: 2px 6px; cursor: pointer; font-size: 11px;
+      padding: 3px 7px; cursor: pointer; font-size: 11px;
     }
     .layer-bottom { display: flex; gap: 4px; }
     .layer-bottom select {
       background: #1e1e2e; color: #fff; border: 1px solid #585b70;
-      border-radius: 4px; padding: 2px; font-size: 11px; flex: 1;
+      border-radius: 4px; padding: 3px; font-size: 11px; flex: 1;
     }
     #webcam { display: none; }
     #status {
@@ -126,13 +127,17 @@
     <input type="file" id="zip-input" accept=".zip" style="display:none">
   </div>
   <div id="status">AIモデルを読み込み中...</div>
-  <video id="webcam" autoplay playsinline></video>
+  <video id="webcam" autoplay playsinline muted></video>
+
   <div id="settings-panel">
-    <h3>📏 全体調整スライダー</h3>
+    <h3>📏 全体＆口ブレ補正スライダー</h3>
     <div class="slider-row"><label>大きさ倍率</label><input type="range" id="opt-scale" min="0.4" max="2.2" step="0.05" value="1.0"><span id="val-scale">1.0</span></div>
     <div class="slider-row"><label>上下位置</label><input type="range" id="opt-y" min="-150" max="150" step="5" value="0"><span id="val-y">0</span></div>
     <div class="slider-row"><label>移動感度</label><input type="range" id="opt-move" min="0" max="250" step="10" value="120"><span id="val-move">120</span></div>
     <div class="slider-row"><label>首かしげ感度</label><input type="range" id="opt-roll" min="0" max="2.0" step="0.1" value="1.0"><span id="val-roll">1.0</span></div>
+    <div class="slider-row"><label>👄 口ブレ補正</label><input type="range" id="opt-msmooth" min="0.1" max="1.0" step="0.05" value="0.35"><span id="val-msmooth">0.35</span></div>
+    <div class="slider-row"><label>🔇 口の遊び</label><input type="range" id="opt-mdead" min="0.0" max="0.4" step="0.02" value="0.12"><span id="val-mdead">0.12</span></div>
+
     <h3 style="margin-top:12px;">🗂 ZIPレイヤー設定（上が奥／下が手前）</h3>
     <div id="layer-list"><div style="color:#a6adc8;">ZIPを読み込むとここに一覧が出ます</div></div>
   </div>
@@ -170,7 +175,10 @@
     const optY = document.getElementById("opt-y");
     const optMove = document.getElementById("opt-move");
     const optRoll = document.getElementById("opt-roll");
-    [optScale, optY, optMove, optRoll].forEach(el => {
+    const optMsmooth = document.getElementById("opt-msmooth");
+    const optMdead = document.getElementById("opt-mdead");
+
+    [optScale, optY, optMove, optRoll, optMsmooth, optMdead].forEach(el => {
       el.addEventListener("input", () => {
         document.getElementById("val-" + el.id.split("-")[1]).textContent = el.value;
       });
@@ -185,13 +193,13 @@
     let offsetX = 0, offsetY = 0, offsetRoll = 0, rawX = 0, rawY = 0, rawRoll = 0;
     let targetX = 0, targetY = 0, targetRoll = 0;
     let curX = 0, curY = 0, curRoll = 0, curEyeL = 1, curEyeR = 1, curMouthX = 1, curMouthY = 0.15;
+    let smoothJaw = 0; // 口のブレを吸収する滑らか値
     let frameSkip = 0;
     function decodeZipFilename(bytes) {
       try { return new TextDecoder("shift-jis").decode(bytes); }
       catch (e) { return new TextDecoder("utf-8").decode(bytes); }
     }
 
-    // 選択された種類の画像セットをメモリ上のImageオブジェクトとして事前準備（チラつきゼロ化）
     async function preloadGroupImages(layer) {
       const frames = layer.groups[layer.selectedPrefix] || [];
       for (const item of frames) {
@@ -211,7 +219,6 @@
       needRedraw = true;
     }
 
-    // Canvasに全レイヤーを一括合成描画（ブラウザのDOM再計算をゼロにする）
     function renderCanvas() {
       if (!useZipAvatar || !needRedraw) return;
       needRedraw = false;
@@ -236,7 +243,7 @@
     zipInput.addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      isBusy = true; // ZIP展開中はAIを一時停止してフリーズを防ぐ
+      isBusy = true;
       statusText.textContent = "ZIPを展開中（AI一時停止中）...";
       await new Promise(r => setTimeout(r, 30));
 
@@ -304,11 +311,11 @@
         needRedraw = true;
         renderCanvas();
         settingsPanel.style.display = "block";
-        statusText.textContent = "準備完了！滑らかCanvasモードで稼働中";
+        statusText.textContent = "準備完了！口ブレ補正も⚙設定から調整できます";
       } catch (err) {
         statusText.textContent = "ZIPエラー: " + err.message;
       } finally {
-        isBusy = false; // AI再開
+        isBusy = false;
       }
     });
 
@@ -406,7 +413,7 @@
           outputFaceBlendshapes: true, runningMode: "VIDEO", numFaces: 1
         });
         const stream = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 192 }, height: { ideal: 144 }, frameRate: { ideal: 20, max: 24 } }
+          video: { facingMode: "user", width: { ideal: 240 }, height: { ideal: 180 }, frameRate: { ideal: 24, max: 30 } }
         });
         video.srcObject = stream;
         video.addEventListener("loadeddata", () => {
@@ -424,8 +431,7 @@
     function predictWebcam() {
       if (isPaused) return;
 
-      // AI認識は3フレームに1回だけ実行してCPU負荷を激減させる
-      frameSkip = (frameSkip + 1) % 3;
+      frameSkip = (frameSkip + 1) % 2; // 2フレームに1回AI更新（iPhoneなら余裕で快適）
       if (!isBusy && frameSkip === 0 && video.currentTime !== lastVideoTime) {
         lastVideoTime = video.currentTime;
         const results = faceLandmarker.detectForVideo(video, performance.now());
@@ -446,6 +452,12 @@
             else if (c === "mouthPucker") puck = s;
           }
 
+          // 口のデッドゾーン（遊び）＆ブレ補正フィルター
+          const deadZone = parseFloat(optMdead.value);
+          const mSmooth = parseFloat(optMsmooth.value);
+          const cleanJaw = jaw < deadZone ? 0 : (jaw - deadZone) / (1 - deadZone);
+          smoothJaw = lerp(smoothJaw, cleanJaw, mSmooth);
+
           const moveSens = parseFloat(optMove.value);
           const rollSens = parseFloat(optRoll.value);
           const pL = lm[33], pR = lm[263], nose = lm[1];
@@ -460,7 +472,7 @@
 
           if (useZipAvatar) {
             const blinkVal = Math.min(1, Math.max(eyeL, eyeR) * 1.5);
-            const openVal = Math.min(1, jaw * 1.6);
+            const openVal = Math.min(1, smoothJaw * 1.6);
 
             for (let i = 0; i < folderLayers.length; i++) {
               const l = folderLayers[i];
@@ -481,7 +493,7 @@
             curEyeR = Math.max(0.1, 1 - eyeL * 1.3);
             const sm = (smL + smR) * 0.5;
             curMouthX = Math.max(0.5, 1 + sm * 0.6 - puck * 0.5);
-            curMouthY = Math.max(0.15, jaw * 1.8);
+            curMouthY = Math.max(0.15, smoothJaw * 1.8);
             document.getElementById("right-eye").style.transform = `scaleY(${curEyeR.toFixed(3)})`;
             document.getElementById("left-eye").style.transform = `scaleY(${curEyeL.toFixed(3)})`;
             const mEl = document.getElementById("default-mouth");
@@ -491,12 +503,11 @@
         }
       }
 
-      // 移動と傾きだけは毎フレーム（60fps）滑らかに補間して動かす
       const baseScale = parseFloat(optScale.value);
       const baseY = parseFloat(optY.value);
-      curX = lerp(curX, targetX, 0.28);
-      curY = lerp(curY, targetY + baseY, 0.28);
-      curRoll = lerp(curRoll, targetRoll, 0.28);
+      curX = lerp(curX, targetX, 0.3);
+      curY = lerp(curY, targetY + baseY, 0.3);
+      curRoll = lerp(curRoll, targetRoll, 0.3);
       stageEl.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0) rotate(${curRoll.toFixed(1)}deg) scale(${baseScale})`;
 
       requestAnimationFrame(predictWebcam);
