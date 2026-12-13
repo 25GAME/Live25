@@ -2,15 +2,22 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <title>軽量化版：HTML図形でLive2D風トラッキング</title>
+  <title>立ち絵ZIP対応 Live2D風トラッキング</title>
+  <!-- ZIP解凍用ライブラリ JSZip -->
+<script>
+  const s = document.createElement("script");
+  s.src = "https://" + "cdnjs." + "https://cloudflare.com";
+  document.head.appendChild(s);
+</script>
+
   <style>
-        body {
+    body {
       margin: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: flex-start; /* ど真ん中(center)から上揃えに変更 */
-      padding-top: 8vh;            /* 上からの位置調整（数字を大きくすると下に下がります） */
+      justify-content: flex-start;
+      padding-top: 5vh;
       height: 100vh;
       box-sizing: border-box;
       background-color: #1e1e2e;
@@ -19,11 +26,21 @@
       overflow: hidden;
     }
 
+    /* キャラクター表示エリア */
+    #avatar-stage {
+      width: 320px;
+      height: 360px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+    }
 
-    /* キャラクターの土台（transitionを消してラグを解消） */
-    #face {
-      width: 240px;
-      height: 260px;
+    /* デフォルト図形キャラ */
+    #default-face {
+      width: 220px;
+      height: 240px;
       background-color: #ffe0bd;
       border-radius: 45% 45% 50% 50%;
       position: relative;
@@ -32,129 +49,111 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-      will-change: transform;
     }
-
-    /* 目のコンテナ */
-    .eyes {
-      display: flex;
-      gap: 50px;
-      margin-bottom: 30px;
-    }
-
-    /* 目（まばたき） */
+    .eyes { display: flex; gap: 46px; margin-bottom: 28px; }
     .eye {
-      width: 32px;
-      height: 42px;
-      background-color: #222;
-      border-radius: 50%;
-      position: relative;
-      will-change: transform;
+      width: 30px; height: 40px; background-color: #222;
+      border-radius: 50%; position: relative;
     }
-
-    /* 目のハイライト */
     .eye::after {
-      content: "";
-      width: 10px;
-      height: 10px;
-      background-color: #fff;
-      border-radius: 50%;
-      position: absolute;
-      top: 6px;
-      left: 6px;
+      content: ""; width: 9px; height: 9px; background-color: #fff;
+      border-radius: 50%; position: absolute; top: 6px; left: 6px;
     }
-
-    /* 口（あいうえお・笑顔対応＋舌の枠） */
-    #mouth {
-      width: 50px;
-      height: 32px;
-      background-color: #9e2a2b;
-      border-radius: 15px 15px 30px 30px;
-      transform: scale(1, 0.15);
-      overflow: hidden;
-      position: relative;
-      will-change: transform;
+    #default-mouth {
+      width: 46px; height: 30px; background-color: #9e2a2b;
+      border-radius: 15px 15px 30px 30px; transform: scale(1, 0.15);
+      overflow: hidden; position: relative;
     }
-
-    /* 口の中の舌 */
     #tongue {
-      width: 34px;
-      height: 20px;
-      background-color: #ff8fa3;
-      border-radius: 50%;
+      width: 32px; height: 18px; background-color: #ff8fa3;
+      border-radius: 50%; position: absolute; bottom: -5px; left: 7px;
+    }
+
+    /* ZIP立ち絵レイヤー（すべて同じ位置に重ねる） */
+    #zip-layers {
       position: absolute;
-      bottom: -6px;
-      left: 8px;
+      inset: 0;
+      display: none;
+    }
+    .avatar-layer {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      object-fit: contain;
+      pointer-events: none;
     }
 
-    /* コントロールボタン */
+    /* 操作ボタン群 */
     .controls {
-      margin-top: 24px;
+      margin-top: 16px;
       display: flex;
-      gap: 12px;
-      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      z-index: 10;
     }
-
-    #pause-btn {
-      padding: 8px 20px;
-      font-size: 14px;
+    .btn {
+      padding: 8px 16px;
+      font-size: 13px;
       font-weight: bold;
       border: none;
       border-radius: 20px;
-      background-color: #89b4fa;
-      color: #1e1e2e;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
     }
+    #pause-btn { background-color: #89b4fa; color: #1e1e2e; }
+    #pause-btn.paused { background-color: #a6e3a1; }
+    #zip-btn { background-color: #f9e2af; color: #1e1e2e; }
+    #reset-btn { background-color: #cba6f7; color: #1e1e2e; }
 
-    #pause-btn.paused {
-      background-color: #a6e3a1;
-    }
-
-    /* 確認用の小さなカメラ映像（さらに小さく軽量化） */
     #webcam {
-      position: fixed;
-      bottom: 12px;
-      right: 12px;
-      width: 120px;
-      border-radius: 8px;
-      transform: scaleX(-1);
-      opacity: 0.6;
+      position: fixed; bottom: 12px; right: 12px;
+      width: 110px; border-radius: 8px;
+      transform: scaleX(-1); opacity: 0.6;
     }
-
     #status {
-      margin-top: 12px;
-      font-size: 13px;
-      color: #a6adc8;
-      text-align: center;
-      padding: 0 16px;
+      margin-top: 10px; font-size: 12px; color: #a6adc8;
+      text-align: center; padding: 0 16px;
     }
   </style>
 </head>
 <body>
 
-  <!-- 図形で作った顔パーツ -->
-  <div id="face">
-    <div class="eyes">
-      <div class="eye" id="left-eye"></div>
-      <div class="eye" id="right-eye"></div>
+  <div id="avatar-stage">
+    <!-- 初期状態の図形キャラ -->
+    <div id="default-face">
+      <div class="eyes">
+        <div class="eye" id="left-eye"></div>
+        <div class="eye" id="right-eye"></div>
+      </div>
+      <div id="default-mouth"><div id="tongue"></div></div>
     </div>
-    <div id="mouth">
-      <div id="tongue"></div>
+
+    <!-- ZIP立ち絵用の重ね合わせレイヤー -->
+    <div id="zip-layers">
+      <img id="layer-back" class="avatar-layer" alt="">
+      <img id="layer-body" class="avatar-layer" alt="">
+      <img id="layer-face" class="avatar-layer" alt="">
+      <img id="layer-eyebrow" class="avatar-layer" alt="">
+      <img id="layer-eye" class="avatar-layer" alt="">
+      <img id="layer-mouth" class="avatar-layer" alt="">
+      <img id="layer-hair" class="avatar-layer" alt="">
+      <img id="layer-acc" class="avatar-layer" alt="">
     </div>
   </div>
 
   <div class="controls">
-    <button id="pause-btn" disabled>読み込み中...</button>
+    <button id="pause-btn" class="btn" disabled>読み込み中...</button>
+    <button id="reset-btn" class="btn">🎯 位置リセット</button>
+    <button id="zip-btn" class="btn">📁 立ち絵ZIPを選択</button>
+    <input type="file" id="zip-input" accept=".zip" style="display:none">
   </div>
   <div id="status">AIモデルを読み込み中...</div>
   <video id="webcam" autoplay playsinline></video>
 
   <script type="module">
     const h = "https://";
-    const cdnHost = "cdn." + "jsdelivr.net";
-    const CDN_BASE = h + cdnHost + "/npm/@mediapipe/tasks-vision@0.10.14";
-
+    const CDN_BASE = h + "cdn." + "jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
     const gHost = "storage." + "googleapis.com";
     const gPath = "/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
     const MODEL_URL = h + gHost + gPath;
@@ -164,28 +163,128 @@
     const video = document.getElementById("webcam");
     const statusText = document.getElementById("status");
     const pauseBtn = document.getElementById("pause-btn");
-    const faceEl = document.getElementById("face");
-    const leftEyeEl = document.getElementById("left-eye");
-    const rightEyeEl = document.getElementById("right-eye");
-    const mouthEl = document.getElementById("mouth");
+    const resetBtn = document.getElementById("reset-btn");
+    const zipBtn = document.getElementById("zip-btn");
+    const zipInput = document.getElementById("zip-input");
+    const stageEl = document.getElementById("avatar-stage");
+    const defaultFaceEl = document.getElementById("default-face");
+    const zipLayersEl = document.getElementById("zip-layers");
 
     let faceLandmarker;
     let lastVideoTime = -1;
     let isPaused = false;
+    let useZipAvatar = false;
 
-    // 滑らか＆低遅延にするための補間用変数
+    // 立ち絵アニメーション用フレーム配列（0:開き 〜 最後:閉じ）
+    let eyeFrames = [];
+    let mouthFrames = [];
+    let lastEyeIdx = -1;
+    let lastMouthIdx = -1;
+
+    // 位置リセット用オフセット
+    let offsetX = 0, offsetY = 0, offsetRoll = 0;
+    let rawX = 0, rawY = 0, rawRoll = 0;
     let curX = 0, curY = 0, curRoll = 0;
-    let curEyeL = 1, curEyeR = 1;
-    let curMouthX = 1, curMouthY = 0.15;
+    let curEyeL = 1, curEyeR = 1, curMouthX = 1, curMouthY = 0.15;
+    // Shift-JISのファイル名を正しくデコードする関数
+    const sjisDecoder = new TextDecoder("shift-jis");
+    function decodeZipFilename(bytes) {
+      try {
+        return sjisDecoder.decode(bytes);
+      } catch (e) {
+        return new TextDecoder("utf-8").decode(bytes);
+      }
+    }
 
-    // 一時停止（ポーズ）ボタンの切り替え処理
+    zipBtn.addEventListener("click", () => zipInput.click());
+
+    zipInput.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      statusText.textContent = "ZIPを解析中（少しお待ちください）...";
+      try {
+        const zip = await JSZip.loadAsync(file, { decodeFileName: decodeZipFilename });
+        const buckets = { back: [], body: [], face: [], eyebrow: [], eye: [], mouth: [], hair: [], acc: [] };
+
+        // ZIP内の全PNGをフォルダ名で分類
+        const entries = Object.keys(zip.files).sort();
+        for (const path of entries) {
+          const entry = zip.files[path];
+          if (entry.dir || !path.toLowerCase().endsWith(".png")) continue;
+
+          const parts = path.split("/");
+          const folder = parts.length >= 2 ? parts[parts.length - 2] : "";
+          const name = parts[parts.length - 1];
+
+          // アニメーション用の中間ファイル（km, kt, kwなど）は除外して基本パーツを抽出
+          if (/(km|kt|kw)\d+\.png$/i.test(name)) continue;
+
+          if (folder.includes("後") || folder.includes("背")) buckets.back.push(entry);
+          else if (folder.includes("体") || folder.includes("服")) buckets.body.push(entry);
+          else if (folder.includes("顔") || folder.includes("輪郭")) buckets.face.push(entry);
+          else if (folder.includes("眉")) buckets.eyebrow.push(entry);
+          else if (folder.includes("目")) buckets.eye.push(entry);
+          else if (folder.includes("口")) buckets.mouth.push(entry);
+          else if (folder.includes("髪") || folder.includes("前")) buckets.hair.push(entry);
+          else buckets.acc.push(entry);
+        }
+
+        // 最初の1枚をセットするヘルパー
+        const setSingleLayer = async (elId, list) => {
+          const el = document.getElementById(elId);
+          if (list.length > 0) {
+            const blob = await list[0].async("blob");
+            el.src = URL.createObjectURL(blob);
+            el.style.display = "block";
+          } else {
+            el.style.display = "none";
+          }
+        };
+
+        await setSingleLayer("layer-back", buckets.back);
+        await setSingleLayer("layer-body", buckets.body);
+        await setSingleLayer("layer-face", buckets.face);
+        await setSingleLayer("layer-eyebrow", buckets.eyebrow);
+        await setSingleLayer("layer-hair", buckets.hair);
+        await setSingleLayer("layer-acc", buckets.acc);
+
+        // 目・口は「00.png 〜 00e.png」の連番セットを抽出してBlob化
+        const loadAnimSet = async (list) => {
+          if (list.length === 0) return [];
+          // 先頭の数字（例: 00）に一致するバリエーション（00, 00a, 00b...）を集める
+          const firstPrefix = list[0].name.split("/").pop().slice(0, 2);
+          const group = list.filter(item => item.name.split("/").pop().startsWith(firstPrefix)).slice(0, 6);
+          const urls = [];
+          for (const item of group) {
+            const blob = await item.async("blob");
+            urls.push(URL.createObjectURL(blob));
+          }
+          return urls;
+        };
+
+        eyeFrames = await loadAnimSet(buckets.eye);
+        mouthFrames = await loadAnimSet(buckets.mouth);
+
+        if (eyeFrames.length > 0) document.getElementById("layer-eye").src = eyeFrames[0];
+        if (mouthFrames.length > 0) document.getElementById("layer-mouth").src = mouthFrames[0];
+
+        defaultFaceEl.style.display = "none";
+        zipLayersEl.style.display = "block";
+        useZipAvatar = true;
+        statusText.textContent = `立ち絵を読み込みました！（目:${eyeFrames.length}段階 / 口:${mouthFrames.length}段階）`;
+      } catch (err) {
+        statusText.textContent = "ZIP読み込みエラー: " + err.message;
+        console.error(err);
+      }
+    });
     pauseBtn.addEventListener("click", () => {
       isPaused = !isPaused;
       if (isPaused) {
         video.pause();
         pauseBtn.textContent = "▶ 再開する";
         pauseBtn.classList.add("paused");
-        statusText.textContent = "一時停止中（負荷をストップしています）";
+        statusText.textContent = "一時停止中";
       } else {
         video.play();
         pauseBtn.textContent = "⏸ 一時停止";
@@ -195,19 +294,22 @@
       }
     });
 
+    resetBtn.addEventListener("click", () => {
+      offsetX = rawX;
+      offsetY = rawY;
+      offsetRoll = rawRoll;
+      statusText.textContent = "正面位置をリセットしました！";
+    });
+
     async function init() {
       try {
         const vision = await FilesetResolver.forVisionTasks(CDN_BASE + "/wasm");
         faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
-          baseOptions: {
-            modelAssetPath: MODEL_URL,
-            delegate: "GPU"
-          },
+          baseOptions: { modelAssetPath: MODEL_URL, delegate: "GPU" },
           outputFaceBlendshapes: true,
           runningMode: "VIDEO",
           numFaces: 1
         });
-
         startCamera();
       } catch (err) {
         statusText.textContent = "読み込みエラー: " + err.message;
@@ -216,19 +318,14 @@
 
     async function startCamera() {
       try {
-        // 2018年Chromebook向けに解像度とFPSを極限まで軽量化
         const stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            width: { ideal: 256 },
-            height: { ideal: 192 },
-            frameRate: { ideal: 30, max: 30 }
-          }
+          video: { width: { ideal: 256 }, height: { ideal: 192 }, frameRate: { ideal: 30, max: 30 } }
         });
         video.srcObject = stream;
         video.addEventListener("loadeddata", () => {
           pauseBtn.disabled = false;
           pauseBtn.textContent = "⏸ 一時停止";
-          statusText.textContent = "トラッキング中！";
+          statusText.textContent = "準備完了！立ち絵ZIPを選択できます";
           predictWebcam();
         });
       } catch (err) {
@@ -236,11 +333,10 @@
       }
     }
 
-    // 値を滑らかに近づける関数（rateを上げると反応が速く、下げると滑らかになる）
-    const lerp = (start, end, rate) => start + (end - start) * rate;
+    const lerp = (s, e, r) => s + (e - s) * r;
 
     function predictWebcam() {
-      if (isPaused) return; // 一時停止中は何もしない
+      if (isPaused) return;
 
       if (video.currentTime !== lastVideoTime) {
         lastVideoTime = video.currentTime;
@@ -250,51 +346,60 @@
           const landmarks = results.faceLandmarks[0];
           const blendshapes = results.faceBlendshapes[0].categories;
 
-          // 必要なスコアだけ高速に取り出す
-          let eyeBlinkLeft = 0, eyeBlinkRight = 0, jawOpen = 0;
-          let mouthSmileL = 0, mouthSmileR = 0, mouthPucker = 0;
-
+          let eyeBlinkL = 0, eyeBlinkR = 0, jawOpen = 0, smileL = 0, smileR = 0, pucker = 0;
           for (let i = 0; i < blendshapes.length; i++) {
             const b = blendshapes[i];
-            if (b.categoryName === "eyeBlinkLeft") eyeBlinkLeft = b.score;
-            else if (b.categoryName === "eyeBlinkRight") eyeBlinkRight = b.score;
+            if (b.categoryName === "eyeBlinkLeft") eyeBlinkL = b.score;
+            else if (b.categoryName === "eyeBlinkRight") eyeBlinkR = b.score;
             else if (b.categoryName === "jawOpen") jawOpen = b.score;
-            else if (b.categoryName === "mouthSmileLeft") mouthSmileL = b.score;
-            else if (b.categoryName === "mouthSmileRight") mouthSmileR = b.score;
-            else if (b.categoryName === "mouthPucker") mouthPucker = b.score;
+            else if (b.categoryName === "mouthSmileLeft") smileL = b.score;
+            else if (b.categoryName === "mouthSmileRight") smileR = b.score;
+            else if (b.categoryName === "mouthPucker") pucker = b.score;
           }
-
-          // 目標値の計算
-          const targetEyeR = Math.max(0.1, 1 - eyeBlinkLeft * 1.3);
-          const targetEyeL = Math.max(0.1, 1 - eyeBlinkRight * 1.3);
-
-          const mouthSmile = (mouthSmileL + mouthSmileR) * 0.5;
-          const targetMouthY = Math.max(0.15, jawOpen * 1.8);
-          const targetMouthX = Math.max(0.5, 1 + (mouthSmile * 0.6) - (mouthPucker * 0.5));
 
           const leftEyeOuter = landmarks[33];
           const rightEyeOuter = landmarks[263];
-          const targetRoll = -Math.atan2(rightEyeOuter.y - leftEyeOuter.y, rightEyeOuter.x - leftEyeOuter.x) * 57.2958;
-
+          rawRoll = -Math.atan2(rightEyeOuter.y - leftEyeOuter.y, rightEyeOuter.x - leftEyeOuter.x) * 57.2958;
           const nose = landmarks[1];
-          const targetX = (0.5 - nose.x) * 150;
-          const targetY = (nose.y - 0.5) * 150;
+          rawX = (0.5 - nose.x) * 140;
+          rawY = (nose.y - 0.5) * 100;
 
-          // 低遅延スムージング（0.5〜0.7でキビキビかつ滑らかに動く）
-          curEyeL = lerp(curEyeL, targetEyeL, 0.7);
-          curEyeR = lerp(curEyeR, targetEyeR, 0.7);
-          curMouthX = lerp(curMouthX, targetMouthX, 0.65);
-          curMouthY = lerp(curMouthY, targetMouthY, 0.65);
-          curX = lerp(curX, targetX, 0.5);
-          curY = lerp(curY, targetY, 0.5);
-          curRoll = lerp(curRoll, targetRoll, 0.5);
+          curX = lerp(curX, rawX - offsetX, 0.5);
+          curY = lerp(curY, rawY - offsetY, 0.5);
+          curRoll = lerp(curRoll, rawRoll - offsetRoll, 0.5);
 
-          // 画面へ反映
-          rightEyeEl.style.transform = `scaleY(${curEyeR.toFixed(3)})`;
-          leftEyeEl.style.transform = `scaleY(${curEyeL.toFixed(3)})`;
-          mouthEl.style.transform = `scale(${curMouthX.toFixed(3)}, ${curMouthY.toFixed(3)})`;
-          mouthEl.style.borderRadius = mouthSmile > 0.35 ? "4px 4px 30px 30px" : "15px 15px 30px 30px";
-          faceEl.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0) rotate(${curRoll.toFixed(1)}deg)`;
+          stageEl.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0) rotate(${curRoll.toFixed(1)}deg)`;
+
+          if (useZipAvatar) {
+            if (eyeFrames.length > 0) {
+              const blinkAvg = Math.min(1, ((eyeBlinkL + eyeBlinkR) * 0.5) * 1.4);
+              const eIdx = Math.min(eyeFrames.length - 1, Math.floor(blinkAvg * eyeFrames.length));
+              if (eIdx !== lastEyeIdx) {
+                lastEyeIdx = eIdx;
+                document.getElementById("layer-eye").src = eyeFrames[eIdx];
+              }
+            }
+            if (mouthFrames.length > 0) {
+              const openVal = Math.min(1, jawOpen * 1.6);
+              const mIdx = Math.min(mouthFrames.length - 1, Math.floor(openVal * mouthFrames.length));
+              if (mIdx !== lastMouthIdx) {
+                lastMouthIdx = mIdx;
+                document.getElementById("layer-mouth").src = mouthFrames[mIdx];
+              }
+            }
+          } else {
+            curEyeL = lerp(curEyeL, Math.max(0.1, 1 - eyeBlinkR * 1.3), 0.7);
+            curEyeR = lerp(curEyeR, Math.max(0.1, 1 - eyeBlinkL * 1.3), 0.7);
+            const smile = (smileL + smileR) * 0.5;
+            curMouthX = lerp(curMouthX, Math.max(0.5, 1 + smile * 0.6 - pucker * 0.5), 0.65);
+            curMouthY = lerp(curMouthY, Math.max(0.15, jawOpen * 1.8), 0.65);
+
+            document.getElementById("right-eye").style.transform = `scaleY(${curEyeR.toFixed(3)})`;
+            document.getElementById("left-eye").style.transform = `scaleY(${curEyeL.toFixed(3)})`;
+            const mEl = document.getElementById("default-mouth");
+            mEl.style.transform = `scale(${curMouthX.toFixed(3)}, ${curMouthY.toFixed(3)})`;
+            mEl.style.borderRadius = smile > 0.35 ? "4px 4px 30px 30px" : "15px 15px 30px 30px";
+          }
         }
       }
       requestAnimationFrame(predictWebcam);
