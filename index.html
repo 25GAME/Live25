@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <title>超軽量版 Live2D風トラッキング</title>
+  <title>Canvas高速描画版 Live2D風トラッキング</title>
   <style>
     body {
       margin: 0; display: flex; flex-direction: column; align-items: center;
@@ -43,10 +43,10 @@
       width: 32px; height: 18px; background-color: #ff8fa3;
       border-radius: 50%; position: absolute; bottom: -5px; left: 7px;
     }
-    #zip-layers { position: absolute; inset: 0; display: none; }
-    .avatar-layer {
-      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-      object-fit: contain; pointer-events: none;
+    /* 高速合成用の1枚Canvas */
+    #avatar-canvas {
+      width: 100%; height: 100%; object-fit: contain;
+      display: none; pointer-events: none;
     }
     .controls {
       margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px;
@@ -98,7 +98,6 @@
       background: #1e1e2e; color: #fff; border: 1px solid #585b70;
       border-radius: 4px; padding: 2px; font-size: 11px; flex: 1;
     }
-    /* カメラ映像は完全に非表示にする */
     #webcam { display: none; }
     #status {
       margin-top: 8px; font-size: 12px; color: #a6adc8;
@@ -116,7 +115,7 @@
         </div>
         <div id="default-mouth"><div id="tongue"></div></div>
       </div>
-      <div id="zip-layers"></div>
+      <canvas id="avatar-canvas"></canvas>
     </div>
   </div>
   <div class="controls">
@@ -163,7 +162,8 @@
     const settingsPanel = document.getElementById("settings-panel");
     const stageEl = document.getElementById("avatar-stage");
     const defaultFaceEl = document.getElementById("default-face");
-    const zipLayersEl = document.getElementById("zip-layers");
+    const canvas = document.getElementById("avatar-canvas");
+    const ctx = canvas.getContext("2d");
     const layerListEl = document.getElementById("layer-list");
 
     const optScale = document.getElementById("opt-scale");
@@ -180,22 +180,52 @@
       settingsPanel.style.display = settingsPanel.style.display === "block" ? "none" : "block";
     });
 
-    let faceLandmarker, lastVideoTime = -1, isPaused = false, useZipAvatar = false;
-    let folderLayers = [];
+    let faceLandmarker, lastVideoTime = -1, isPaused = false, isBusy = false, useZipAvatar = false;
+    let folderLayers = [], needRedraw = false;
     let offsetX = 0, offsetY = 0, offsetRoll = 0, rawX = 0, rawY = 0, rawRoll = 0;
+    let targetX = 0, targetY = 0, targetRoll = 0;
     let curX = 0, curY = 0, curRoll = 0, curEyeL = 1, curEyeR = 1, curMouthX = 1, curMouthY = 0.15;
+    let frameSkip = 0;
     function decodeZipFilename(bytes) {
       try { return new TextDecoder("shift-jis").decode(bytes); }
       catch (e) { return new TextDecoder("utf-8").decode(bytes); }
     }
 
-    // 必要な1枚だけをその場で解凍してキャッシュする（メモリ節約の要）
-    async function getFrameUrl(item) {
-      if (!item.url) {
-        const blob = await item.entry.async("blob");
-        item.url = URL.createObjectURL(blob);
+    // 選択された種類の画像セットをメモリ上のImageオブジェクトとして事前準備（チラつきゼロ化）
+    async function preloadGroupImages(layer) {
+      const frames = layer.groups[layer.selectedPrefix] || [];
+      for (const item of frames) {
+        if (!item.imgObj) {
+          const blob = await item.entry.async("blob");
+          const url = URL.createObjectURL(blob);
+          const img = new Image();
+          img.src = url;
+          await img.decode().catch(() => {});
+          item.imgObj = img;
+          if (canvas.width === 300 && img.naturalWidth > 0) {
+            canvas.width = img.naturalWidth;
+            canvas.height = img.naturalHeight;
+          }
+        }
       }
-      return item.url;
+      needRedraw = true;
+    }
+
+    // Canvasに全レイヤーを一括合成描画（ブラウザのDOM再計算をゼロにする）
+    function renderCanvas() {
+      if (!useZipAvatar || !needRedraw) return;
+      needRedraw = false;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < folderLayers.length; i++) {
+        const l = folderLayers[i];
+        if (!l.visible) continue;
+        const frames = l.groups[l.selectedPrefix];
+        if (!frames || frames.length === 0) continue;
+        const frame = frames[l.curIdx] || frames[0];
+        if (frame && frame.imgObj && frame.imgObj.complete) {
+          ctx.drawImage(frame.imgObj, 0, 0, canvas.width, canvas.height);
+        }
+      }
     }
 
     zipBtn.addEventListener("click", () => {
@@ -206,7 +236,10 @@
     zipInput.addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      statusText.textContent = "ZIPインデックスを作成中...";
+      isBusy = true; // ZIP展開中はAIを一時停止してフリーズを防ぐ
+      statusText.textContent = "ZIPを展開中（AI一時停止中）...";
+      await new Promise(r => setTimeout(r, 30));
+
       try {
         const buf = await file.arrayBuffer();
         const zip = await JSZip.loadAsync(buf, { decodeFileName: decodeZipFilename });
@@ -221,7 +254,7 @@
           if (/(km|kt|kw)\d+\.png$/i.test(name)) continue;
 
           if (!folderMap.has(folder)) folderMap.set(folder, []);
-          folderMap.get(folder).push({ name, entry, url: null });
+          folderMap.get(folder).push({ name, entry, imgObj: null });
         }
 
         const getPriority = (f) => {
@@ -251,45 +284,37 @@
           const isMouth = fName.includes("口");
           const isCommon = /後|体|顔|眉|目|口|髪/.test(fName);
 
-          folderLayers.push({
+          const layerObj = {
             name: fName,
             visible: isCommon,
             mode: isEye ? "eye" : (isMouth ? "mouth" : "none"),
             groups,
             prefixes,
             selectedPrefix: prefixes[0],
-            lastIdx: -1
-          });
+            curIdx: 0
+          };
+          if (isCommon) await preloadGroupImages(layerObj);
+          folderLayers.push(layerObj);
         }
 
-        await rebuildLayers();
+        buildSettingsUI();
         defaultFaceEl.style.display = "none";
-        zipLayersEl.style.display = "block";
+        canvas.style.display = "block";
         useZipAvatar = true;
+        needRedraw = true;
+        renderCanvas();
         settingsPanel.style.display = "block";
-        statusText.textContent = "超軽量モードで読み込み完了！";
+        statusText.textContent = "準備完了！滑らかCanvasモードで稼働中";
       } catch (err) {
         statusText.textContent = "ZIPエラー: " + err.message;
+      } finally {
+        isBusy = false; // AI再開
       }
     });
 
-    async function rebuildLayers() {
-      zipLayersEl.innerHTML = "";
+    function buildSettingsUI() {
       layerListEl.innerHTML = "";
-
-      for (let idx = 0; idx < folderLayers.length; idx++) {
-        const layer = folderLayers[idx];
-        const img = document.createElement("img");
-        img.className = "avatar-layer";
-        img.style.display = layer.visible ? "block" : "none";
-        const frames = layer.groups[layer.selectedPrefix] || [];
-        if (frames.length > 0 && layer.visible) {
-          img.src = await getFrameUrl(frames[0]);
-        }
-        layer.imgEl = img;
-        layer.lastIdx = -1;
-        zipLayersEl.appendChild(img);
-
+      folderLayers.forEach((layer, idx) => {
         const item = document.createElement("div");
         item.className = "layer-item";
         const top = document.createElement("div");
@@ -300,10 +325,9 @@
         chk.checked = layer.visible;
         chk.addEventListener("change", async () => {
           layer.visible = chk.checked;
-          if (layer.visible && !img.src && frames.length > 0) {
-            img.src = await getFrameUrl(frames[0]);
-          }
-          img.style.display = layer.visible ? "block" : "none";
+          if (layer.visible) await preloadGroupImages(layer);
+          needRedraw = true;
+          renderCanvas();
         });
 
         const title = document.createElement("span");
@@ -313,19 +337,15 @@
         const upBtn = document.createElement("button");
         upBtn.className = "mini-btn"; upBtn.textContent = "▲"; upBtn.disabled = idx === 0;
         upBtn.addEventListener("click", () => {
-          const prev = folderLayers[idx - 1];
-          folderLayers[idx - 1] = folderLayers[idx];
-          folderLayers[idx] = prev;
-          rebuildLayers();
+          [folderLayers[idx - 1], folderLayers[idx]] = [folderLayers[idx], folderLayers[idx - 1]];
+          buildSettingsUI(); needRedraw = true; renderCanvas();
         });
 
         const downBtn = document.createElement("button");
         downBtn.className = "mini-btn"; downBtn.textContent = "▼"; downBtn.disabled = idx === folderLayers.length - 1;
         downBtn.addEventListener("click", () => {
-          const next = folderLayers[idx + 1];
-          folderLayers[idx + 1] = folderLayers[idx];
-          folderLayers[idx] = next;
-          rebuildLayers();
+          [folderLayers[idx + 1], folderLayers[idx]] = [folderLayers[idx], folderLayers[idx + 1]];
+          buildSettingsUI(); needRedraw = true; renderCanvas();
         });
 
         top.append(chk, title, upBtn, downBtn);
@@ -342,9 +362,9 @@
         });
         selPart.addEventListener("change", async () => {
           layer.selectedPrefix = selPart.value;
-          layer.lastIdx = -1;
-          const f = layer.groups[layer.selectedPrefix];
-          if (f && f.length > 0) img.src = await getFrameUrl(f[0]);
+          layer.curIdx = 0;
+          await preloadGroupImages(layer);
+          needRedraw = true; renderCanvas();
         });
 
         const selMode = document.createElement("select");
@@ -354,12 +374,12 @@
           if (val === layer.mode) opt.selected = true;
           selMode.appendChild(opt);
         });
-        selMode.addEventListener("change", () => { layer.mode = selMode.value; layer.lastIdx = -1; });
+        selMode.addEventListener("change", () => { layer.mode = selMode.value; layer.curIdx = 0; needRedraw = true; });
 
         bottom.append(selPart, selMode);
         item.append(top, bottom);
         layerListEl.appendChild(item);
-      }
+      });
     }
     pauseBtn.addEventListener("click", () => {
       isPaused = !isPaused;
@@ -386,7 +406,7 @@
           outputFaceBlendshapes: true, runningMode: "VIDEO", numFaces: 1
         });
         const stream = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 224 }, height: { ideal: 168 }, frameRate: { ideal: 24, max: 24 } }
+          video: { width: { ideal: 192 }, height: { ideal: 144 }, frameRate: { ideal: 20, max: 24 } }
         });
         video.srcObject = stream;
         video.addEventListener("loadeddata", () => {
@@ -403,7 +423,10 @@
 
     function predictWebcam() {
       if (isPaused) return;
-      if (video.currentTime !== lastVideoTime) {
+
+      // AI認識は3フレームに1回だけ実行してCPU負荷を激減させる
+      frameSkip = (frameSkip + 1) % 3;
+      if (!isBusy && frameSkip === 0 && video.currentTime !== lastVideoTime) {
         lastVideoTime = video.currentTime;
         const results = faceLandmarker.detectForVideo(video, performance.now());
 
@@ -425,21 +448,17 @@
 
           const moveSens = parseFloat(optMove.value);
           const rollSens = parseFloat(optRoll.value);
-          const baseScale = parseFloat(optScale.value);
-          const baseY = parseFloat(optY.value);
-
           const pL = lm[33], pR = lm[263], nose = lm[1];
+
           rawRoll = -Math.atan2(pR.y - pL.y, pR.x - pL.x) * 57.2958 * rollSens;
           rawX = (0.5 - nose.x) * moveSens;
           rawY = (nose.y - 0.5) * (moveSens * 0.75);
 
-          curX = lerp(curX, rawX - offsetX, 0.5);
-          curY = lerp(curY, (rawY - offsetY) + baseY, 0.5);
-          curRoll = lerp(curRoll, rawRoll - offsetRoll, 0.5);
-          stageEl.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0) rotate(${curRoll.toFixed(1)}deg) scale(${baseScale})`;
+          targetX = rawX - offsetX;
+          targetY = rawY - offsetY;
+          targetRoll = rawRoll - offsetRoll;
 
           if (useZipAvatar) {
-            // 左右どちらか高い方のまばたき数値を採用し、両目でもウインクでも確実に閉じる
             const blinkVal = Math.min(1, Math.max(eyeL, eyeR) * 1.5);
             const openVal = Math.min(1, jaw * 1.6);
 
@@ -451,17 +470,18 @@
 
               const ratio = l.mode === "eye" ? blinkVal : openVal;
               const fIdx = Math.min(frames.length - 1, Math.floor(ratio * frames.length));
-              if (fIdx !== l.lastIdx) {
-                l.lastIdx = fIdx;
-                getFrameUrl(frames[fIdx]).then(url => { l.imgEl.src = url; });
+              if (fIdx !== l.curIdx) {
+                l.curIdx = fIdx;
+                needRedraw = true;
               }
             }
+            renderCanvas();
           } else {
-            curEyeL = lerp(curEyeL, Math.max(0.1, 1 - eyeR * 1.3), 0.7);
-            curEyeR = lerp(curEyeR, Math.max(0.1, 1 - eyeL * 1.3), 0.7);
+            curEyeL = Math.max(0.1, 1 - eyeR * 1.3);
+            curEyeR = Math.max(0.1, 1 - eyeL * 1.3);
             const sm = (smL + smR) * 0.5;
-            curMouthX = lerp(curMouthX, Math.max(0.5, 1 + sm * 0.6 - puck * 0.5), 0.65);
-            curMouthY = lerp(curMouthY, Math.max(0.15, jaw * 1.8), 0.65);
+            curMouthX = Math.max(0.5, 1 + sm * 0.6 - puck * 0.5);
+            curMouthY = Math.max(0.15, jaw * 1.8);
             document.getElementById("right-eye").style.transform = `scaleY(${curEyeR.toFixed(3)})`;
             document.getElementById("left-eye").style.transform = `scaleY(${curEyeL.toFixed(3)})`;
             const mEl = document.getElementById("default-mouth");
@@ -470,6 +490,15 @@
           }
         }
       }
+
+      // 移動と傾きだけは毎フレーム（60fps）滑らかに補間して動かす
+      const baseScale = parseFloat(optScale.value);
+      const baseY = parseFloat(optY.value);
+      curX = lerp(curX, targetX, 0.28);
+      curY = lerp(curY, targetY + baseY, 0.28);
+      curRoll = lerp(curRoll, targetRoll, 0.28);
+      stageEl.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0) rotate(${curRoll.toFixed(1)}deg) scale(${baseScale})`;
+
       requestAnimationFrame(predictWebcam);
     }
 
