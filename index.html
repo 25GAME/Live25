@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <title>カスタム設定付き Live2D風トラッキング</title>
+  <title>超軽量版 Live2D風トラッキング</title>
   <style>
     body {
       margin: 0; display: flex; flex-direction: column; align-items: center;
@@ -98,10 +98,8 @@
       background: #1e1e2e; color: #fff; border: 1px solid #585b70;
       border-radius: 4px; padding: 2px; font-size: 11px; flex: 1;
     }
-    #webcam {
-      position: fixed; bottom: 10px; left: 10px; width: 100px;
-      border-radius: 8px; transform: scaleX(-1); opacity: 0.6;
-    }
+    /* カメラ映像は完全に非表示にする */
+    #webcam { display: none; }
     #status {
       margin-top: 8px; font-size: 12px; color: #a6adc8;
       text-align: center; padding: 0 16px;
@@ -139,6 +137,7 @@
     <h3 style="margin-top:12px;">🗂 ZIPレイヤー設定（上が奥／下が手前）</h3>
     <div id="layer-list"><div style="color:#a6adc8;">ZIPを読み込むとここに一覧が出ます</div></div>
   </div>
+
   <script type="module">
     const h = "https://";
     const cdnHost = "cdn." + "jsdelivr.net";
@@ -185,13 +184,18 @@
     let folderLayers = [];
     let offsetX = 0, offsetY = 0, offsetRoll = 0, rawX = 0, rawY = 0, rawRoll = 0;
     let curX = 0, curY = 0, curRoll = 0, curEyeL = 1, curEyeR = 1, curMouthX = 1, curMouthY = 0.15;
-
     function decodeZipFilename(bytes) {
-      try {
-        return new TextDecoder("shift-jis").decode(bytes);
-      } catch (e) {
-        return new TextDecoder("utf-8").decode(bytes);
+      try { return new TextDecoder("shift-jis").decode(bytes); }
+      catch (e) { return new TextDecoder("utf-8").decode(bytes); }
+    }
+
+    // 必要な1枚だけをその場で解凍してキャッシュする（メモリ節約の要）
+    async function getFrameUrl(item) {
+      if (!item.url) {
+        const blob = await item.entry.async("blob");
+        item.url = URL.createObjectURL(blob);
       }
+      return item.url;
     }
 
     zipBtn.addEventListener("click", () => {
@@ -202,14 +206,13 @@
     zipInput.addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      statusText.textContent = "ZIPを展開中...";
+      statusText.textContent = "ZIPインデックスを作成中...";
       try {
         const buf = await file.arrayBuffer();
         const zip = await JSZip.loadAsync(buf, { decodeFileName: decodeZipFilename });
         const folderMap = new Map();
 
-        const allPaths = Object.keys(zip.files).sort();
-        for (const path of allPaths) {
+        for (const path of Object.keys(zip.files).sort()) {
           const entry = zip.files[path];
           if (entry.dir || !path.toLowerCase().endsWith(".png")) continue;
           const parts = path.split("/");
@@ -218,12 +221,7 @@
           if (/(km|kt|kw)\d+\.png$/i.test(name)) continue;
 
           if (!folderMap.has(folder)) folderMap.set(folder, []);
-          folderMap.get(folder).push({ name, entry });
-        }
-
-        if (folderMap.size === 0) {
-          statusText.textContent = "ZIP内にPNG画像が見つかりませんでした";
-          return;
+          folderMap.get(folder).push({ name, entry, url: null });
         }
 
         const getPriority = (f) => {
@@ -246,9 +244,7 @@
           for (const it of items) {
             const prefix = it.name.replace(/\.png$/i, "").replace(/[a-zA-Z]+$/, "") || it.name;
             if (!groups[prefix]) groups[prefix] = [];
-            const blob = await it.entry.async("blob");
-            const url = URL.createObjectURL(blob);
-            groups[prefix].push({ name: it.name, url });
+            groups[prefix].push(it);
           }
           const prefixes = Object.keys(groups);
           const isEye = fName.includes("目");
@@ -266,42 +262,47 @@
           });
         }
 
-        rebuildLayers();
+        await rebuildLayers();
         defaultFaceEl.style.display = "none";
         zipLayersEl.style.display = "block";
         useZipAvatar = true;
         settingsPanel.style.display = "block";
-        statusText.textContent = `読み込み完了！（${folderLayers.length}フォルダ検出）`;
+        statusText.textContent = "超軽量モードで読み込み完了！";
       } catch (err) {
         statusText.textContent = "ZIPエラー: " + err.message;
-        console.error(err);
       }
     });
-    function rebuildLayers() {
+
+    async function rebuildLayers() {
       zipLayersEl.innerHTML = "";
       layerListEl.innerHTML = "";
 
-      folderLayers.forEach((layer, idx) => {
+      for (let idx = 0; idx < folderLayers.length; idx++) {
+        const layer = folderLayers[idx];
         const img = document.createElement("img");
         img.className = "avatar-layer";
         img.style.display = layer.visible ? "block" : "none";
         const frames = layer.groups[layer.selectedPrefix] || [];
-        if (frames.length > 0) img.src = frames[0].url;
+        if (frames.length > 0 && layer.visible) {
+          img.src = await getFrameUrl(frames[0]);
+        }
         layer.imgEl = img;
         layer.lastIdx = -1;
         zipLayersEl.appendChild(img);
 
         const item = document.createElement("div");
         item.className = "layer-item";
-
         const top = document.createElement("div");
         top.className = "layer-top";
 
         const chk = document.createElement("input");
         chk.type = "checkbox";
         chk.checked = layer.visible;
-        chk.addEventListener("change", () => {
+        chk.addEventListener("change", async () => {
           layer.visible = chk.checked;
+          if (layer.visible && !img.src && frames.length > 0) {
+            img.src = await getFrameUrl(frames[0]);
+          }
           img.style.display = layer.visible ? "block" : "none";
         });
 
@@ -310,9 +311,7 @@
         title.textContent = layer.name;
 
         const upBtn = document.createElement("button");
-        upBtn.className = "mini-btn";
-        upBtn.textContent = "▲";
-        upBtn.disabled = idx === 0;
+        upBtn.className = "mini-btn"; upBtn.textContent = "▲"; upBtn.disabled = idx === 0;
         upBtn.addEventListener("click", () => {
           const prev = folderLayers[idx - 1];
           folderLayers[idx - 1] = folderLayers[idx];
@@ -321,9 +320,7 @@
         });
 
         const downBtn = document.createElement("button");
-        downBtn.className = "mini-btn";
-        downBtn.textContent = "▼";
-        downBtn.disabled = idx === folderLayers.length - 1;
+        downBtn.className = "mini-btn"; downBtn.textContent = "▼"; downBtn.disabled = idx === folderLayers.length - 1;
         downBtn.addEventListener("click", () => {
           const next = folderLayers[idx + 1];
           folderLayers[idx + 1] = folderLayers[idx];
@@ -332,7 +329,6 @@
         });
 
         top.append(chk, title, upBtn, downBtn);
-
         const bottom = document.createElement("div");
         bottom.className = "layer-bottom";
 
@@ -344,18 +340,17 @@
           if (p === layer.selectedPrefix) opt.selected = true;
           selPart.appendChild(opt);
         });
-        selPart.addEventListener("change", () => {
+        selPart.addEventListener("change", async () => {
           layer.selectedPrefix = selPart.value;
           layer.lastIdx = -1;
           const f = layer.groups[layer.selectedPrefix];
-          if (f && f.length > 0) img.src = f[0].url;
+          if (f && f.length > 0) img.src = await getFrameUrl(f[0]);
         });
 
         const selMode = document.createElement("select");
         [["none", "固定"], ["eye", "👁 まばたき"], ["mouth", "👄 口パク"]].forEach(([val, label]) => {
           const opt = document.createElement("option");
-          opt.value = val;
-          opt.textContent = label;
+          opt.value = val; opt.textContent = label;
           if (val === layer.mode) opt.selected = true;
           selMode.appendChild(opt);
         });
@@ -364,9 +359,8 @@
         bottom.append(selPart, selMode);
         item.append(top, bottom);
         layerListEl.appendChild(item);
-      });
+      }
     }
-
     pauseBtn.addEventListener("click", () => {
       isPaused = !isPaused;
       if (isPaused) {
@@ -392,7 +386,7 @@
           outputFaceBlendshapes: true, runningMode: "VIDEO", numFaces: 1
         });
         const stream = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 256 }, height: { ideal: 192 }, frameRate: { ideal: 30, max: 30 } }
+          video: { width: { ideal: 224 }, height: { ideal: 168 }, frameRate: { ideal: 24, max: 24 } }
         });
         video.srcObject = stream;
         video.addEventListener("loadeddata", () => {
@@ -445,7 +439,8 @@
           stageEl.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0) rotate(${curRoll.toFixed(1)}deg) scale(${baseScale})`;
 
           if (useZipAvatar) {
-            const blinkVal = Math.min(1, ((eyeL + eyeR) * 0.5) * 1.4);
+            // 左右どちらか高い方のまばたき数値を採用し、両目でもウインクでも確実に閉じる
+            const blinkVal = Math.min(1, Math.max(eyeL, eyeR) * 1.5);
             const openVal = Math.min(1, jaw * 1.6);
 
             for (let i = 0; i < folderLayers.length; i++) {
@@ -458,7 +453,7 @@
               const fIdx = Math.min(frames.length - 1, Math.floor(ratio * frames.length));
               if (fIdx !== l.lastIdx) {
                 l.lastIdx = fIdx;
-                l.imgEl.src = frames[fIdx].url;
+                getFrameUrl(frames[fIdx]).then(url => { l.imgEl.src = url; });
               }
             }
           } else {
