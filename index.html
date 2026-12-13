@@ -92,8 +92,10 @@
   <video id="webcam" autoplay playsinline></video>
 
   <script type="module">
-    const CDN_BASE = "https://" + "cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
-    const MODEL_URL = "https://" + "https://googleapis.com";
+       const h = "https://";
+    const CDN_BASE = h + "cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+    // https://googleapis.com の代わりに jsdelivr 側のモデルを使う場合
+    const MODEL_URL = h + "cdn.jsdelivr.net/gh/google-ai-edge/mediapipe-samples@main/examples/face_landmarker/js/face_landmarker.task";
 
 
     const { FaceLandmarker, FilesetResolver } = await import(CDN_BASE + "/vision_bundle.mjs");
