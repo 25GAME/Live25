@@ -3,24 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>体と頭の分離＆首ジョイント版 Live2D風トラッキング</title>
+  <title>自然な見た目＆立体トラッキング Live2D風アバター</title>
   <style>
     :root {
       --hair-color: #3b3054;
-      --hair-front: #463963;
       --eye-color: #2c3e50;
       --skin-color: #ffe0bd;
-      --skin-shadow: #eab98d;
       --cloth-color: #89b4fa;
     }
     body {
       margin: 0; display: flex; flex-direction: column; align-items: center;
-      justify-content: flex-start; padding-top: 4vh; height: 100vh;
+      justify-content: flex-start; padding-top: 3vh; height: 100vh;
       box-sizing: border-box; background-color: #1e1e2e; color: #fff;
       font-family: -apple-system, BlinkMacSystemFont, sans-serif; overflow: hidden;
     }
     #stage-wrapper {
-      position: relative; width: 340px; height: 390px;
+      position: relative; width: 340px; height: 400px;
       display: flex; align-items: center; justify-content: center;
       perspective: 750px;
     }
@@ -31,117 +29,166 @@
       will-change: transform;
     }
     #default-char {
-      width: 280px; height: 340px; position: relative;
+      width: 300px; height: 360px; position: relative;
       display: flex; align-items: center; justify-content: center;
       transform-style: preserve-3d;
     }
 
-    /* ▼ 1. 胴体グループ（独立してゆっくり呼吸・追従） ▼ */
+    /* ▼ 1. 胴体・首グループ（肌色統一＆自然な首元・襟デザイン） ▼ */
     #body-group {
-      position: absolute; bottom: 0; width: 220px; height: 95px;
+      position: absolute; bottom: 0; width: 250px; height: 115px;
       display: flex; justify-content: center;
       z-index: 2; will-change: transform;
     }
     .shoulders {
-      position: absolute; bottom: 4px; width: 184px; height: 54px;
-      background-color: var(--cloth-color);
-      border-radius: 75px 75px 16px 16px;
-      box-shadow: inset 0 -6px 14px rgba(0, 0, 0, 0.15);
+      position: absolute; bottom: 0; width: 210px; height: 68px;
+      background: linear-gradient(180deg, var(--cloth-color) 0%, rgba(0,0,0,0.18) 100%), var(--cloth-color);
+      border-radius: 85px 85px 18px 18px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
       z-index: 2;
     }
     #default-char.style-boy .shoulders {
-      width: 206px; border-radius: 48px 48px 14px 14px;
+      width: 232px; border-radius: 60px 60px 16px 16px;
     }
-    /* 首（胴体の中心に根元を固定し、ろくろっ首を防ぐ） */
+    /* 服の首元（鎖骨・Vネックライン） */
+    .collar-cut {
+      position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+      width: 66px; height: 32px;
+      background-color: var(--skin-color);
+      border-radius: 50%;
+      border-bottom: 3px solid rgba(255, 255, 255, 0.45);
+    }
+    #default-char.style-boy .collar-cut { width: 74px; height: 28px; }
+
+    /* 首（肌と全く同じ色＋顎下の自然なグラデーション影） */
     #neck-part {
-      position: absolute; bottom: 42px; width: 52px; height: 58px;
-      background-color: var(--skin-shadow);
-      border-radius: 16px 16px 22px 22px;
+      position: absolute; bottom: 52px; width: 40px; height: 62px;
+      background-color: var(--skin-color);
+      background-image: linear-gradient(180deg, rgba(160, 95, 55, 0.24) 0%, rgba(160, 95, 55, 0.04) 55%, transparent 100%);
+      border-radius: 14px 14px 20px 20px;
       transform-origin: bottom center;
       z-index: 1; will-change: transform;
     }
-    #default-char.style-boy #neck-part { width: 62px; }
+    #default-char.style-boy #neck-part { width: 48px; }
 
-    /* ▼ 2. 頭部グループ（首の付け根を支点に独立可動） ▼ */
+    /* ▼ 2. 頭部グループ ▼ */
     #head-group {
-      position: absolute; top: 10px; width: 280px; height: 270px;
+      position: absolute; top: 8px; width: 280px; height: 270px;
       display: flex; align-items: center; justify-content: center;
-      transform-origin: 50% 88%; /* 首の付け根付近を支点にする */
+      transform-origin: 50% 88%;
       transform-style: preserve-3d;
       z-index: 4; will-change: transform;
     }
+
     .hair-back {
-      position: absolute; top: 10px; width: 264px; height: 265px;
-      background-color: var(--hair-color);
-      border-radius: 130px 130px 70px 70px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      position: absolute; top: 8px; width: 256px; height: 260px;
+      background: linear-gradient(180deg, var(--hair-color) 60%, rgba(0, 0, 0, 0.25) 100%), var(--hair-color);
+      border-radius: 128px 128px 68px 68px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4);
       z-index: 1; transition: height 0.2s, border-radius 0.2s;
     }
     #default-char.style-long .hair-back {
-      height: 315px; width: 276px; border-radius: 135px 135px 36px 36px;
+      height: 325px; width: 270px; border-radius: 135px 135px 34px 34px;
     }
     #default-char.style-boy .hair-back {
-      top: 6px; width: 234px; height: 192px; border-radius: 115px 115px 60px 60px;
+      top: 4px; width: 224px; height: 186px; border-radius: 112px 112px 58px 58px;
     }
+
+    /* 左右の耳（立体感アップ） */
+    .ear-l, .ear-r {
+      position: absolute; top: 118px; width: 22px; height: 36px;
+      background-color: var(--skin-color);
+      background-image: radial-gradient(circle at center, rgba(160, 95, 55, 0.18) 30%, transparent 70%);
+      border-radius: 50%; z-index: 2; will-change: transform;
+    }
+    .ear-l { left: 32px; transform: rotate(-8deg); }
+    .ear-r { right: 32px; transform: rotate(8deg); }
+
+    /* 顔の輪郭（自然な卵型・顎ライン） */
     #default-face {
-      width: 204px; height: 220px; background-color: var(--skin-color);
-      border-radius: 48% 48% 52% 52%; position: relative;
+      width: 196px; height: 214px; background-color: var(--skin-color);
+      border-radius: 48% 48% 54% 54% / 44% 44% 56% 56%;
+      position: relative;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      box-shadow: inset 0 -10px 18px rgba(0, 0, 0, 0.14);
+      box-shadow: inset 0 -10px 18px rgba(175, 110, 65, 0.16);
       z-index: 3; will-change: transform;
     }
     #default-char.style-boy #default-face {
-      width: 208px; height: 224px; border-radius: 45% 45% 42% 42%;
+      width: 200px; height: 218px;
+      border-radius: 46% 46% 48% 48% / 42% 42% 58% 58%;
     }
     #face-features {
       display: flex; flex-direction: column; align-items: center;
       width: 100%; will-change: transform;
     }
-    .brows { display: flex; gap: 46px; margin-top: 22px; margin-bottom: 10px; z-index: 5; }
+    .brows { display: flex; gap: 44px; margin-top: 22px; margin-bottom: 9px; z-index: 5; }
     .brow {
-      width: 34px; height: 6px; background-color: var(--hair-color);
-      border-radius: 6px; will-change: transform;
+      width: 32px; height: 5px; background-color: var(--hair-color);
+      border-radius: 6px; opacity: 0.9; will-change: transform;
     }
-    #default-char.style-boy .brow { width: 38px; height: 8px; border-radius: 3px; }
-    .eyes { display: flex; gap: 42px; margin-bottom: 14px; z-index: 5; }
+    #default-char.style-boy .brow { width: 36px; height: 7px; border-radius: 3px; }
+
+    /* 瞳（上まつ毛ライン＋大小2つのハイライト） */
+    .eyes { display: flex; gap: 40px; margin-bottom: 12px; z-index: 5; }
     .eye {
-      width: 34px; height: 40px; background-color: #fff;
-      border: 2px solid #2b2338; border-radius: 50%;
+      width: 34px; height: 38px; background-color: #fff;
+      border-top: 4px solid #241b35;
+      border-left: 1.5px solid #241b35;
+      border-right: 1.5px solid #241b35;
+      border-bottom: 1.5px solid rgba(36, 27, 53, 0.5);
+      border-radius: 50% 50% 48% 48%;
       position: relative; overflow: hidden;
       display: flex; align-items: center; justify-content: center;
       will-change: transform;
     }
-    #default-char.style-boy .eye { width: 34px; height: 32px; border-radius: 42%; }
+    #default-char.style-boy .eye { width: 34px; height: 30px; border-radius: 44%; }
     .pupil {
-      width: 22px; height: 28px; background-color: var(--eye-color);
+      width: 22px; height: 27px;
+      background: radial-gradient(circle at 50% 75%, rgba(255,255,255,0.35) 0%, transparent 55%), var(--eye-color);
       border-radius: 50%; position: relative; will-change: transform;
     }
     .pupil::after {
       content: ""; width: 8px; height: 8px; background-color: #fff;
       border-radius: 50%; position: absolute; top: 4px; left: 4px;
     }
+    .pupil::before {
+      content: ""; width: 4px; height: 4px; background-color: rgba(255, 255, 255, 0.85);
+      border-radius: 50%; position: absolute; bottom: 5px; right: 5px;
+    }
+
+    /* 鼻の小さなハイライト＆影（自然な立体感） */
+    .nose-dot {
+      width: 4px; height: 7px;
+      background-color: rgba(165, 100, 60, 0.25);
+      border-radius: 50%; margin-bottom: 6px;
+    }
+
     .cheeks {
-      position: absolute; top: 130px; width: 156px;
+      position: absolute; top: 126px; width: 150px;
       display: flex; justify-content: space-between; pointer-events: none;
     }
     .cheek {
-      width: 26px; height: 13px; background-color: rgba(255, 118, 138, 0.36);
-      border-radius: 50%; filter: blur(1px);
+      width: 26px; height: 12px; background-color: rgba(255, 118, 138, 0.34);
+      border-radius: 50%; filter: blur(1.5px);
     }
-    #default-char.style-boy .cheek { opacity: 0.22; }
+    #default-char.style-boy .cheek { opacity: 0.2; }
+
     #default-mouth {
-      width: 42px; height: 28px; background-color: #9e2a2b;
-      border-radius: 15px 15px 30px 30px; transform: scale(1, 0.15);
+      width: 38px; height: 26px; background-color: #9e2a2b;
+      border-radius: 14px 14px 28px 28px; transform: scale(1, 0.15);
       overflow: hidden; position: relative; z-index: 5;
     }
     #tongue {
-      width: 30px; height: 16px; background-color: #ff8fa3;
-      border-radius: 50%; position: absolute; bottom: -5px; left: 6px;
+      width: 28px; height: 15px; background-color: #ff8fa3;
+      border-radius: 50%; position: absolute; bottom: -5px; left: 5px;
     }
+
+    /* 前髪＆サイド髪（髪色＋自然なツヤ） */
     .hair-front {
-      position: absolute; top: 8px; width: 218px; height: 88px;
-      background-color: var(--hair-front);
-      border-radius: 110px 110px 24px 24px;
+      position: absolute; top: 6px; width: 212px; height: 88px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 100%), var(--hair-color);
+      border-radius: 106px 106px 24px 24px;
       clip-path: polygon(0% 0%, 100% 0%, 100% 85%, 82% 100%, 72% 72%, 52% 98%, 42% 70%, 22% 98%, 12% 75%, 0% 88%);
       z-index: 6; will-change: transform;
     }
@@ -150,22 +197,22 @@
       clip-path: polygon(0% 0%, 100% 0%, 100% 75%, 86% 96%, 74% 62%, 56% 94%, 44% 58%, 26% 92%, 14% 62%, 0% 78%);
     }
     .hair-front::after {
-      content: ""; position: absolute; top: 36px; left: 24px;
-      width: 170px; height: 9px; border-radius: 50%;
+      content: ""; position: absolute; top: 36px; left: 22px;
+      width: 168px; height: 8px; border-radius: 50%;
       background: rgba(255, 255, 255, 0.18);
     }
     .hair-side-l, .hair-side-r {
-      position: absolute; top: 62px; width: 32px; height: 175px;
+      position: absolute; top: 60px; width: 30px; height: 175px;
       background-color: var(--hair-color); z-index: 7; will-change: transform;
     }
-    .hair-side-l { left: 26px; border-radius: 10px 0 6px 40px; }
-    .hair-side-r { right: 26px; border-radius: 0 10px 40px 6px; }
+    .hair-side-l { left: 30px; border-radius: 10px 0 6px 40px; }
+    .hair-side-r { right: 30px; border-radius: 0 10px 40px 6px; }
     #default-char.style-long .hair-side-l, #default-char.style-long .hair-side-r { height: 225px; }
     #default-char.style-boy .hair-side-l, #default-char.style-boy .hair-side-r {
-      top: 58px; width: 22px; height: 76px; border-radius: 6px 6px 14px 14px;
+      top: 56px; width: 20px; height: 74px; border-radius: 6px 6px 14px 14px;
     }
-    #default-char.style-boy .hair-side-l { left: 32px; }
-    #default-char.style-boy .hair-side-r { right: 32px; }
+    #default-char.style-boy .hair-side-l { left: 35px; }
+    #default-char.style-boy .hair-side-r { right: 35px; }
 
     #avatar-canvas { width: 100%; height: 100%; object-fit: contain; display: none; pointer-events: none; }
     .controls {
@@ -225,20 +272,22 @@
     #status { margin-top: 8px; font-size: 12px; color: #a6adc8; text-align: center; padding: 0 16px; }
   </style>
 </head>
+
 <body>
   <div id="stage-wrapper">
     <div id="avatar-stage">
-      <!-- 胴体と頭部を分離した男子デフォルトキャラ -->
       <div id="default-char" class="style-boy">
         <!-- 1. 胴体・首グループ -->
         <div id="body-group">
           <div id="neck-part"></div>
-          <div class="shoulders"></div>
+          <div class="shoulders"><div class="collar-cut"></div></div>
         </div>
 
         <!-- 2. 頭部グループ -->
         <div id="head-group">
           <div class="hair-back" id="p-hair-back"></div>
+          <div class="ear-l" id="p-ear-l"></div>
+          <div class="ear-r" id="p-ear-r"></div>
           <div id="default-face">
             <div id="face-features">
               <div class="brows">
@@ -249,6 +298,7 @@
                 <div class="eye" id="left-eye"><div class="pupil" id="left-pupil"></div></div>
                 <div class="eye" id="right-eye"><div class="pupil" id="right-pupil"></div></div>
               </div>
+              <div class="nose-dot"></div>
               <div class="cheeks">
                 <div class="cheek"></div>
                 <div class="cheek"></div>
@@ -366,15 +416,9 @@
     });
 
     const rootStyle = document.documentElement.style;
-    document.getElementById("col-hair").addEventListener("input", e => {
-      rootStyle.setProperty("--hair-color", e.target.value);
-      rootStyle.setProperty("--hair-front", e.target.value);
-    });
+    document.getElementById("col-hair").addEventListener("input", e => rootStyle.setProperty("--hair-color", e.target.value));
     document.getElementById("col-eye").addEventListener("input", e => rootStyle.setProperty("--eye-color", e.target.value));
-    document.getElementById("col-skin").addEventListener("input", e => {
-      rootStyle.setProperty("--skin-color", e.target.value);
-      rootStyle.setProperty("--skin-shadow", e.target.value);
-    });
+    document.getElementById("col-skin").addEventListener("input", e => rootStyle.setProperty("--skin-color", e.target.value));
     document.getElementById("col-cloth").addEventListener("input", e => rootStyle.setProperty("--cloth-color", e.target.value));
 
     backDefaultBtn.addEventListener("click", () => {
@@ -392,6 +436,7 @@
     let curX = 0, curY = 0, curRoll = 0, curYaw = 0, curPitch = 0;
     let curEyeL = 1, curEyeR = 1, curMouthX = 1, curMouthY = 0.15;
     let curPupilX = 0, curPupilY = 0, smoothJaw = 0, frameSkip = 0, breathTime = 0;
+
     function decodeZipFilename(bytes) {
       try { return new TextDecoder("shift-jis").decode(bytes); }
       catch (e) { return new TextDecoder("utf-8").decode(bytes); }
@@ -586,6 +631,7 @@
         layerListEl.appendChild(item);
       });
     }
+
     pauseBtn.addEventListener("click", () => {
       isPaused = !isPaused;
       if (isPaused) {
@@ -631,6 +677,8 @@
     const bodyGroupEl = document.getElementById("body-group");
     const neckPartEl = document.getElementById("neck-part");
     const faceEl = document.getElementById("default-face");
+    const earLEl = document.getElementById("p-ear-l");
+    const earREl = document.getElementById("p-ear-r");
     const featuresEl = document.getElementById("face-features");
     const hairBackEl = document.getElementById("p-hair-back");
     const hairFrontEl = document.getElementById("p-hair-front");
@@ -690,10 +738,9 @@
           targetYaw = clamp((midEyeX - nose.x) * 220, -38, 38);
           targetPitch = clamp((midEyeY - nose.y + 0.08) * 150, -25, 25);
 
-          // ろくろっ首防止リミッター（首から頭が離れない範囲に制限）
-          targetX = clamp(rawX - offsetX, -32, 32);
-          targetY = clamp(rawY - offsetY, -22, 22);
-          targetRoll = clamp(rawRoll - offsetRoll, -28, 28);
+          targetX = clamp(rawX - offsetX, -28, 28);
+          targetY = clamp(rawY - offsetY, -18, 18);
+          targetRoll = clamp(rawRoll - offsetRoll, -26, 26);
 
           if (useZipAvatar) {
             const blinkVal = Math.min(1, Math.max(eyeL, eyeR) * 1.5);
@@ -754,29 +801,26 @@
       curYaw = lerp(curYaw, targetYaw, 0.25);
       curPitch = lerp(curPitch, targetPitch, 0.25);
 
-      // ステージ全体の基準位置・大きさ
       stageEl.style.transform = `translate3d(0, ${baseY}px, 0) scale(${baseScale})`;
 
       if (useZipAvatar) {
         canvas.style.transform = `translate3d(${curX.toFixed(1)}px, ${(curY + breathY).toFixed(1)}px, 0) rotate(${curRoll.toFixed(1)}deg)`;
       } else {
-        // 1. 胴体は呼吸＋わずかな追従のみ（安定感）
-        const bodyX = curX * 0.25;
-        const bodyY = curY * 0.2 + breathY;
-        const bodyRoll = curRoll * 0.15;
+        const bodyX = curX * 0.22;
+        const bodyY = curY * 0.18 + breathY;
+        const bodyRoll = curRoll * 0.12;
         bodyGroupEl.style.transform = `translate3d(${bodyX.toFixed(1)}px, ${bodyY.toFixed(1)}px, 0) rotate(${bodyRoll.toFixed(1)}deg)`;
 
-        // 2. 首は胴体と頭の中間角度で傾き、隙間を完全に埋める
-        const neckLean = (curX - bodyX) * 0.45 + (curRoll * 0.3);
+        const neckLean = (curX - bodyX) * 0.4 + (curRoll * 0.25);
         neckPartEl.style.transform = `rotate(${neckLean.toFixed(1)}deg)`;
 
-        // 3. 頭部は首の付け根を支点にしっかり回転・立体移動
         headGroupEl.style.transform = `translate3d(${curX.toFixed(1)}px, ${(curY + breathY * 1.3).toFixed(1)}px, 0) rotate(${curRoll.toFixed(1)}deg) rotateY(${curYaw.toFixed(1)}deg) rotateX(${curPitch.toFixed(1)}deg)`;
 
-        // 4. 横向き時のパーツ立体視差（顔輪郭・目鼻・髪を別々の奥行きでずらす）
         const px = curYaw * 0.48;
         const py = -curPitch * 0.35;
         faceEl.style.transform = `translate(${(px * 0.25).toFixed(1)}px, ${(py * 0.2).toFixed(1)}px)`;
+        earLEl.style.transform = `translate(${(-px * 0.45).toFixed(1)}px, ${(-py * 0.2).toFixed(1)}px) rotate(-8deg)`;
+        earREl.style.transform = `translate(${(-px * 0.45).toFixed(1)}px, ${(-py * 0.2).toFixed(1)}px) rotate(8deg)`;
         featuresEl.style.transform = `translate(${(px * 0.95).toFixed(1)}px, ${(py * 0.85).toFixed(1)}px)`;
         hairFrontEl.style.transform = `translate(${(px * 1.25).toFixed(1)}px, ${(py * 1.05).toFixed(1)}px)`;
         hairBackEl.style.transform = `translate(${(-px * 0.95).toFixed(1)}px, ${(-py * 0.7).toFixed(1)}px)`;
