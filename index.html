@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>口ブレ補正付き Live2D風トラッキング</title>
+  <title>人間アバター＋ZIP対応 Live2D風トラッキング</title>
   <style>
     body {
       margin: 0; display: flex; flex-direction: column; align-items: center;
@@ -20,36 +20,104 @@
       display: flex; align-items: center; justify-content: center;
       will-change: transform;
     }
-    #default-face {
-      width: 220px; height: 240px; background-color: #ffe0bd;
-      border-radius: 45% 45% 50% 50%; position: relative;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+
+    /* ▼ デフォルト人間キャラの土台 ▼ */
+    #default-char {
+      width: 280px; height: 310px; position: relative;
+      display: flex; align-items: center; justify-content: center;
     }
-    .eyes { display: flex; gap: 46px; margin-bottom: 28px; }
+    /* 後ろ髪（ボブヘア） */
+    .hair-back {
+      position: absolute; top: 18px; width: 264px; height: 270px;
+      background: linear-gradient(180deg, #3b3054 0%, #251e38 100%);
+      border-radius: 130px 130px 70px 70px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      z-index: 1;
+    }
+    /* 首と肩（ちょこっと見える体） */
+    .neck {
+      position: absolute; bottom: 26px; width: 54px; height: 48px;
+      background-color: #f3cba5; border-radius: 0 0 20px 20px; z-index: 2;
+    }
+    .shoulders {
+      position: absolute; bottom: 0; width: 170px; height: 42px;
+      background-color: #89b4fa; border-radius: 70px 70px 16px 16px; z-index: 2;
+    }
+    /* 顔の輪郭 */
+    #default-face {
+      width: 204px; height: 222px; background-color: #ffe0bd;
+      border-radius: 48% 48% 52% 52%; position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: inset 0 -8px 16px rgba(224, 159, 115, 0.35);
+      z-index: 3; margin-top: -10px;
+    }
+    /* 眉毛コンテナ＆左右の眉 */
+    .brows {
+      display: flex; gap: 46px; margin-top: 24px; margin-bottom: 10px; z-index: 5;
+    }
+    .brow {
+      width: 34px; height: 6px; background-color: #3b3054;
+      border-radius: 6px; will-change: transform;
+    }
+    /* 目 */
+    .eyes { display: flex; gap: 44px; margin-bottom: 14px; z-index: 5; }
     .eye {
-      width: 30px; height: 40px; background-color: #222;
-      border-radius: 50%; position: relative;
+      width: 30px; height: 38px; background-color: #241b35;
+      border-radius: 50%; position: relative; will-change: transform;
     }
     .eye::after {
-      content: ""; width: 9px; height: 9px; background-color: #fff;
-      border-radius: 50%; position: absolute; top: 6px; left: 6px;
+      content: ""; width: 10px; height: 10px; background-color: #fff;
+      border-radius: 50%; position: absolute; top: 5px; left: 6px;
     }
+    /* ほっぺたのチーク */
+    .cheeks {
+      position: absolute; top: 132px; width: 156px;
+      display: flex; justify-content: space-between; pointer-events: none;
+    }
+    .cheek {
+      width: 26px; height: 13px; background-color: rgba(255, 118, 138, 0.38);
+      border-radius: 50%; filter: blur(1px);
+    }
+    /* 口＋舌 */
     #default-mouth {
-      width: 46px; height: 30px; background-color: #9e2a2b;
+      width: 42px; height: 28px; background-color: #9e2a2b;
       border-radius: 15px 15px 30px 30px; transform: scale(1, 0.15);
-      overflow: hidden; position: relative;
+      overflow: hidden; position: relative; z-index: 5;
     }
     #tongue {
-      width: 32px; height: 18px; background-color: #ff8fa3;
-      border-radius: 50%; position: absolute; bottom: -5px; left: 7px;
+      width: 30px; height: 16px; background-color: #ff8fa3;
+      border-radius: 50%; position: absolute; bottom: -5px; left: 6px;
     }
+    /* 前髪（バング） */
+    .hair-front {
+      position: absolute; top: 16px; width: 218px; height: 86px;
+      background-color: #463963;
+      border-radius: 110px 110px 24px 24px;
+      clip-path: polygon(0% 0%, 100% 0%, 100% 85%, 82% 100%, 72% 72%, 52% 98%, 42% 70%, 22% 98%, 12% 75%, 0% 88%);
+      z-index: 6;
+    }
+    /* 前髪のツヤ（ハイライト） */
+    .hair-front::after {
+      content: ""; position: absolute; top: 38px; left: 24px;
+      width: 170px; height: 10px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+    }
+    /* サイドの髪（触角） */
+    .hair-side-l, .hair-side-r {
+      position: absolute; top: 68px; width: 32px; height: 178px;
+      background-color: #3b3054; z-index: 7;
+    }
+    .hair-side-l { left: 26px; border-radius: 10px 0 6px 40px; transform: rotate(4deg); }
+    .hair-side-r { right: 26px; border-radius: 0 10px 40px 6px; transform: rotate(-4deg); }
+
+    /* ▲ デフォルト人間キャラここまで ▲ */
+
     #avatar-canvas {
       width: 100%; height: 100%; object-fit: contain;
       display: none; pointer-events: none;
     }
     .controls {
-      margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px;
+      margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px;
       justify-content: center; z-index: 20; padding: 0 10px;
     }
     .btn {
@@ -109,16 +177,35 @@
 <body>
   <div id="stage-wrapper">
     <div id="avatar-stage">
-      <div id="default-face">
-        <div class="eyes">
-          <div class="eye" id="left-eye"></div>
-          <div class="eye" id="right-eye"></div>
+      <!-- 人間化したデフォルトキャラ -->
+      <div id="default-char">
+        <div class="hair-back"></div>
+        <div class="neck"></div>
+        <div class="shoulders"></div>
+        <div id="default-face">
+          <div class="brows">
+            <div class="brow" id="left-brow"></div>
+            <div class="brow" id="right-brow"></div>
+          </div>
+          <div class="eyes">
+            <div class="eye" id="left-eye"></div>
+            <div class="eye" id="right-eye"></div>
+          </div>
+          <div class="cheeks">
+            <div class="cheek"></div>
+            <div class="cheek"></div>
+          </div>
+          <div id="default-mouth"><div id="tongue"></div></div>
         </div>
-        <div id="default-mouth"><div id="tongue"></div></div>
+        <div class="hair-front"></div>
+        <div class="hair-side-l"></div>
+        <div class="hair-side-r"></div>
       </div>
+
       <canvas id="avatar-canvas"></canvas>
     </div>
   </div>
+
   <div class="controls">
     <button id="pause-btn" class="btn" disabled>読み込み中...</button>
     <button id="reset-btn" class="btn">🎯 リセット</button>
@@ -166,7 +253,7 @@
     const settingsBtn = document.getElementById("settings-btn");
     const settingsPanel = document.getElementById("settings-panel");
     const stageEl = document.getElementById("avatar-stage");
-    const defaultFaceEl = document.getElementById("default-face");
+    const defaultCharEl = document.getElementById("default-char");
     const canvas = document.getElementById("avatar-canvas");
     const ctx = canvas.getContext("2d");
     const layerListEl = document.getElementById("layer-list");
@@ -193,8 +280,7 @@
     let offsetX = 0, offsetY = 0, offsetRoll = 0, rawX = 0, rawY = 0, rawRoll = 0;
     let targetX = 0, targetY = 0, targetRoll = 0;
     let curX = 0, curY = 0, curRoll = 0, curEyeL = 1, curEyeR = 1, curMouthX = 1, curMouthY = 0.15;
-    let smoothJaw = 0; // 口のブレを吸収する滑らか値
-    let frameSkip = 0;
+    let curBrowL = 0, curBrowR = 0, smoothJaw = 0, frameSkip = 0;
     function decodeZipFilename(bytes) {
       try { return new TextDecoder("shift-jis").decode(bytes); }
       catch (e) { return new TextDecoder("utf-8").decode(bytes); }
@@ -305,7 +391,7 @@
         }
 
         buildSettingsUI();
-        defaultFaceEl.style.display = "none";
+        defaultCharEl.style.display = "none";
         canvas.style.display = "block";
         useZipAvatar = true;
         needRedraw = true;
@@ -418,7 +504,7 @@
         video.srcObject = stream;
         video.addEventListener("loadeddata", () => {
           pauseBtn.disabled = false; pauseBtn.textContent = "⏸ 一時停止";
-          statusText.textContent = "準備完了！📁ZIP選択から立ち絵を読み込めます";
+          statusText.textContent = "準備完了！📁ZIP選択から立ち絵も読み込めます";
           predictWebcam();
         });
       } catch (err) {
@@ -431,7 +517,7 @@
     function predictWebcam() {
       if (isPaused) return;
 
-      frameSkip = (frameSkip + 1) % 2; // 2フレームに1回AI更新（iPhoneなら余裕で快適）
+      frameSkip = (frameSkip + 1) % 2;
       if (!isBusy && frameSkip === 0 && video.currentTime !== lastVideoTime) {
         lastVideoTime = video.currentTime;
         const results = faceLandmarker.detectForVideo(video, performance.now());
@@ -440,6 +526,7 @@
           const lm = results.faceLandmarks[0];
           const bs = results.faceBlendshapes[0].categories;
           let eyeL = 0, eyeR = 0, jaw = 0, smL = 0, smR = 0, puck = 0;
+          let browUp = 0, browDownL = 0, browDownR = 0;
 
           for (let i = 0; i < bs.length; i++) {
             const item = bs[i];
@@ -450,9 +537,11 @@
             else if (c === "mouthSmileLeft") smL = s;
             else if (c === "mouthSmileRight") smR = s;
             else if (c === "mouthPucker") puck = s;
+            else if (c === "browInnerUp") browUp = s;
+            else if (c === "browDownLeft") browDownL = s;
+            else if (c === "browDownRight") browDownR = s;
           }
 
-          // 口のデッドゾーン（遊び）＆ブレ補正フィルター
           const deadZone = parseFloat(optMdead.value);
           const mSmooth = parseFloat(optMsmooth.value);
           const cleanJaw = jaw < deadZone ? 0 : (jaw - deadZone) / (1 - deadZone);
@@ -489,11 +578,22 @@
             }
             renderCanvas();
           } else {
+            // デフォルト人間キャラの動き
             curEyeL = Math.max(0.1, 1 - eyeR * 1.3);
             curEyeR = Math.max(0.1, 1 - eyeL * 1.3);
             const sm = (smL + smR) * 0.5;
             curMouthX = Math.max(0.5, 1 + sm * 0.6 - puck * 0.5);
             curMouthY = Math.max(0.15, smoothJaw * 1.8);
+
+            // 眉毛の上下動き（ミラー反転して適用）
+            curBrowL = (browDownR * 8) - (browUp * 10);
+            curBrowR = (browDownL * 8) - (browUp * 10);
+            const tiltL = (browDownR * 10) - (browUp * 8);
+            const tiltR = -(browDownL * 10) + (browUp * 8);
+
+            document.getElementById("left-brow").style.transform = `translateY(${curBrowL.toFixed(1)}px) rotate(${tiltL.toFixed(1)}deg)`;
+            document.getElementById("right-brow").style.transform = `translateY(${curBrowR.toFixed(1)}px) rotate(${tiltR.toFixed(1)}deg)`;
+
             document.getElementById("right-eye").style.transform = `scaleY(${curEyeR.toFixed(3)})`;
             document.getElementById("left-eye").style.transform = `scaleY(${curEyeL.toFixed(3)})`;
             const mEl = document.getElementById("default-mouth");
