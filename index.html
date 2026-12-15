@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>自然な見た目＆立体トラッキング Live2D風アバター</title>
+  <title>ホロライブ風瞳＆自然レイヤー Live2D風トラッキング</title>
   <style>
     :root {
       --hair-color: #3b3054;
-      --eye-color: #2c3e50;
+      --eye-color: #3b82f6;
       --skin-color: #ffe0bd;
       --cloth-color: #89b4fa;
     }
@@ -34,11 +34,40 @@
       transform-style: preserve-3d;
     }
 
-    /* ▼ 1. 胴体・首グループ（肌色統一＆自然な首元・襟デザイン） ▼ */
-    #body-group {
-      position: absolute; bottom: 0; width: 250px; height: 115px;
-      display: flex; justify-content: center;
+    /* ▼ レイヤー順（奥から手前）：後ろ髪(1) → 首(2) → 体(3) → 顔・頭部(4〜7) ▼ */
+
+    /* 1. 後ろ髪（一番奥） */
+    .hair-back {
+      position: absolute; top: 16px; width: 256px; height: 260px;
+      background: linear-gradient(180deg, var(--hair-color) 60%, rgba(0, 0, 0, 0.25) 100%), var(--hair-color);
+      border-radius: 128px 128px 68px 68px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4);
+      z-index: 1; transition: height 0.2s, border-radius 0.2s;
+      will-change: transform;
+    }
+    #default-char.style-long .hair-back {
+      height: 325px; width: 270px; border-radius: 135px 135px 34px 34px;
+    }
+    #default-char.style-boy .hair-back {
+      top: 12px; width: 224px; height: 186px; border-radius: 112px 112px 58px 58px;
+    }
+
+    /* 2. 首（体の後ろ＆顔の後ろに深く差し込む） */
+    #neck-part {
+      position: absolute; bottom: 35px; width: 42px; height: 95px;
+      background-color: var(--skin-color);
+      background-image: linear-gradient(180deg, rgba(160, 95, 55, 0.26) 25%, rgba(160, 95, 55, 0.05) 75%, transparent 100%);
+      border-radius: 16px;
+      transform-origin: bottom center;
       z-index: 2; will-change: transform;
+    }
+    #default-char.style-boy #neck-part { width: 50px; }
+
+    /* 3. 体・胴体（首の手前に重ねる） */
+    #body-group {
+      position: absolute; bottom: 0; width: 250px; height: 80px;
+      display: flex; justify-content: center;
+      z-index: 3; will-change: transform;
     }
     .shoulders {
       position: absolute; bottom: 0; width: 210px; height: 68px;
@@ -46,14 +75,13 @@
       border-radius: 85px 85px 18px 18px;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
       overflow: hidden;
-      z-index: 2;
     }
     #default-char.style-boy .shoulders {
       width: 232px; border-radius: 60px 60px 16px 16px;
     }
-    /* 服の首元（鎖骨・Vネックライン） */
+    /* 服の首元（襟のVカット：ここから後ろの首が覗く） */
     .collar-cut {
-      position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+      position: absolute; top: -15px; left: 50%; transform: translateX(-50%);
       width: 66px; height: 32px;
       background-color: var(--skin-color);
       border-radius: 50%;
@@ -61,18 +89,7 @@
     }
     #default-char.style-boy .collar-cut { width: 74px; height: 28px; }
 
-    /* 首（肌と全く同じ色＋顎下の自然なグラデーション影） */
-    #neck-part {
-      position: absolute; bottom: 52px; width: 40px; height: 62px;
-      background-color: var(--skin-color);
-      background-image: linear-gradient(180deg, rgba(160, 95, 55, 0.24) 0%, rgba(160, 95, 55, 0.04) 55%, transparent 100%);
-      border-radius: 14px 14px 20px 20px;
-      transform-origin: bottom center;
-      z-index: 1; will-change: transform;
-    }
-    #default-char.style-boy #neck-part { width: 48px; }
-
-    /* ▼ 2. 頭部グループ ▼ */
+    /* 4. 頭部グループ（体と首よりもさらに手前に配置） */
     #head-group {
       position: absolute; top: 8px; width: 280px; height: 270px;
       display: flex; align-items: center; justify-content: center;
@@ -81,37 +98,24 @@
       z-index: 4; will-change: transform;
     }
 
-    .hair-back {
-      position: absolute; top: 8px; width: 256px; height: 260px;
-      background: linear-gradient(180deg, var(--hair-color) 60%, rgba(0, 0, 0, 0.25) 100%), var(--hair-color);
-      border-radius: 128px 128px 68px 68px;
-      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4);
-      z-index: 1; transition: height 0.2s, border-radius 0.2s;
-    }
-    #default-char.style-long .hair-back {
-      height: 325px; width: 270px; border-radius: 135px 135px 34px 34px;
-    }
-    #default-char.style-boy .hair-back {
-      top: 4px; width: 224px; height: 186px; border-radius: 112px 112px 58px 58px;
-    }
 
-    /* 左右の耳（立体感アップ） */
+    /* 左右の耳 */
     .ear-l, .ear-r {
       position: absolute; top: 118px; width: 22px; height: 36px;
       background-color: var(--skin-color);
       background-image: radial-gradient(circle at center, rgba(160, 95, 55, 0.18) 30%, transparent 70%);
-      border-radius: 50%; z-index: 2; will-change: transform;
+      border-radius: 50%; z-index: 1; will-change: transform;
     }
     .ear-l { left: 32px; transform: rotate(-8deg); }
     .ear-r { right: 32px; transform: rotate(8deg); }
 
-    /* 顔の輪郭（自然な卵型・顎ライン） */
+    /* 顔の輪郭（首の上端を手前から覆い隠す） */
     #default-face {
       width: 196px; height: 214px; background-color: var(--skin-color);
       border-radius: 48% 48% 54% 54% / 44% 44% 56% 56%;
       position: relative;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      box-shadow: inset 0 -10px 18px rgba(175, 110, 65, 0.16);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12), inset 0 -10px 18px rgba(175, 110, 65, 0.16);
       z-index: 3; will-change: transform;
     }
     #default-char.style-boy #default-face {
@@ -122,48 +126,49 @@
       display: flex; flex-direction: column; align-items: center;
       width: 100%; will-change: transform;
     }
-    .brows { display: flex; gap: 44px; margin-top: 22px; margin-bottom: 9px; z-index: 5; }
+    .brows { display: flex; gap: 44px; margin-top: 20px; margin-bottom: 8px; z-index: 5; }
     .brow {
-      width: 32px; height: 5px; background-color: var(--hair-color);
+      width: 32px; height: 4.5px; background-color: var(--hair-color);
       border-radius: 6px; opacity: 0.9; will-change: transform;
     }
-    #default-char.style-boy .brow { width: 36px; height: 7px; border-radius: 3px; }
+    #default-char.style-boy .brow { width: 36px; height: 6.5px; border-radius: 3px; }
 
-    /* 瞳（上まつ毛ライン＋大小2つのハイライト） */
-    .eyes { display: flex; gap: 40px; margin-bottom: 12px; z-index: 5; }
+    /* ▼ ホロライブ風の目（白ハイライト無し・グラデーション虹彩＋瞳孔＋アーチまつ毛） ▼ */
+    .eyes { display: flex; gap: 38px; margin-bottom: 12px; z-index: 5; }
     .eye {
-      width: 34px; height: 38px; background-color: #fff;
-      border-top: 4px solid #241b35;
-      border-left: 1.5px solid #241b35;
-      border-right: 1.5px solid #241b35;
-      border-bottom: 1.5px solid rgba(36, 27, 53, 0.5);
-      border-radius: 50% 50% 48% 48%;
+      width: 36px; height: 40px;
+      background: linear-gradient(180deg, #e2e8f0 0%, #ffffff 35%);
+      border-top: 5px solid #1e182a;
+      border-left: 1.5px solid rgba(30, 24, 42, 0.75);
+      border-right: 1.5px solid rgba(30, 24, 42, 0.75);
+      border-bottom: 1px solid rgba(30, 24, 42, 0.35);
+      border-radius: 52% 52% 46% 46% / 58% 58% 42% 42%;
       position: relative; overflow: hidden;
       display: flex; align-items: center; justify-content: center;
       will-change: transform;
     }
-    #default-char.style-boy .eye { width: 34px; height: 30px; border-radius: 44%; }
+    #default-char.style-boy .eye {
+      width: 36px; height: 31px;
+      border-top: 5.5px solid #1e182a;
+      border-radius: 46% 46% 42% 42%;
+    }
+    /* グラデーション虹彩（上半分が深く濃く、下半分が明るく澄んだ色） */
     .pupil {
-      width: 22px; height: 27px;
-      background: radial-gradient(circle at 50% 75%, rgba(255,255,255,0.35) 0%, transparent 55%), var(--eye-color);
-      border-radius: 50%; position: relative; will-change: transform;
-    }
-    .pupil::after {
-      content: ""; width: 8px; height: 8px; background-color: #fff;
-      border-radius: 50%; position: absolute; top: 4px; left: 4px;
-    }
-    .pupil::before {
-      content: ""; width: 4px; height: 4px; background-color: rgba(255, 255, 255, 0.85);
-      border-radius: 50%; position: absolute; bottom: 5px; right: 5px;
+      width: 24px; height: 30px;
+      background:
+        radial-gradient(circle at 50% 46%, rgba(15, 12, 28, 0.75) 0%, rgba(15, 12, 28, 0.45) 24%, transparent 28%),
+        linear-gradient(180deg, rgba(10, 10, 25, 0.65) 0%, rgba(10, 10, 25, 0.15) 45%, rgba(255, 255, 255, 0.45) 100%),
+        var(--eye-color);
+      border-radius: 50%;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5);
+      position: relative; will-change: transform;
     }
 
-    /* 鼻の小さなハイライト＆影（自然な立体感） */
     .nose-dot {
       width: 4px; height: 7px;
       background-color: rgba(165, 100, 60, 0.25);
       border-radius: 50%; margin-bottom: 6px;
     }
-
     .cheeks {
       position: absolute; top: 126px; width: 150px;
       display: flex; justify-content: space-between; pointer-events: none;
@@ -184,7 +189,6 @@
       border-radius: 50%; position: absolute; bottom: -5px; left: 5px;
     }
 
-    /* 前髪＆サイド髪（髪色＋自然なツヤ） */
     .hair-front {
       position: absolute; top: 6px; width: 212px; height: 88px;
       background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 100%), var(--hair-color);
@@ -273,19 +277,24 @@
   </style>
 </head>
 
+
 <body>
   <div id="stage-wrapper">
     <div id="avatar-stage">
       <div id="default-char" class="style-boy">
-        <!-- 1. 胴体・首グループ -->
+        <!-- 1. 後ろ髪（一番奥） -->
+        <div class="hair-back" id="p-hair-back"></div>
+
+        <!-- 2. 首（顔と体の後ろに隠れる独立パーツ） -->
+        <div id="neck-part"></div>
+
+        <!-- 3. 体・胴体（首の手前、顔の後ろ） -->
         <div id="body-group">
-          <div id="neck-part"></div>
           <div class="shoulders"><div class="collar-cut"></div></div>
         </div>
 
-        <!-- 2. 頭部グループ -->
+        <!-- 4. 頭部・顔（一番手前） -->
         <div id="head-group">
-          <div class="hair-back" id="p-hair-back"></div>
           <div class="ear-l" id="p-ear-l"></div>
           <div class="ear-r" id="p-ear-r"></div>
           <div id="default-face">
@@ -336,7 +345,7 @@
     </div>
     <h3>🎨 カラーピッカー</h3>
     <div class="color-row"><label>髪の色</label><input type="color" id="col-hair" value="#3b3054"></div>
-    <div class="color-row"><label>目の色（瞳）</label><input type="color" id="col-eye" value="#2c3e50"></div>
+    <div class="color-row"><label>目の色（瞳）</label><input type="color" id="col-eye" value="#3b82f6"></div>
     <div class="color-row"><label>肌の色</label><input type="color" id="col-skin" value="#ffe0bd"></div>
     <div class="color-row"><label>服の色</label><input type="color" id="col-cloth" value="#89b4fa"></div>
     <button id="back-default-btn" class="btn" style="width:100%;margin-top:6px;background:#45475a;color:#fff;display:none;">デフォ人間キャラに戻す</button>
@@ -436,6 +445,7 @@
     let curX = 0, curY = 0, curRoll = 0, curYaw = 0, curPitch = 0;
     let curEyeL = 1, curEyeR = 1, curMouthX = 1, curMouthY = 0.15;
     let curPupilX = 0, curPupilY = 0, smoothJaw = 0, frameSkip = 0, breathTime = 0;
+
 
     function decodeZipFilename(bytes) {
       try { return new TextDecoder("shift-jis").decode(bytes); }
@@ -632,6 +642,7 @@
       });
     }
 
+
     pauseBtn.addEventListener("click", () => {
       isPaused = !isPaused;
       if (isPaused) {
@@ -811,27 +822,31 @@
         const bodyRoll = curRoll * 0.12;
         bodyGroupEl.style.transform = `translate3d(${bodyX.toFixed(1)}px, ${bodyY.toFixed(1)}px, 0) rotate(${bodyRoll.toFixed(1)}deg)`;
 
-        const neckLean = (curX - bodyX) * 0.4 + (curRoll * 0.25);
-        neckPartEl.style.transform = `rotate(${neckLean.toFixed(1)}deg)`;
+        // 首（一番奥の肌レイヤー）は体と頭の間にしっかり収まりつつ傾く
+        const neckX = bodyX + (curX - bodyX) * 0.45;
+        const neckLean = (curX - bodyX) * 0.42 + (curRoll * 0.25);
+        neckPartEl.style.transform = `translate3d(${neckX.toFixed(1)}px, ${bodyY.toFixed(1)}px, 0) rotate(${neckLean.toFixed(1)}deg)`;
 
-        headGroupEl.style.transform = `translate3d(${curX.toFixed(1)}px, ${(curY + breathY * 1.3).toFixed(1)}px, 0) rotate(${curRoll.toFixed(1)}deg) rotateY(${curYaw.toFixed(1)}deg) rotateX(${curPitch.toFixed(1)}deg)`;
-
+        // 後ろ髪も頭部の動きに連動（奥行き視差つき）
         const px = curYaw * 0.48;
         const py = -curPitch * 0.35;
+        hairBackEl.style.transform = `translate3d(${(curX - px * 0.95).toFixed(1)}px, ${(curY + breathY * 1.3 - py * 0.7).toFixed(1)}px, 0) rotate(${curRoll.toFixed(1)}deg)`;
+
+        // 頭部（一番手前レイヤー）
+        headGroupEl.style.transform = `translate3d(${curX.toFixed(1)}px, ${(curY + breathY * 1.3).toFixed(1)}px, 0) rotate(${curRoll.toFixed(1)}deg) rotateY(${curYaw.toFixed(1)}deg) rotateX(${curPitch.toFixed(1)}deg)`;
+
         faceEl.style.transform = `translate(${(px * 0.25).toFixed(1)}px, ${(py * 0.2).toFixed(1)}px)`;
         earLEl.style.transform = `translate(${(-px * 0.45).toFixed(1)}px, ${(-py * 0.2).toFixed(1)}px) rotate(-8deg)`;
         earREl.style.transform = `translate(${(-px * 0.45).toFixed(1)}px, ${(-py * 0.2).toFixed(1)}px) rotate(8deg)`;
         featuresEl.style.transform = `translate(${(px * 0.95).toFixed(1)}px, ${(py * 0.85).toFixed(1)}px)`;
         hairFrontEl.style.transform = `translate(${(px * 1.25).toFixed(1)}px, ${(py * 1.05).toFixed(1)}px)`;
-        hairBackEl.style.transform = `translate(${(-px * 0.95).toFixed(1)}px, ${(-py * 0.7).toFixed(1)}px)`;
         hairSideLEl.style.transform = `translate(${(px * 0.85).toFixed(1)}px, 0)`;
         hairSideREl.style.transform = `translate(${(px * 0.85).toFixed(1)}px, 0)`;
       }
 
-      requestAnimationFrame(predictWebcam);
-    }
-
-    init();
-  </script>
+requestAnimationFrame(predictWebcam);
+}
+init();
+</script>
 </body>
 </html>
