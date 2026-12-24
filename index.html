@@ -21,6 +21,44 @@
       font-family: -apple-system, BlinkMacSystemFont, sans-serif; overflow: hidden;
       transition: background-color 0.2s;
     }
+    #menu-trigger {
+      position: fixed; top: 10px; right: 12px; width: 40px; height: 40px;
+      background: rgba(49, 50, 68, 0.92); border: 1px solid #585b70;
+      border-radius: 10px; color: #fff; font-size: 20px; font-weight: bold;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; z-index: 40; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    #menu-drawer {
+      position: fixed; top: 56px; right: 12px; width: 200px;
+      background: rgba(24, 24, 37, 0.98); border: 1px solid #45475a;
+      border-radius: 12px; padding: 6px; display: none; flex-direction: column;
+      gap: 4px; z-index: 45; box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    }
+    .menu-item {
+      padding: 9px 12px; background: transparent; border: none; border-radius: 8px;
+      color: #cdd6f4; font-size: 13px; font-weight: bold; text-align: left;
+      cursor: pointer; display: flex; align-items: center; gap: 8px;
+    }
+    .menu-item:hover, .menu-item:active { background: #313244; color: #fff; }
+    #info-modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+      display: none; align-items: center; justify-content: center; z-index: 60; padding: 16px;
+    }
+    #info-modal {
+      width: min(460px, 94vw); max-height: 82vh; background: #1e1e2e;
+      border: 1px solid #585b70; border-radius: 14px; padding: 16px;
+      display: flex; flex-direction: column; box-shadow: 0 12px 32px rgba(0,0,0,0.7);
+    }
+    #info-modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #313244; padding-bottom: 8px; margin-bottom: 10px;
+    }
+    #info-modal-title { margin: 0; font-size: 15px; color: #f9e2af; }
+    #info-modal-body {
+      overflow-y: auto; font-size: 13px; line-height: 1.65; color: #cdd6f4; padding-right: 4px;
+    }
+    #info-modal-body h4 { margin: 10px 0 4px; color: #89b4fa; font-size: 13px; }
+    #info-modal-body p { margin: 0 0 8px; }
     #live-view {
       flex: 1; display: flex; flex-direction: column; align-items: center;
       justify-content: flex-start; padding-top: 3vh; position: relative;
@@ -158,7 +196,7 @@
     .panel-header h3 { margin: 0; font-size: 13px; color: #f9e2af; }
     .close-panel-btn { background: #f38ba8; color: #1e1e2e; border: none; border-radius: 6px; padding: 3px 9px; font-size: 12px; font-weight: bold; cursor: pointer; }
     #style-panel, #settings-panel {
-      position: fixed; top: 8px; width: min(260px, 86vw); max-height: 82vh;
+      position: fixed; top: 56px; width: min(260px, 86vw); max-height: 76vh;
       background-color: rgba(24, 24, 37, 0.96); border: 1px solid #45475a;
       border-radius: 12px; padding: 10px 12px; overflow-y: auto; z-index: 35; display: none; font-size: 12px;
     }
@@ -172,18 +210,18 @@
     .bg-btns { display: flex; gap: 4px; margin-bottom: 8px; }
     .bg-btn { flex: 1; padding: 5px; font-size: 11px; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; }
     #status { margin-top: 8px; font-size: 12px; color: #a6adc8; text-align: center; padding: 0 16px; }
+    #cam-badge { margin-top: 4px; font-size: 11px; padding: 2px 10px; border-radius: 12px; background: #313244; color: #a6e3a1; }
+    #cam-badge.off { color: #f38ba8; }
+
     #studio-view {
       display: none; flex: 1; flex-direction: column; height: 100vh;
       background: #181825; color: #cdd6f4; user-select: none; -webkit-user-select: none;
     }
     #st-topbar {
       height: 44px; background: #1e1e2e; border-bottom: 1px solid #313244;
-      display: flex; align-items: center; justify-content: space-between; padding: 0 8px; gap: 4px;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 54px 0 8px; gap: 4px;
     }
-    .st-btn {
-      padding: 5px 9px; font-size: 11px; font-weight: bold; border: 1px solid #45475a;
-      border-radius: 6px; background: #313244; color: #fff; cursor: pointer;
-    }
+    .st-btn { padding: 5px 8px; font-size: 11px; font-weight: bold; border: 1px solid #45475a; border-radius: 6px; background: #313244; color: #fff; cursor: pointer; }
     .st-btn.back { background: #f38ba8; color: #1e1e2e; border-color: #f38ba8; }
     .st-btn.green { background: #a6e3a1; color: #1e1e2e; border-color: #a6e3a1; }
     .st-btn.yellow { background: #f9e2af; color: #1e1e2e; border-color: #f9e2af; }
@@ -228,6 +266,24 @@
   </style>
 </head>
 <body>
+  <!-- 右上≡ハンバーガーメニュー（初見・規約・使い方・プライバシー・お問い合わせ） -->
+  <button id="menu-trigger" title="メニュー">≡</button>
+  <div id="menu-drawer">
+    <button class="menu-item" data-doc="guide">📖 使い方・操作ガイド</button>
+    <button class="menu-item" data-doc="terms">📜 利用規約</button>
+    <button class="menu-item" data-doc="privacy">🔒 プライバシーポリシー</button>
+    <button class="menu-item" data-doc="contact">✉️ お問い合わせ</button>
+  </div>
+
+  <div id="info-modal-bg">
+    <div id="info-modal">
+      <div id="info-modal-head">
+        <h3 id="info-modal-title">タイトル</h3>
+        <button class="close-panel-btn" id="close-info-btn">✕ 閉じる</button>
+      </div>
+      <div id="info-modal-body"></div>
+    </div>
+  </div>
   <!-- 1. 初期画面：図形アバター＆リアルタイムトラッキング -->
   <div id="live-view">
     <div id="stage-wrapper">
@@ -273,6 +329,7 @@
       <input type="file" id="zip-input" accept=".zip" style="display:none">
     </div>
     <div id="status">AIモデルを読み込み中...</div>
+    <div id="cam-badge">📷 カメラ準備中</div>
     <div id="style-panel">
       <div class="panel-header"><h3>👤 スタイル＆背景</h3><button class="close-panel-btn" id="close-style-btn">✕ 閉じる</button></div>
       <div class="style-group">
@@ -303,7 +360,7 @@
       <div class="slider-row"><label>🔇 口の遊び</label><input type="range" id="opt-mdead" min="0.0" max="0.4" step="0.02" value="0.12"><span id="val-mdead">0.12</span></div>
     </div>
   </div>
-  <!-- 2. キャンバス編集＆V体リギングスタジオ画面 -->
+  <!-- 2. キャンバス編集＆V体リギングスタジオ画面（この画面の間はカメラ完全停止） -->
   <div id="studio-view">
     <div id="st-topbar">
       <div style="display:flex; gap:4px;">
@@ -365,6 +422,132 @@
     ]);
     const JSZip = jszipMod.default || jszipMod;
 
+    const DOCS = {
+      guide: {
+        title: "📖 使い方・操作ガイド",
+        html: `
+          <h4>1. 基本のトラッキング（初期画面）</h4>
+          <p>カメラを許可すると、あなたの顔の動き・まばたき・口パク・視線に合わせてアバターがリアルタイムに動きます。向きがズレたら「🎯 リセット」を押してください。</p>
+          <h4>2. 見た目＆背景変更（🎨 見た目）</h4>
+          <p>男子・女子（ショート／ロング）のスタイル切替や、髪・瞳・肌・服の色変更ができます。動画編集で背景透過したい場合は「🟩 緑透過用」を押してください。</p>
+          <h4>3. キャンバス編集＆ZIP読込（🖌 キャンバス / 📁 ZIP）</h4>
+          <p>自作の立ち絵ZIPを読み込むか、「🖌 キャンバス」を押すとレイヤー編集画面が開きます。ペン・消しゴム・自動透過（🪄）で修正し、各レイヤーの「連動（👁目 / 👄口 / 😳照れ）」と数値範囲（0〜100）を設定して「🎥 このV体で動く」を押すとそのまま動かせます。</p>
+        `
+      },
+      terms: {
+        title: "📜 利用規約",
+        html: `
+          <h4>第1条（適用）</h4>
+          <p>本規約は、当Webツール（以下「本サービス」）の利用に関する一切の関係に適用されます。</p>
+          <h4>第2条（著作権・素材の利用）</h4>
+          <p>ユーザーが本サービスに読み込む画像・ZIP素材については、ユーザー自身が著作権を有するもの、または配布元の利用規約で改変・使用が許可されているもののみをご使用ください。</p>
+          <h4>第3条（免責事項）</h4>
+          <p>本サービスの利用により生じた損害・トラブルについて、運営者は一切の責任を負いません。本サービスは予告なく仕様変更・公開終了する場合があります。</p>
+        `
+      },
+      privacy: {
+        title: "🔒 プライバシーポリシー",
+        html: `
+          <h4>1. カメラ映像の取り扱い（完全ローカル処理）</h4>
+          <p>本サービスは顔のランドマーク（目・口・傾き等）を検出するために端末のカメラを使用しますが、<b>カメラ映像および顔認識データはすべてお使いの端末（ブラウザのメモリ）内のみでリアルタイム処理されます。</b></p>
+          <h4>2. 外部サーバーへの送信・保存は一切ありません</h4>
+          <p>カメラ映像、スクリーンショット、読み込んだ画像・ZIPファイルが外部サーバーへアップロード・保存・第三者提供されることは一切ありません。</p>
+          <h4>3. カメラの自動停止制御</h4>
+          <p>「一時停止」中および「キャンバス編集モード」の閲覧中は、カメラデバイスへのアクセス自体をプログラム上で完全に切断（停止）します。</p>
+        `
+      },
+      contact: {
+        title: "✉️ お問い合わせ",
+        html: `
+          <h4>不具合報告・ご要望について</h4>
+          <p>本ツールに関する不具合のご報告、機能改善のご要望、その他のお問い合わせは、制作者サイト（25series）のお問い合わせ窓口または公式SNSまでご連絡ください。</p>
+          <p>※お問い合わせの際は、ご利用の端末（iPhone / iPad / PCなど）とブラウザ名をお知らせいただくとスムーズです。</p>
+        `
+      }
+    };
+    const menuTrigger = document.getElementById("menu-trigger");
+    const menuDrawer = document.getElementById("menu-drawer");
+    const infoModalBg = document.getElementById("info-modal-bg");
+    const infoModalTitle = document.getElementById("info-modal-title");
+    const infoModalBody = document.getElementById("info-modal-body");
+
+    menuTrigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      menuDrawer.style.display = menuDrawer.style.display === "flex" ? "none" : "flex";
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!menuDrawer.contains(e.target) && e.target !== menuTrigger) {
+        menuDrawer.style.display = "none";
+      }
+    });
+
+    document.querySelectorAll(".menu-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const doc = DOCS[btn.dataset.doc];
+        if (doc) {
+          infoModalTitle.textContent = doc.title;
+          infoModalBody.innerHTML = doc.html;
+          infoModalBg.style.display = "flex";
+        }
+        menuDrawer.style.display = "none";
+      });
+    });
+
+    document.getElementById("close-info-btn").addEventListener("click", () => {
+      infoModalBg.style.display = "none";
+    });
+    infoModalBg.addEventListener("click", (e) => {
+      if (e.target === infoModalBg) infoModalBg.style.display = "none";
+    });
+    const video = document.getElementById("webcam");
+    const camBadge = document.getElementById("cam-badge");
+    const pauseBtn = document.getElementById("pause-btn");
+    const statusText = document.getElementById("status");
+
+    let cameraStream = null;
+    let isCameraActive = false;
+    let isUserPaused = false;
+    let isStudioOpen = false;
+
+    // カメラのハードウェア自体を完全に停止（ランプ消灯・プライバシー保護）
+    function stopCameraHardware() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+      }
+      video.srcObject = null;
+      isCameraActive = false;
+      camBadge.textContent = "📷 カメラ完全停止中（プライバシー保護）";
+      camBadge.classList.add("off");
+    }
+
+    // 図形・V体ライブ確認時のみカメラを起動
+    async function startCameraHardware() {
+      if (isCameraActive || isUserPaused || isStudioOpen) return;
+      try {
+        camBadge.textContent = "📷 カメラ起動中...";
+        camBadge.classList.remove("off");
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 240 }, height: { ideal: 180 }, frameRate: { ideal: 24, max: 30 } }
+        });
+        // 起動待ちの間にスタジオへ移動していたら即座に停止
+        if (isStudioOpen || isUserPaused) {
+          stream.getTracks().forEach(t => t.stop());
+          return;
+        }
+        cameraStream = stream;
+        video.srcObject = stream;
+        await new Promise(res => { video.onloadeddata = res; });
+        isCameraActive = true;
+        camBadge.textContent = "📷 カメラ稼働中（端末内ローカル処理のみ）";
+        camBadge.classList.remove("off");
+        requestAnimationFrame(predictWebcam);
+      } catch (err) {
+        camBadge.textContent = "📷 カメラ未接続: " + err.message;
+        camBadge.classList.add("off");
+      }
+    }
     const liveView = document.getElementById("live-view");
     const studioView = document.getElementById("studio-view");
     const defaultCharEl = document.getElementById("default-char");
@@ -372,15 +555,14 @@
     const liveZipCtx = liveZipCanvas.getContext("2d");
     const stCanvas = document.getElementById("st-canvas");
     const stCtx = stCanvas.getContext("2d");
-    const statusText = document.getElementById("status");
     const backDefaultBtn = document.getElementById("back-default-btn");
 
     let useCustomVAvatar = false;
-    let isStudioOpen = false;
     let layers = [], activeLayerId = null, undoStack = [];
 
     function switchToStudio() {
       isStudioOpen = true;
+      stopCameraHardware(); // 編集画面ではカメラを完全停止
       liveView.style.display = "none";
       studioView.style.display = "flex";
       if (layers.length === 0) initDefaultSampleLayers();
@@ -388,11 +570,12 @@
       compositeStudio();
     }
 
-    function switchToLive(useCanvasAvatar) {
+    async function switchToLive(useCanvasAvatar) {
       isStudioOpen = false;
       studioView.style.display = "none";
       liveView.style.display = "flex";
       useCustomVAvatar = useCanvasAvatar;
+
       if (useCustomVAvatar) {
         defaultCharEl.style.display = "none";
         liveZipCanvas.style.display = "block";
@@ -404,8 +587,9 @@
         liveZipCanvas.style.display = "none";
         defaultCharEl.style.display = "flex";
         backDefaultBtn.style.display = "none";
-        statusText.textContent = "元の図形アバターに戻しました！";
+        statusText.textContent = "図形アバターモードでトラッキング中！";
       }
+      await startCameraHardware();
     }
 
     document.getElementById("open-studio-btn").addEventListener("click", switchToStudio);
@@ -587,7 +771,6 @@
       }
       ctx.restore();
     }
-
     stCenter.addEventListener("pointerdown", (e) => {
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (activePointers.size === 2) {
@@ -678,7 +861,6 @@
         const delBtn = document.createElement("button"); delBtn.className = "mini"; delBtn.textContent = "✕"; delBtn.style.background = "#f38ba8"; delBtn.style.color = "#000";
         delBtn.addEventListener("click", () => { if (layers.length <= 1) return; layers.splice(idx, 1); if (activeLayerId === l.id) activeLayerId = layers[0].id; renderLayerUI(); compositeStudio(); });
         head.append(chk, nameInp, upBtn, downBtn, pngBtn, delBtn);
-
         const rig = document.createElement("div"); rig.className = "l-rig";
         const sel = document.createElement("select");
         [["always", "常時"], ["eye", "👁目"], ["mouth", "👄口"], ["blush", "😳照れ"]].forEach(([v, t]) => {
@@ -770,26 +952,35 @@
       mo.ctx.fillStyle = "#b54856";
       mo.ctx.beginPath(); mo.ctx.ellipse(256, 318, 18, 14, 0, 0, Math.PI * 2); mo.ctx.fill();
     }
-
-    const video = document.getElementById("webcam");
-    const pauseBtn = document.getElementById("pause-btn");
     const resetBtn = document.getElementById("reset-btn");
-    let faceLandmarker, lastVideoTime = -1, isPaused = false, frameSkip = 0, breathTime = 0;
+    let faceLandmarker, lastVideoTime = -1, frameSkip = 0, breathTime = 0;
     let offsetX = 0, offsetY = 0, offsetRoll = 0, offsetPitch = 0;
     let rawX = 0, rawY = 0, rawRoll = 0, rawPitch = 0;
     let targetX = 0, targetY = 0, targetRoll = 0, targetYaw = 0, targetPitch = 0;
     let curX = 0, curY = 0, curRoll = 0, curYaw = 0, curPitch = 0;
     let curPupilX = 0, curPupilY = 0, smoothJaw = 0;
 
-    pauseBtn.addEventListener("click", () => {
-      isPaused = !isPaused;
-      if (isPaused) { video.pause(); pauseBtn.textContent = "▶ 再開"; pauseBtn.classList.add("paused"); statusText.textContent = "一時停止中"; }
-      else { video.play(); pauseBtn.textContent = "⏸ 一時停止"; pauseBtn.classList.remove("paused"); statusText.textContent = "トラッキング中！"; requestAnimationFrame(predictWebcam); }
+    // 一時停止時はカメラハードウェア自体を完全に停止（lamp off）
+    pauseBtn.addEventListener("click", async () => {
+      isUserPaused = !isUserPaused;
+      if (isUserPaused) {
+        stopCameraHardware();
+        pauseBtn.textContent = "▶ 再開";
+        pauseBtn.classList.add("paused");
+        statusText.textContent = "一時停止中（カメラ完全OFF）";
+      } else {
+        pauseBtn.textContent = "⏸ 一時停止";
+        pauseBtn.classList.remove("paused");
+        statusText.textContent = "トラッキング再開！";
+        await startCameraHardware();
+      }
     });
+
     resetBtn.addEventListener("click", () => {
       offsetX = rawX; offsetY = rawY; offsetRoll = rawRoll; offsetPitch = rawPitch;
       statusText.textContent = "正面位置と上下角度をリセットしました！";
     });
+
     async function init() {
       try {
         const vision = await FilesetResolver.forVisionTasks(MP_BASE + "/wasm");
@@ -797,20 +988,14 @@
           baseOptions: { modelAssetPath: MODEL_URL, delegate: "GPU" },
           outputFaceBlendshapes: true, runningMode: "VIDEO", numFaces: 1
         });
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "user", width: { ideal: 240 }, height: { ideal: 180 }, frameRate: { ideal: 24, max: 30 } }
-        });
-        video.srcObject = stream;
-        video.addEventListener("loadeddata", () => {
-          pauseBtn.disabled = false; pauseBtn.textContent = "⏸ 一時停止";
-          statusText.textContent = "準備完了！🖌キャンバスや📁ZIPから編集もできます";
-          predictWebcam();
-        });
+        pauseBtn.disabled = false;
+        pauseBtn.textContent = "⏸ 一時停止";
+        statusText.textContent = "準備完了！右上≡から使い方やプライバシー規約を確認できます";
+        await startCameraHardware();
       } catch (err) {
         statusText.textContent = "初期化エラー: " + err.message;
       }
     }
-
     function renderCustomVAvatar(blinkPct, mouthPct, blushPct) {
       liveZipCtx.clearRect(0, 0, liveZipCanvas.width, liveZipCanvas.height);
       for (let i = layers.length - 1; i >= 0; i--) {
@@ -823,6 +1008,7 @@
         if (active) liveZipCtx.drawImage(l.canvas, 0, 0);
       }
     }
+
     const lerp = (s, e, r) => s + (e - s) * r;
     const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
@@ -840,12 +1026,12 @@
     const hairSideREl = document.getElementById("p-hair-side-r");
     const pupilLEl = document.getElementById("left-pupil");
     const pupilREl = document.getElementById("right-pupil");
-
     function predictWebcam() {
-      if (isPaused) return;
-      frameSkip = (frameSkip + 1) % 2;
+      // カメラ停止中・一時停止中・スタジオ編集中はループ即終了
+      if (!isCameraActive || isUserPaused || isStudioOpen) return;
 
-      if (!isStudioOpen && frameSkip === 0 && video.currentTime !== lastVideoTime) {
+      frameSkip = (frameSkip + 1) % 2;
+      if (faceLandmarker && frameSkip === 0 && video.currentTime !== lastVideoTime) {
         lastVideoTime = video.currentTime;
         const results = faceLandmarker.detectForVideo(video, performance.now());
 
@@ -872,7 +1058,6 @@
             else if (c === "eyeLookUpLeft") lookUpL = s;
             else if (c === "eyeLookDownLeft") lookDownL = s;
           }
-
           const deadZone = parseFloat(optMdead.value);
           const mSmooth = parseFloat(optMsmooth.value);
           const cleanJaw = jaw < deadZone ? 0 : (jaw - deadZone) / (1 - deadZone);
@@ -929,45 +1114,43 @@
           }
         }
       }
-      if (!isStudioOpen) {
-        breathTime += 0.04;
-        const breathY = Math.sin(breathTime) * 2.5;
-        const baseScale = parseFloat(optScale.value);
-        const baseY = parseFloat(optY.value);
+      breathTime += 0.04;
+      const breathY = Math.sin(breathTime) * 2.5;
+      const baseScale = parseFloat(optScale.value);
+      const baseY = parseFloat(optY.value);
 
-        curX = lerp(curX, targetX, 0.28);
-        curY = lerp(curY, targetY, 0.28);
-        curRoll = lerp(curRoll, targetRoll, 0.28);
-        curYaw = lerp(curYaw, targetYaw, 0.25);
-        curPitch = lerp(curPitch, targetPitch, 0.25);
+      curX = lerp(curX, targetX, 0.28);
+      curY = lerp(curY, targetY, 0.28);
+      curRoll = lerp(curRoll, targetRoll, 0.28);
+      curYaw = lerp(curYaw, targetYaw, 0.25);
+      curPitch = lerp(curPitch, targetPitch, 0.25);
 
-        stageEl.style.transform = `translate3d(0, ${baseY}px, 0) scale(${baseScale})`;
+      stageEl.style.transform = `translate3d(0, ${baseY}px, 0) scale(${baseScale})`;
 
-        if (useCustomVAvatar) {
-          liveZipCanvas.style.transform = `translate3d(${curX.toFixed(1)}px, ${(curY + breathY).toFixed(1)}px, 0) rotate(${curRoll.toFixed(1)}deg)`;
-        } else {
-          const bodyX = curX * 0.22;
-          const bodyY = curY * 0.18 + breathY;
-          const bodyRoll = curRoll * 0.12;
-          bodyGroupEl.style.transform = `translate3d(${bodyX.toFixed(1)}px, ${bodyY.toFixed(1)}px, 0) rotate(${bodyRoll.toFixed(1)}deg)`;
+      if (useCustomVAvatar) {
+        liveZipCanvas.style.transform = `translate3d(${curX.toFixed(1)}px, ${(curY + breathY).toFixed(1)}px, 0) rotate(${curRoll.toFixed(1)}deg)`;
+      } else {
+        const bodyX = curX * 0.22;
+        const bodyY = curY * 0.18 + breathY;
+        const bodyRoll = curRoll * 0.12;
+        bodyGroupEl.style.transform = `translate3d(${bodyX.toFixed(1)}px, ${bodyY.toFixed(1)}px, 0) rotate(${bodyRoll.toFixed(1)}deg)`;
 
-          const neckLean = (curX - bodyX) * 0.45 + (curRoll * 0.28);
-          neckPartEl.style.transform = `translate3d(${bodyX.toFixed(1)}px, ${bodyY.toFixed(1)}px, 0) rotate(${neckLean.toFixed(1)}deg)`;
+        const neckLean = (curX - bodyX) * 0.45 + (curRoll * 0.28);
+        neckPartEl.style.transform = `translate3d(${bodyX.toFixed(1)}px, ${bodyY.toFixed(1)}px, 0) rotate(${neckLean.toFixed(1)}deg)`;
 
-          const headLiftY = curPitch * 0.28;
-          headGroupEl.style.transform = `translate3d(${curX.toFixed(1)}px, ${(curY + headLiftY + breathY * 1.3).toFixed(1)}px, 0) rotate(${curRoll.toFixed(1)}deg)`;
+        const headLiftY = curPitch * 0.28;
+        headGroupEl.style.transform = `translate3d(${curX.toFixed(1)}px, ${(curY + headLiftY + breathY * 1.3).toFixed(1)}px, 0) rotate(${curRoll.toFixed(1)}deg)`;
 
-          const px = curYaw * 0.45;
-          const py = curPitch * 0.42;
-          hairBackEl.style.transform = `translate(${(-px * 0.65).toFixed(1)}px, ${(-py * 0.6).toFixed(1)}px)`;
-          faceEl.style.transform = `translate(${(px * 0.2).toFixed(1)}px, ${(py * 0.2).toFixed(1)}px)`;
-          earLEl.style.transform = `translate(${(-px * 0.4).toFixed(1)}px, ${(-py * 0.35).toFixed(1)}px) rotate(-8deg)`;
-          earREl.style.transform = `translate(${(-px * 0.4).toFixed(1)}px, ${(-py * 0.35).toFixed(1)}px) rotate(8deg)`;
-          featuresEl.style.transform = `translate(${(px * 0.85).toFixed(1)}px, ${(py * 0.95).toFixed(1)}px)`;
-          hairFrontEl.style.transform = `translate(${(px * 1.05).toFixed(1)}px, ${(py * 1.05).toFixed(1)}px)`;
-          hairSideLEl.style.transform = `translate(${(px * 0.8).toFixed(1)}px, ${(py * 0.6).toFixed(1)}px)`;
-          hairSideREl.style.transform = `translate(${(px * 0.8).toFixed(1)}px, ${(py * 0.6).toFixed(1)}px)`;
-        }
+        const px = curYaw * 0.45;
+        const py = curPitch * 0.42;
+        hairBackEl.style.transform = `translate(${(-px * 0.65).toFixed(1)}px, ${(-py * 0.6).toFixed(1)}px)`;
+        faceEl.style.transform = `translate(${(px * 0.2).toFixed(1)}px, ${(py * 0.2).toFixed(1)}px)`;
+        earLEl.style.transform = `translate(${(-px * 0.4).toFixed(1)}px, ${(-py * 0.35).toFixed(1)}px) rotate(-8deg)`;
+        earREl.style.transform = `translate(${(-px * 0.4).toFixed(1)}px, ${(-py * 0.35).toFixed(1)}px) rotate(8deg)`;
+        featuresEl.style.transform = `translate(${(px * 0.85).toFixed(1)}px, ${(py * 0.95).toFixed(1)}px)`;
+        hairFrontEl.style.transform = `translate(${(px * 1.05).toFixed(1)}px, ${(py * 1.05).toFixed(1)}px)`;
+        hairSideLEl.style.transform = `translate(${(px * 0.8).toFixed(1)}px, ${(py * 0.6).toFixed(1)}px)`;
+        hairSideREl.style.transform = `translate(${(px * 0.8).toFixed(1)}px, ${(py * 0.6).toFixed(1)}px)`;
       }
 
       requestAnimationFrame(predictWebcam);
