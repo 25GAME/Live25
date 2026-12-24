@@ -11,7 +11,7 @@
       --eye-color: #20b2aa;
       --skin-color: #ffe4d1;
       --cloth-color: #89b4fa;
-      --blush-opacity: 0.25;
+      --blush-opacity: 0;
       --blush-lines: 0;
     }
     body {
@@ -34,12 +34,13 @@
       width: 300px; height: 360px; position: relative;
       display: flex; align-items: center; justify-content: center;
     }
+    /* 上を向いても顔から離れないよう首の長さを125pxに延長 */
     #neck-part {
-      position: absolute; bottom: 38px; width: 42px; height: 88px;
+      position: absolute; bottom: 36px; width: 42px; height: 125px;
       background-color: var(--skin-color);
-      background-image: linear-gradient(180deg, rgba(160, 95, 55, 0.28) 20%, rgba(160, 95, 55, 0.04) 70%, transparent 100%);
+      background-image: linear-gradient(180deg, rgba(160, 95, 55, 0.28) 35%, rgba(160, 95, 55, 0.04) 80%, transparent 100%);
       border-radius: 18px 18px 24px 24px;
-      transform-origin: 50% 85%;
+      transform-origin: 50% 88%;
       z-index: 2; will-change: transform;
     }
     #default-char.style-boy #neck-part { width: 50px; }
@@ -157,7 +158,6 @@
       content: ""; width: 4px; height: 4px; background-color: rgba(255, 255, 255, 0.9);
       border-radius: 50%; position: absolute; bottom: 6px; right: 5px;
     }
-    /* 目の真下に配置し、ぼかしチークと斜線を分離して見切れをゼロにする */
     .cheeks {
       width: 142px; height: 14px;
       display: flex; justify-content: space-between; align-items: center;
@@ -178,7 +178,6 @@
       color: rgba(210, 45, 75, var(--blush-lines));
       line-height: 1; white-space: nowrap;
     }
-
     .nose-dot {
       width: 4px; height: 5px;
       background-color: rgba(165, 100, 60, 0.25);
@@ -243,18 +242,30 @@
     #style-btn { background-color: #f5c2e7; color: #1e1e2e; }
     #zip-btn { background-color: #f9e2af; color: #1e1e2e; }
     #settings-btn { background-color: #fab387; color: #1e1e2e; }
+
+    /* パネルヘッダー＋スマホで押しやすい✕閉じるボタン */
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid #313244; padding-bottom: 6px; margin-bottom: 8px;
+    }
+    .panel-header h3 { margin: 0; font-size: 13px; color: #f9e2af; border: none; padding: 0; }
+    .close-panel-btn {
+      background: #f38ba8; color: #1e1e2e; border: none; border-radius: 6px;
+      padding: 3px 9px; font-size: 12px; font-weight: bold; cursor: pointer;
+    }
+
     #style-panel {
-      position: fixed; top: 10px; left: 10px; width: 235px;
+      position: fixed; top: 8px; left: 8px; width: min(235px, 82vw);
       background-color: rgba(24, 24, 37, 0.96); border: 1px solid #45475a;
-      border-radius: 12px; padding: 12px; box-sizing: border-box;
-      z-index: 30; display: none; font-size: 12px;
+      border-radius: 12px; padding: 10px 12px; box-sizing: border-box;
+      z-index: 35; display: none; font-size: 12px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
     }
-    #style-panel h3, #settings-panel h3 {
-      margin: 0 0 8px 0; font-size: 13px; color: #f9e2af;
-      border-bottom: 1px solid #313244; padding-bottom: 4px;
+    .sub-title {
+      margin: 6px 0; font-size: 12px; color: #f9e2af;
+      border-bottom: 1px solid #313244; padding-bottom: 3px;
     }
-    .style-group { display: flex; gap: 4px; margin-bottom: 10px; }
+    .style-group { display: flex; gap: 4px; margin-bottom: 8px; }
     .style-opt {
       flex: 1; padding: 6px 2px; font-size: 11px; font-weight: bold;
       background: #313244; color: #fff; border: 1px solid #585b70;
@@ -268,11 +279,12 @@
       flex: 1; padding: 5px; font-size: 11px; font-weight: bold;
       border: none; border-radius: 6px; cursor: pointer;
     }
+
     #settings-panel {
-      position: fixed; top: 10px; right: 10px; width: 285px; max-height: 80vh;
+      position: fixed; top: 8px; right: 8px; width: min(280px, 88vw); max-height: 82vh;
       background-color: rgba(24, 24, 37, 0.96); border: 1px solid #45475a;
-      border-radius: 12px; padding: 12px; box-sizing: border-box;
-      overflow-y: auto; z-index: 30; display: none; font-size: 12px;
+      border-radius: 12px; padding: 10px 12px; box-sizing: border-box;
+      overflow-y: auto; z-index: 35; display: none; font-size: 12px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
     }
     .slider-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 6px; }
@@ -343,14 +355,18 @@
   <div id="status">AIモデルを読み込み中...</div>
   <video id="webcam" autoplay playsinline muted></video>
 
+  <!-- 左側：見た目カスタムパネル（✕閉じるボタン付き） -->
   <div id="style-panel">
-    <h3>👤 性別・髪型スタイル</h3>
+    <div class="panel-header">
+      <h3>👤 性別・髪型スタイル</h3>
+      <button class="close-panel-btn" id="close-style-btn">✕ 閉じる</button>
+    </div>
     <div class="style-group">
       <button class="style-opt active" data-style="style-boy">👨 男子</button>
       <button class="style-opt" data-style="style-girl-short">👧 女子(短)</button>
       <button class="style-opt" data-style="style-long">👩 女子(長)</button>
     </div>
-    <h3>🎨 カラー＆背景</h3>
+    <h4 class="sub-title">🎨 カラー＆背景</h4>
     <div class="color-row"><label>髪の色</label><input type="color" id="col-hair" value="#6b5b5e"></div>
     <div class="color-row"><label>目の色（瞳）</label><input type="color" id="col-eye" value="#20b2aa"></div>
     <div class="color-row"><label>肌の色</label><input type="color" id="col-skin" value="#ffe4d1"></div>
@@ -363,16 +379,20 @@
     <button id="back-default-btn" class="btn" style="width:100%;margin-top:4px;background:#45475a;color:#fff;display:none;">デフォ人間キャラに戻す</button>
   </div>
 
+  <!-- 右側：設定パネル（✕閉じるボタン＆照れ初期値0） -->
   <div id="settings-panel">
-    <h3>📏 全体・口ブレ・照れスライダー</h3>
-    <div class="slider-row"><label>😳 照れ度</label><input type="range" id="opt-blush" min="0" max="100" step="5" value="25"><span id="val-blush">25</span></div>
+    <div class="panel-header">
+      <h3>📏 全体・口ブレ・照れ</h3>
+      <button class="close-panel-btn" id="close-settings-btn">✕ 閉じる</button>
+    </div>
+    <div class="slider-row"><label>😳 照れ度</label><input type="range" id="opt-blush" min="0" max="100" step="5" value="0"><span id="val-blush">0</span></div>
     <div class="slider-row"><label>大きさ倍率</label><input type="range" id="opt-scale" min="0.4" max="2.2" step="0.05" value="1.0"><span id="val-scale">1.0</span></div>
     <div class="slider-row"><label>上下位置</label><input type="range" id="opt-y" min="-150" max="150" step="5" value="0"><span id="val-y">0</span></div>
     <div class="slider-row"><label>移動感度</label><input type="range" id="opt-move" min="0" max="200" step="10" value="90"><span id="val-move">90</span></div>
     <div class="slider-row"><label>首かしげ感度</label><input type="range" id="opt-roll" min="0" max="2.0" step="0.1" value="1.0"><span id="val-roll">1.0</span></div>
     <div class="slider-row"><label>👄 口ブレ補正</label><input type="range" id="opt-msmooth" min="0.1" max="1.0" step="0.05" value="0.35"><span id="val-msmooth">0.35</span></div>
     <div class="slider-row"><label>🔇 口の遊び</label><input type="range" id="opt-mdead" min="0.0" max="0.4" step="0.02" value="0.12"><span id="val-mdead">0.12</span></div>
-    <h3 style="margin-top:10px;">🗂 ZIPレイヤー設定（上が奥／下が手前）</h3>
+    <h4 class="sub-title" style="margin-top:10px;">🗂 ZIPレイヤー設定（上が奥／下が手前）</h4>
     <input type="text" id="zip-search" placeholder="🔍 フォルダ名で絞り込み検索...">
     <div id="layer-list"><div style="color:#a6adc8;">ZIPを読み込むとここに一覧が出ます</div></div>
   </div>
@@ -397,17 +417,20 @@
     const resetBtn = document.getElementById("reset-btn");
     const styleBtn = document.getElementById("style-btn");
     const stylePanel = document.getElementById("style-panel");
+    const closeStyleBtn = document.getElementById("close-style-btn");
     const backDefaultBtn = document.getElementById("back-default-btn");
     const zipBtn = document.getElementById("zip-btn");
     const zipInput = document.getElementById("zip-input");
     const zipSearch = document.getElementById("zip-search");
     const settingsBtn = document.getElementById("settings-btn");
     const settingsPanel = document.getElementById("settings-panel");
+    const closeSettingsBtn = document.getElementById("close-settings-btn");
     const stageEl = document.getElementById("avatar-stage");
     const defaultCharEl = document.getElementById("default-char");
     const canvas = document.getElementById("avatar-canvas");
     const ctx = canvas.getContext("2d");
     const layerListEl = document.getElementById("layer-list");
+
     const optBlush = document.getElementById("opt-blush");
     const optScale = document.getElementById("opt-scale");
     const optY = document.getElementById("opt-y");
@@ -424,7 +447,6 @@
         if (el === optBlush) {
           const val = parseFloat(el.value);
           const v = val / 100;
-          // 0のときは完全に透明(0)にして消す
           rootStyle.setProperty("--blush-opacity", val === 0 ? "0" : (0.1 + v * 0.7).toFixed(2));
           rootStyle.setProperty("--blush-lines", v > 0.3 ? ((v - 0.3) / 0.7).toFixed(2) : "0");
         }
@@ -434,10 +456,16 @@
     styleBtn.addEventListener("click", () => {
       stylePanel.style.display = stylePanel.style.display === "block" ? "none" : "block";
     });
+    closeStyleBtn.addEventListener("click", () => {
+      stylePanel.style.display = "none";
+    });
+
     settingsBtn.addEventListener("click", () => {
       settingsPanel.style.display = settingsPanel.style.display === "block" ? "none" : "block";
     });
-
+    closeSettingsBtn.addEventListener("click", () => {
+      settingsPanel.style.display = "none";
+    });
     document.querySelectorAll(".style-opt").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".style-opt").forEach(b => b.classList.remove("active"));
@@ -690,7 +718,6 @@
       }
     });
 
-    // 正面位置リセット時に縦角度(offsetPitch)も一緒に基準化
     resetBtn.addEventListener("click", () => {
       offsetX = rawX; offsetY = rawY; offsetRoll = rawRoll; offsetPitch = rawPitch;
       statusText.textContent = "正面位置と上下角度をリセットしました！";
@@ -779,7 +806,6 @@
           rawX = (0.5 - nose.x) * moveSens;
           rawY = (nose.y - 0.5) * (moveSens * 0.7);
 
-          // 上向き・下向きを鼻と顎の比率から高精度に検出（上を向くとマイナス、下を向くとプラス）
           const midEyeX = (pL.x + pR.x) * 0.5;
           const midEyeY = (pL.y + pR.y) * 0.5;
           const faceHeight = Math.max(0.05, chin.y - midEyeY);
@@ -840,6 +866,7 @@
           }
         }
       }
+
       breathTime += 0.04;
       const breathY = Math.sin(breathTime) * 2.5;
       const baseScale = parseFloat(optScale.value);
@@ -864,11 +891,9 @@
         const neckLean = (curX - bodyX) * 0.45 + (curRoll * 0.28);
         neckPartEl.style.transform = `translate3d(${bodyX.toFixed(1)}px, ${bodyY.toFixed(1)}px, 0) rotate(${neckLean.toFixed(1)}deg)`;
 
-        // 上を向くと頭全体が少し上に持ち上がり、下を向くと少し下がる
         const headLiftY = curPitch * 0.28;
         headGroupEl.style.transform = `translate3d(${curX.toFixed(1)}px, ${(curY + headLiftY + breathY * 1.3).toFixed(1)}px, 0) rotate(${curRoll.toFixed(1)}deg)`;
 
-        // 上向き(curPitch < 0)のとき顔パーツ・前髪が上へ、後ろ髪と耳が下へズレて立体的に見上げる
         const px = curYaw * 0.45;
         const py = curPitch * 0.42;
         hairBackEl.style.transform = `translate(${(-px * 0.65).toFixed(1)}px, ${(-py * 0.6).toFixed(1)}px)`;
