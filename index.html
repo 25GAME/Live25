@@ -18,47 +18,52 @@
     body {
       margin: 0; height: 100vh; display: flex; flex-direction: column;
       background-color: var(--bg-color); color: #fff;
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif; overflow: hidden;
-      transition: background-color 0.2s;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden; transition: background-color 0.2s;
     }
     #menu-trigger {
       position: fixed; top: 10px; right: 12px; width: 40px; height: 40px;
-      background: rgba(49, 50, 68, 0.92); border: 1px solid #585b70;
-      border-radius: 10px; color: #fff; font-size: 20px; font-weight: bold;
+      background: rgba(49, 50, 68, 0.95); border: 1px solid #585b70;
+      border-radius: 8px; color: #fff; font-size: 20px; font-weight: bold;
       display: flex; align-items: center; justify-content: center;
       cursor: pointer; z-index: 40; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
     }
     #menu-drawer {
       position: fixed; top: 56px; right: 12px; width: 200px;
       background: rgba(24, 24, 37, 0.98); border: 1px solid #45475a;
-      border-radius: 12px; padding: 6px; display: none; flex-direction: column;
-      gap: 4px; z-index: 45; box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      border-radius: 10px; padding: 6px; display: none; flex-direction: column;
+      gap: 2px; z-index: 45; box-shadow: 0 8px 24px rgba(0,0,0,0.6);
     }
     .menu-item {
-      padding: 9px 12px; background: transparent; border: none; border-radius: 8px;
-      color: #cdd6f4; font-size: 13px; font-weight: bold; text-align: left;
-      cursor: pointer; display: flex; align-items: center; gap: 8px;
+      padding: 10px 14px; background: transparent; border: none; border-radius: 6px;
+      color: #cdd6f4; font-size: 13px; font-weight: 600; text-align: left;
+      cursor: pointer; display: flex; align-items: center;
     }
     .menu-item:hover, .menu-item:active { background: #313244; color: #fff; }
     #info-modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
       display: none; align-items: center; justify-content: center; z-index: 60; padding: 16px;
     }
     #info-modal {
-      width: min(460px, 94vw); max-height: 82vh; background: #1e1e2e;
-      border: 1px solid #585b70; border-radius: 14px; padding: 16px;
-      display: flex; flex-direction: column; box-shadow: 0 12px 32px rgba(0,0,0,0.7);
+      width: min(520px, 94vw); max-height: 84vh; background: #1e1e2e;
+      border: 1px solid #585b70; border-radius: 12px; padding: 18px;
+      display: flex; flex-direction: column; box-shadow: 0 12px 32px rgba(0,0,0,0.75);
     }
     #info-modal-head {
       display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid #313244; padding-bottom: 8px; margin-bottom: 10px;
+      border-bottom: 1px solid #313244; padding-bottom: 10px; margin-bottom: 12px;
     }
-    #info-modal-title { margin: 0; font-size: 15px; color: #f9e2af; }
+    #info-modal-title { margin: 0; font-size: 16px; color: #f9e2af; font-weight: bold; }
     #info-modal-body {
-      overflow-y: auto; font-size: 13px; line-height: 1.65; color: #cdd6f4; padding-right: 4px;
+      overflow-y: auto; font-size: 13px; line-height: 1.7; color: #cdd6f4; padding-right: 6px;
     }
-    #info-modal-body h4 { margin: 10px 0 4px; color: #89b4fa; font-size: 13px; }
+    #info-modal-body h4 {
+      margin: 14px 0 6px; color: #89b4fa; font-size: 13.5px;
+      border-left: 3px solid #89b4fa; padding-left: 8px;
+    }
     #info-modal-body p { margin: 0 0 8px; }
+    #info-modal-body ul { margin: 4px 0 10px; padding-left: 20px; }
+    #info-modal-body li { margin-bottom: 4px; }
     #live-view {
       flex: 1; display: flex; flex-direction: column; align-items: center;
       justify-content: flex-start; padding-top: 3vh; position: relative;
@@ -184,7 +189,7 @@
     #default-char.style-boy .hair-side-r { right: 34px; }
     #live-zip-canvas { width: 100%; height: 100%; object-fit: contain; display: none; pointer-events: none; }
     .controls { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; z-index: 20; padding: 0 8px; }
-    .btn { padding: 7px 11px; font-size: 12px; font-weight: bold; border: none; border-radius: 20px; cursor: pointer; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); }
+    .btn { padding: 7px 12px; font-size: 12px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); }
     #pause-btn { background: #89b4fa; color: #1e1e2e; }
     #pause-btn.paused { background: #a6e3a1; }
     #reset-btn { background: #cba6f7; color: #1e1e2e; }
@@ -194,11 +199,11 @@
     #settings-btn { background: #fab387; color: #1e1e2e; }
     .panel-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #313244; padding-bottom: 6px; margin-bottom: 8px; }
     .panel-header h3 { margin: 0; font-size: 13px; color: #f9e2af; }
-    .close-panel-btn { background: #f38ba8; color: #1e1e2e; border: none; border-radius: 6px; padding: 3px 9px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .close-panel-btn { background: #f38ba8; color: #1e1e2e; border: none; border-radius: 6px; padding: 3px 9px; font-size: 11px; font-weight: bold; cursor: pointer; }
     #style-panel, #settings-panel {
       position: fixed; top: 56px; width: min(260px, 86vw); max-height: 76vh;
       background-color: rgba(24, 24, 37, 0.96); border: 1px solid #45475a;
-      border-radius: 12px; padding: 10px 12px; overflow-y: auto; z-index: 35; display: none; font-size: 12px;
+      border-radius: 10px; padding: 10px 12px; overflow-y: auto; z-index: 35; display: none; font-size: 12px;
     }
     #style-panel { left: 8px; }
     #settings-panel { right: 8px; }
@@ -210,7 +215,7 @@
     .bg-btns { display: flex; gap: 4px; margin-bottom: 8px; }
     .bg-btn { flex: 1; padding: 5px; font-size: 11px; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; }
     #status { margin-top: 8px; font-size: 12px; color: #a6adc8; text-align: center; padding: 0 16px; }
-    #cam-badge { margin-top: 4px; font-size: 11px; padding: 2px 10px; border-radius: 12px; background: #313244; color: #a6e3a1; }
+    #cam-badge { margin-top: 4px; font-size: 11px; padding: 3px 10px; border-radius: 6px; background: #313244; color: #a6e3a1; font-weight: 600; }
     #cam-badge.off { color: #f38ba8; }
 
     #studio-view {
@@ -218,24 +223,24 @@
       background: #181825; color: #cdd6f4; user-select: none; -webkit-user-select: none;
     }
     #st-topbar {
-      height: 44px; background: #1e1e2e; border-bottom: 1px solid #313244;
-      display: flex; align-items: center; justify-content: space-between; padding: 0 54px 0 8px; gap: 4px;
+      height: 46px; background: #1e1e2e; border-bottom: 1px solid #313244;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 56px 0 8px; gap: 4px;
     }
-    .st-btn { padding: 5px 8px; font-size: 11px; font-weight: bold; border: 1px solid #45475a; border-radius: 6px; background: #313244; color: #fff; cursor: pointer; }
+    .st-btn { padding: 6px 9px; font-size: 11px; font-weight: bold; border: 1px solid #45475a; border-radius: 6px; background: #313244; color: #fff; cursor: pointer; }
     .st-btn.back { background: #f38ba8; color: #1e1e2e; border-color: #f38ba8; }
     .st-btn.green { background: #a6e3a1; color: #1e1e2e; border-color: #a6e3a1; }
     .st-btn.yellow { background: #f9e2af; color: #1e1e2e; border-color: #f9e2af; }
     #st-workspace { flex: 1; display: flex; overflow: hidden; }
     #st-left {
-      width: 54px; background: #1e1e2e; border-right: 1px solid #313244;
-      display: flex; flex-direction: column; align-items: center; padding: 6px 2px; gap: 5px; overflow-y: auto;
+      width: 56px; background: #1e1e2e; border-right: 1px solid #313244;
+      display: flex; flex-direction: column; align-items: center; padding: 6px 4px; gap: 5px; overflow-y: auto;
     }
     .tool-btn {
-      width: 44px; height: 36px; border-radius: 7px; border: 1px solid transparent;
-      background: #282839; color: #fff; font-size: 10px; font-weight: bold;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer;
+      width: 46px; height: 34px; border-radius: 6px; border: 1px solid #313244;
+      background: #282839; color: #cdd6f4; font-size: 11px; font-weight: bold;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
-    .tool-btn.active { background: #89b4fa; color: #1e1e2e; }
+    .tool-btn.active { background: #89b4fa; color: #1e1e2e; border-color: #89b4fa; }
     #st-center {
       flex: 1; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
       background-color: #262636;
@@ -249,42 +254,63 @@
     }
     #st-canvas-wrap { position: relative; transform-origin: center center; box-shadow: 0 0 25px rgba(0,0,0,0.6); }
     #st-canvas { display: block; background: transparent; }
+
+    /* Chrome キャンバス風レイヤーパネル */
     #st-right {
-      width: min(270px, 46vw); background: #1e1e2e; border-left: 1px solid #313244;
-      display: flex; flex-direction: column; padding: 6px; gap: 6px; overflow-y: auto; font-size: 11px;
+      width: min(295px, 48vw); background: #1e1e2e; border-left: 1px solid #313244;
+      display: flex; flex-direction: column; padding: 8px; gap: 8px; overflow-y: auto; font-size: 11px;
     }
-    .st-box { background: #252538; border: 1px solid #313244; border-radius: 7px; padding: 6px; }
-    .layer-card { background: #313244; border: 1px solid transparent; border-radius: 6px; padding: 5px; margin-bottom: 4px; cursor: pointer; }
-    .layer-card.selected { border-color: #89b4fa; background: #3b3d54; }
-    .l-head { display: flex; align-items: center; gap: 3px; margin-bottom: 3px; }
-    .l-name { flex: 1; background: #1e1e2e; color: #fff; border: 1px solid #45475a; border-radius: 4px; padding: 2px 4px; font-size: 10px; min-width: 0; }
-    .mini { padding: 2px 4px; font-size: 10px; background: #45475a; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
-    .l-rig { display: flex; gap: 2px; align-items: center; font-size: 10px; }
-    .l-rig select, .l-rig input { background: #1e1e2e; color: #fff; border: 1px solid #45475a; border-radius: 4px; padding: 1px 2px; font-size: 10px; }
-    .l-rig input[type="number"] { width: 34px; text-align: center; }
+    .st-box { background: #252538; border: 1px solid #313244; border-radius: 8px; padding: 8px; }
+    .cc-layer-card {
+      background: #2b2b3d; border: 2px solid transparent; border-radius: 8px;
+      padding: 6px; margin-bottom: 6px; display: flex; flex-direction: column; gap: 6px;
+      cursor: pointer; transition: background 0.15s, border-color 0.15s;
+    }
+    .cc-layer-card.selected { border-color: #89b4fa; background: #34364e; }
+    .cc-main-row { display: flex; align-items: center; gap: 6px; }
+    .cc-thumb {
+      width: 42px; height: 42px; border-radius: 5px; border: 1px solid #585b70;
+      background-color: #1e1e2e;
+      background-image: linear-gradient(45deg, #2e2e42 25%, transparent 25%), linear-gradient(-45deg, #2e2e42 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #2e2e42 75%), linear-gradient(-45deg, transparent 75%, #2e2e42 75%);
+      background-size: 10px 10px; background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+      flex-shrink: 0;
+    }
+    .cc-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .cc-top-bar { display: flex; align-items: center; gap: 4px; }
+    .cc-vis-btn {
+      width: 24px; height: 22px; border-radius: 4px; border: 1px solid #585b70;
+      background: #1e1e2e; color: #a6e3a1; font-size: 10px; font-weight: bold; cursor: pointer; padding: 0;
+    }
+    .cc-vis-btn.hidden { color: #6c7086; }
+    .l-name { flex: 1; background: #1e1e2e; color: #fff; border: 1px solid #45475a; border-radius: 4px; padding: 3px 5px; font-size: 11px; min-width: 0; }
+    .cc-op-row { display: flex; align-items: center; gap: 4px; font-size: 10px; color: #a6adc8; }
+    .cc-op-row input[type="range"] { flex: 1; height: 4px; }
+    .cc-actions { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #383a52; padding-top: 5px; gap: 3px; }
+    .mini { padding: 3px 6px; font-size: 10px; background: #45475a; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+    .l-rig { display: flex; gap: 3px; align-items: center; font-size: 10px; }
+    .l-rig select, .l-rig input { background: #1e1e2e; color: #fff; border: 1px solid #45475a; border-radius: 4px; padding: 2px 3px; font-size: 10px; }
+    .l-rig input[type="number"] { width: 36px; text-align: center; }
     #webcam { display: none; }
   </style>
 </head>
 <body>
-  <!-- 右上≡ハンバーガーメニュー（初見・規約・使い方・プライバシー・お問い合わせ） -->
   <button id="menu-trigger" title="メニュー">≡</button>
   <div id="menu-drawer">
-    <button class="menu-item" data-doc="guide">📖 使い方・操作ガイド</button>
-    <button class="menu-item" data-doc="terms">📜 利用規約</button>
-    <button class="menu-item" data-doc="privacy">🔒 プライバシーポリシー</button>
-    <button class="menu-item" data-doc="contact">✉️ お問い合わせ</button>
+    <button class="menu-item" data-doc="guide">使い方・操作ガイド</button>
+    <button class="menu-item" data-doc="terms">利用規約</button>
+    <button class="menu-item" data-doc="privacy">プライバシーポリシー</button>
+    <button class="menu-item" data-doc="contact">お問い合わせ</button>
   </div>
 
   <div id="info-modal-bg">
     <div id="info-modal">
       <div id="info-modal-head">
         <h3 id="info-modal-title">タイトル</h3>
-        <button class="close-panel-btn" id="close-info-btn">✕ 閉じる</button>
+        <button class="close-panel-btn" id="close-info-btn">閉じる</button>
       </div>
       <div id="info-modal-body"></div>
     </div>
   </div>
-  <!-- 1. 初期画面：図形アバター＆リアルタイムトラッキング -->
   <div id="live-view">
     <div id="stage-wrapper">
       <div id="avatar-stage">
@@ -321,21 +347,21 @@
 
     <div class="controls">
       <button id="pause-btn" class="btn" disabled>読み込み中...</button>
-      <button id="reset-btn" class="btn">🎯 リセット</button>
-      <button id="style-btn" class="btn">🎨 見た目</button>
-      <button id="open-studio-btn" class="btn">🖌 キャンバス</button>
-      <button id="zip-btn" class="btn">📁 ZIP</button>
-      <button id="settings-btn" class="btn">⚙ 設定</button>
+      <button id="reset-btn" class="btn">位置リセット</button>
+      <button id="style-btn" class="btn">見た目</button>
+      <button id="open-studio-btn" class="btn">キャンバス</button>
+      <button id="zip-btn" class="btn">ZIP読込</button>
+      <button id="settings-btn" class="btn">設定</button>
       <input type="file" id="zip-input" accept=".zip" style="display:none">
     </div>
     <div id="status">AIモデルを読み込み中...</div>
-    <div id="cam-badge">📷 カメラ準備中</div>
+    <div id="cam-badge">カメラ準備中</div>
     <div id="style-panel">
-      <div class="panel-header"><h3>👤 スタイル＆背景</h3><button class="close-panel-btn" id="close-style-btn">✕ 閉じる</button></div>
+      <div class="panel-header"><h3>スタイル・背景</h3><button class="close-panel-btn" id="close-style-btn">閉じる</button></div>
       <div class="style-group">
-        <button class="style-opt active" data-style="style-boy">👨 男子</button>
-        <button class="style-opt" data-style="style-girl-short">👧 女子(短)</button>
-        <button class="style-opt" data-style="style-long">👩 女子(長)</button>
+        <button class="style-opt active" data-style="style-boy">男子</button>
+        <button class="style-opt" data-style="style-girl-short">女子(短)</button>
+        <button class="style-opt" data-style="style-long">女子(長)</button>
       </div>
       <div class="color-row"><label>髪の色</label><input type="color" id="col-hair" value="#6b5b5e"></div>
       <div class="color-row"><label>目の色（瞳）</label><input type="color" id="col-eye" value="#20b2aa"></div>
@@ -343,63 +369,62 @@
       <div class="color-row"><label>服の色</label><input type="color" id="col-cloth" value="#89b4fa"></div>
       <div class="color-row"><label>背景色</label><input type="color" id="col-bg" value="#1e1e2e"></div>
       <div class="bg-btns">
-        <button class="bg-btn" id="bg-green" style="background:#00ff00;color:#000;">🟩 緑透過用</button>
-        <button class="bg-btn" id="bg-dark" style="background:#313244;color:#fff;">🌑 標準</button>
+        <button class="bg-btn" id="bg-green" style="background:#00ff00;color:#000;">緑背景（透過用）</button>
+        <button class="bg-btn" id="bg-dark" style="background:#313244;color:#fff;">標準背景</button>
       </div>
-      <button id="back-default-btn" class="btn" style="width:100%;background:#45475a;color:#fff;display:none;">デフォ図形に戻す</button>
+      <button id="back-default-btn" class="btn" style="width:100%;background:#45475a;color:#fff;display:none;">標準図形に戻す</button>
     </div>
 
     <div id="settings-panel">
-      <div class="panel-header"><h3>📏 トラッキング設定</h3><button class="close-panel-btn" id="close-settings-btn">✕ 閉じる</button></div>
-      <div class="slider-row"><label>😳 照れ度</label><input type="range" id="opt-blush" min="0" max="100" step="5" value="0"><span id="val-blush">0</span></div>
+      <div class="panel-header"><h3>トラッキング設定</h3><button class="close-panel-btn" id="close-settings-btn">閉じる</button></div>
+      <div class="slider-row"><label>照れ度</label><input type="range" id="opt-blush" min="0" max="100" step="5" value="0"><span id="val-blush">0</span></div>
       <div class="slider-row"><label>大きさ倍率</label><input type="range" id="opt-scale" min="0.4" max="2.2" step="0.05" value="1.0"><span id="val-scale">1.0</span></div>
       <div class="slider-row"><label>上下位置</label><input type="range" id="opt-y" min="-150" max="150" step="5" value="0"><span id="val-y">0</span></div>
       <div class="slider-row"><label>移動感度</label><input type="range" id="opt-move" min="0" max="200" step="10" value="90"><span id="val-move">90</span></div>
       <div class="slider-row"><label>首かしげ感度</label><input type="range" id="opt-roll" min="0" max="2.0" step="0.1" value="1.0"><span id="val-roll">1.0</span></div>
-      <div class="slider-row"><label>👄 口ブレ補正</label><input type="range" id="opt-msmooth" min="0.1" max="1.0" step="0.05" value="0.35"><span id="val-msmooth">0.35</span></div>
-      <div class="slider-row"><label>🔇 口の遊び</label><input type="range" id="opt-mdead" min="0.0" max="0.4" step="0.02" value="0.12"><span id="val-mdead">0.12</span></div>
+      <div class="slider-row"><label>口ブレ補正</label><input type="range" id="opt-msmooth" min="0.1" max="1.0" step="0.05" value="0.35"><span id="val-msmooth">0.35</span></div>
+      <div class="slider-row"><label>口の遊び</label><input type="range" id="opt-mdead" min="0.0" max="0.4" step="0.02" value="0.12"><span id="val-mdead">0.12</span></div>
     </div>
   </div>
-  <!-- 2. キャンバス編集＆V体リギングスタジオ画面（この画面の間はカメラ完全停止） -->
   <div id="studio-view">
     <div id="st-topbar">
       <div style="display:flex; gap:4px;">
-        <button id="btn-back-shape" class="st-btn back">👤 図形に戻る</button>
-        <button id="btn-apply-live" class="st-btn green">🎥 このV体で動く</button>
+        <button id="btn-back-shape" class="st-btn back">図形に戻る</button>
+        <button id="btn-apply-live" class="st-btn green">V体で動かす</button>
       </div>
       <div style="display:flex; gap:4px;">
-        <button id="st-undo" class="st-btn">↩ 戻す</button>
-        <button id="st-zip-in" class="st-btn yellow">📁 ZIP読込</button>
-        <button id="st-zip-out" class="st-btn green">📦 ZIP書出</button>
+        <button id="st-undo" class="st-btn">戻す</button>
+        <button id="st-zip-in" class="st-btn yellow">ZIP読込</button>
+        <button id="st-zip-out" class="st-btn green">ZIP書出</button>
       </div>
     </div>
     <div id="st-workspace">
       <div id="st-left">
-        <button class="tool-btn active" data-tool="pen">🖊<br>ペン</button>
-        <button class="tool-btn" data-tool="eraser">🧽<br>消ゴム</button>
-        <button class="tool-btn" data-tool="wand">🪄<br>透過</button>
-        <button class="tool-btn" data-tool="fill">🪣<br>塗潰し</button>
-        <button class="tool-btn" data-tool="picker">💉<br>スポイト</button>
-        <button class="tool-btn" data-tool="pan">✋<br>移動</button>
-        <input type="color" id="brush-color" value="#20b2aa" style="width:38px;height:26px;border:none;background:none;">
-        <button id="btn-sym" class="tool-btn">🪞<br>対称OFF</button>
-        <button id="btn-zoom-reset" class="tool-btn">🔍<br>100%</button>
+        <button class="tool-btn active" data-tool="pen">ペン</button>
+        <button class="tool-btn" data-tool="eraser">消ゴム</button>
+        <button class="tool-btn" data-tool="wand">透過</button>
+        <button class="tool-btn" data-tool="fill">塗潰し</button>
+        <button class="tool-btn" data-tool="picker">抽出</button>
+        <button class="tool-btn" data-tool="pan">移動</button>
+        <input type="color" id="brush-color" value="#20b2aa" style="width:42px;height:28px;border:none;background:none;cursor:pointer;">
+        <button id="btn-sym" class="tool-btn">対称</button>
+        <button id="btn-zoom-reset" class="tool-btn">100%</button>
       </div>
       <div id="st-center">
         <div id="st-canvas-wrap"><canvas id="st-canvas" width="512" height="512"></canvas></div>
       </div>
       <div id="st-right">
         <div class="st-box">
-          <div style="display:flex;justify-content:space-between;"><span>太さ</span><span id="val-bsize">8</span></div>
+          <div style="display:flex;justify-content:space-between;"><span>ブラシ太さ</span><span id="val-bsize">8</span></div>
           <input type="range" id="opt-bsize" min="1" max="60" value="8" style="width:100%;">
-          <div style="display:flex;justify-content:space-between;"><span>透過許容値</span><span id="val-btol">25</span></div>
+          <div style="display:flex;justify-content:space-between;"><span>自動透過許容値</span><span id="val-btol">25</span></div>
           <input type="range" id="opt-btol" min="0" max="100" value="25" style="width:100%;">
-          <label style="display:flex;align-items:center;gap:4px;margin-top:4px;"><input type="checkbox" id="opt-onion">他レイヤ半透明表示</label>
+          <label style="display:flex;align-items:center;gap:4px;margin-top:4px;"><input type="checkbox" id="opt-onion">他レイヤー半透明表示</label>
         </div>
         <div class="st-box" style="flex:1; display:flex; flex-direction:column;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-            <b style="color:#f9e2af;">🗂 レイヤー＆割当</b>
-            <div><button id="btn-add-layer" class="mini">＋新規</button> <button id="btn-dup-layer" class="mini">複製</button></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <b style="color:#f9e2af;">レイヤー管理・連動設定</b>
+            <div><button id="btn-add-layer" class="mini">新規</button> <button id="btn-dup-layer" class="mini">複製</button></div>
           </div>
           <div id="st-layer-list"></div>
         </div>
@@ -424,44 +449,68 @@
 
     const DOCS = {
       guide: {
-        title: "📖 使い方・操作ガイド",
+        title: "使い方・操作ガイド",
         html: `
-          <h4>1. 基本のトラッキング（初期画面）</h4>
-          <p>カメラを許可すると、あなたの顔の動き・まばたき・口パク・視線に合わせてアバターがリアルタイムに動きます。向きがズレたら「🎯 リセット」を押してください。</p>
-          <h4>2. 見た目＆背景変更（🎨 見た目）</h4>
-          <p>男子・女子（ショート／ロング）のスタイル切替や、髪・瞳・肌・服の色変更ができます。動画編集で背景透過したい場合は「🟩 緑透過用」を押してください。</p>
-          <h4>3. キャンバス編集＆ZIP読込（🖌 キャンバス / 📁 ZIP）</h4>
-          <p>自作の立ち絵ZIPを読み込むか、「🖌 キャンバス」を押すとレイヤー編集画面が開きます。ペン・消しゴム・自動透過（🪄）で修正し、各レイヤーの「連動（👁目 / 👄口 / 😳照れ）」と数値範囲（0〜100）を設定して「🎥 このV体で動く」を押すとそのまま動かせます。</p>
+          <h4>1. 基本のトラッキング操作</h4>
+          <p>ページを開いてカメラアクセスを許可すると、あなたの顔の傾き・まばたき・口パク・視線に合わせてアバターが連動します。正面位置がずれた場合は「位置リセット」ボタンを押してください。</p>
+          <h4>2. スタイル・カラー・背景の変更</h4>
+          <p>「見た目」ボタンから、髪型スタイル（男子／女子ショート／女子ロング）や各パーツの色を変更できます。動画編集ソフトでクロマキー透過合成を行う場合は「緑背景（透過用）」を選択してください。</p>
+          <h4>3. キャンバス編集とZIPファイルの活用</h4>
+          <ul>
+            <li>「キャンバス」または「ZIP読込」を押すと、レイヤー編集スタジオに切り替わります。</li>
+            <li>各レイヤーにはサムネイルと不透明度スライダーがあり、ペン・消ゴム・自動透過ツールで自由に描画・修正できます。</li>
+            <li>各レイヤー下部の「連動」から「目」「口」「照れ」と反応範囲（0〜100）を指定し、「V体で動かす」を押すと自作アバターとしてトラッキングできます。</li>
+          </ul>
         `
       },
       terms: {
-        title: "📜 利用規約",
+        title: "利用規約",
         html: `
-          <h4>第1条（適用）</h4>
-          <p>本規約は、当Webツール（以下「本サービス」）の利用に関する一切の関係に適用されます。</p>
-          <h4>第2条（著作権・素材の利用）</h4>
-          <p>ユーザーが本サービスに読み込む画像・ZIP素材については、ユーザー自身が著作権を有するもの、または配布元の利用規約で改変・使用が許可されているもののみをご使用ください。</p>
-          <h4>第3条（免責事項）</h4>
-          <p>本サービスの利用により生じた損害・トラブルについて、運営者は一切の責任を負いません。本サービスは予告なく仕様変更・公開終了する場合があります。</p>
+          <h4>第1条（適用範囲）</h4>
+          <p>本規約は、当Webアプリケーション（以下「本サービス」）の利用に関する一切の関係に適用されます。ユーザーは本サービスを利用した時点で、本規約のすべての条項に同意したものとみなされます。</p>
+          <h4>第2条（知的財産権および素材の取り扱い）</h4>
+          <p>ユーザーが本サービスに読み込む画像ファイル・ZIPファイル等のデータについて、ユーザーは自らが正当な権利（著作権または利用許諾）を有していることを保証するものとします。第三者の権利を侵害する素材の無断利用は固く禁止します。</p>
+          <h4>第3条（禁止事項）</h4>
+          <ul>
+            <li>法令または公序良俗に反する目的での利用</li>
+            <li>第三者の著作権、肖像権、プライバシー権その他の権利を侵害する行為</li>
+            <li>本サービスのプログラムに対する不正アクセスや運営を妨害する行為</li>
+          </ul>
+          <h4>第4条（免責事項）</h4>
+          <p>本サービスは現状有姿で提供されるものであり、特定の目的への適合性や動作の完全性を保証するものではありません。本サービスの利用または利用不能によりユーザーに生じたあらゆる損害（データの消失・端末の不具合等を含む）について、運営者は一切の責任を負いません。</p>
+          <h4>第5条（サービス内容の変更・終了）</h4>
+          <p>運営者は、ユーザーへの事前通知なく本サービスの機能変更、中断、または提供終了を行うことができるものとします。</p>
+          <h4>第6条（準拠法）</h4>
+          <p>本規約の解釈および適用にあたっては、日本法を準拠法とします。</p>
         `
       },
       privacy: {
-        title: "🔒 プライバシーポリシー",
+        title: "プライバシーポリシー",
         html: `
-          <h4>1. カメラ映像の取り扱い（完全ローカル処理）</h4>
-          <p>本サービスは顔のランドマーク（目・口・傾き等）を検出するために端末のカメラを使用しますが、<b>カメラ映像および顔認識データはすべてお使いの端末（ブラウザのメモリ）内のみでリアルタイム処理されます。</b></p>
-          <h4>2. 外部サーバーへの送信・保存は一切ありません</h4>
-          <p>カメラ映像、スクリーンショット、読み込んだ画像・ZIPファイルが外部サーバーへアップロード・保存・第三者提供されることは一切ありません。</p>
-          <h4>3. カメラの自動停止制御</h4>
-          <p>「一時停止」中および「キャンバス編集モード」の閲覧中は、カメラデバイスへのアクセス自体をプログラム上で完全に切断（停止）します。</p>
+          <h4>第1条（基本方針）</h4>
+          <p>本サービスは、ユーザーのプライバシー保護を最優先事項として設計されています。カメラ映像および画像データの取り扱いについて以下の通り定めます。</p>
+          <h4>第2条（カメラ映像の完全ローカル処理）</h4>
+          <p>本サービスは顔の動き（ランドマーク・表情スコア）を検出するためにお使いの端末のカメラを使用しますが、<b>取得されたカメラ映像および顔認識データはすべてお使いの端末（ブラウザのメモリ）内のみでリアルタイムに処理されます。</b></p>
+          <h4>第3条（外部サーバーへの送信・保存の不存在）</h4>
+          <p>カメラの映像データ、顔の特徴点データ、およびユーザーが読み込んだ画像・ZIPファイルが、運営者のサーバーや外部の第三者サーバーへ送信・保存・収集されることは一切ありません。</p>
+          <h4>第4条（カメラの物理停止制御）</h4>
+          <p>プライバシー保護のため、「一時停止」ボタンを押した際、および「キャンバス編集モード」を開いている間は、カメラデバイスへのアクセスストリーム自体をプログラム上で完全に切断（停止）し、アバター表示モード以外の画面ではカメラを一切使用しません。</p>
+          <h4>第5条（プライバシーポリシーの変更）</h4>
+          <p>本ポリシーの内容は、法令の改正や機能改善に伴い、ユーザーへの事前通知なく改定されることがあります。</p>
         `
       },
       contact: {
-        title: "✉️ お問い合わせ",
+        title: "お問い合わせ",
         html: `
-          <h4>不具合報告・ご要望について</h4>
-          <p>本ツールに関する不具合のご報告、機能改善のご要望、その他のお問い合わせは、制作者サイト（25series）のお問い合わせ窓口または公式SNSまでご連絡ください。</p>
-          <p>※お問い合わせの際は、ご利用の端末（iPhone / iPad / PCなど）とブラウザ名をお知らせいただくとスムーズです。</p>
+          <h4>不具合のご報告・ご要望について</h4>
+          <p>本サービスに関する不具合のご報告、機能改善のご要望、その他のお問い合わせは、制作者サイト（25series）のお問い合わせフォームまたは公式連絡窓口までお寄せください。</p>
+          <h4>お問い合わせ時のお願い</h4>
+          <p>不具合の調査をスムーズに行うため、ご連絡の際は以下の情報をお知らせいただけますと幸いです。</p>
+          <ul>
+            <li>ご利用の端末名（例：iPhone、iPad、Chromebook、Windows PCなど）</li>
+            <li>ご利用のブラウザ名（例：Safari、Google Chromeなど）</li>
+            <li>発生した現象の詳細</li>
+          </ul>
         `
       }
     };
@@ -500,6 +549,7 @@
     infoModalBg.addEventListener("click", (e) => {
       if (e.target === infoModalBg) infoModalBg.style.display = "none";
     });
+
     const video = document.getElementById("webcam");
     const camBadge = document.getElementById("cam-badge");
     const pauseBtn = document.getElementById("pause-btn");
@@ -510,7 +560,6 @@
     let isUserPaused = false;
     let isStudioOpen = false;
 
-    // カメラのハードウェア自体を完全に停止（ランプ消灯・プライバシー保護）
     function stopCameraHardware() {
       if (cameraStream) {
         cameraStream.getTracks().forEach(track => track.stop());
@@ -518,20 +567,18 @@
       }
       video.srcObject = null;
       isCameraActive = false;
-      camBadge.textContent = "📷 カメラ完全停止中（プライバシー保護）";
+      camBadge.textContent = "カメラ完全停止中（プライバシー保護）";
       camBadge.classList.add("off");
     }
 
-    // 図形・V体ライブ確認時のみカメラを起動
     async function startCameraHardware() {
       if (isCameraActive || isUserPaused || isStudioOpen) return;
       try {
-        camBadge.textContent = "📷 カメラ起動中...";
+        camBadge.textContent = "カメラ起動中...";
         camBadge.classList.remove("off");
         const stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: "user", width: { ideal: 240 }, height: { ideal: 180 }, frameRate: { ideal: 24, max: 30 } }
         });
-        // 起動待ちの間にスタジオへ移動していたら即座に停止
         if (isStudioOpen || isUserPaused) {
           stream.getTracks().forEach(t => t.stop());
           return;
@@ -540,14 +587,15 @@
         video.srcObject = stream;
         await new Promise(res => { video.onloadeddata = res; });
         isCameraActive = true;
-        camBadge.textContent = "📷 カメラ稼働中（端末内ローカル処理のみ）";
+        camBadge.textContent = "カメラ稼働中（端末内ローカル処理のみ）";
         camBadge.classList.remove("off");
         requestAnimationFrame(predictWebcam);
       } catch (err) {
-        camBadge.textContent = "📷 カメラ未接続: " + err.message;
+        camBadge.textContent = "カメラ未接続: " + err.message;
         camBadge.classList.add("off");
       }
     }
+
     const liveView = document.getElementById("live-view");
     const studioView = document.getElementById("studio-view");
     const defaultCharEl = document.getElementById("default-char");
@@ -562,7 +610,7 @@
 
     function switchToStudio() {
       isStudioOpen = true;
-      stopCameraHardware(); // 編集画面ではカメラを完全停止
+      stopCameraHardware();
       liveView.style.display = "none";
       studioView.style.display = "flex";
       if (layers.length === 0) initDefaultSampleLayers();
@@ -582,12 +630,12 @@
         liveZipCanvas.width = stCanvas.width;
         liveZipCanvas.height = stCanvas.height;
         backDefaultBtn.style.display = "block";
-        statusText.textContent = "作成したV体アバターでトラッキング中！";
+        statusText.textContent = "作成したV体アバターでトラッキング中";
       } else {
         liveZipCanvas.style.display = "none";
         defaultCharEl.style.display = "flex";
         backDefaultBtn.style.display = "none";
-        statusText.textContent = "図形アバターモードでトラッキング中！";
+        statusText.textContent = "図形アバターモードでトラッキング中";
       }
       await startCameraHardware();
     }
@@ -596,6 +644,7 @@
     document.getElementById("btn-back-shape").addEventListener("click", () => switchToLive(false));
     document.getElementById("btn-apply-live").addEventListener("click", () => switchToLive(true));
     backDefaultBtn.addEventListener("click", () => switchToLive(false));
+
     const stylePanel = document.getElementById("style-panel");
     const settingsPanel = document.getElementById("settings-panel");
     document.getElementById("style-btn").addEventListener("click", () => {
@@ -643,6 +692,7 @@
         }
       });
     });
+
     let currentTool = "pen", isSymmetry = false;
     let viewScale = 1, viewX = 0, viewY = 0;
     const stCanvasWrap = document.getElementById("st-canvas-wrap");
@@ -654,13 +704,26 @@
     }
     document.getElementById("btn-zoom-reset").addEventListener("click", () => { viewScale = 1; viewX = 0; viewY = 0; updateViewTransform(); });
 
+    function updateLayerThumbnail(layer) {
+      if (!layer || !layer.thumbCanvas) return;
+      const tctx = layer.thumbCanvas.getContext("2d");
+      tctx.clearRect(0, 0, 42, 42);
+      tctx.drawImage(layer.canvas, 0, 0, 42, 42);
+    }
+
     function addLayer(name, imgOrCanvas = null, rigType = "always", minVal = 0, maxVal = 100) {
       const id = "L_" + Date.now() + "_" + Math.floor(Math.random() * 9999);
       const c = document.createElement("canvas");
       c.width = stCanvas.width; c.height = stCanvas.height;
       const ctx = c.getContext("2d");
       if (imgOrCanvas) ctx.drawImage(imgOrCanvas, 0, 0, stCanvas.width, stCanvas.height);
-      const layer = { id, name, canvas: c, ctx, visible: true, rigType, minVal, maxVal };
+
+      const thumb = document.createElement("canvas");
+      thumb.width = 42; thumb.height = 42;
+      thumb.className = "cc-thumb";
+
+      const layer = { id, name, canvas: c, ctx, thumbCanvas: thumb, visible: true, opacity: 1.0, rigType, minVal, maxVal };
+      updateLayerThumbnail(layer);
       layers.unshift(layer);
       activeLayerId = id;
       renderLayerUI();
@@ -680,7 +743,11 @@
       if (undoStack.length === 0) return;
       const last = undoStack.pop();
       const target = layers.find(l => l.id === last.layerId);
-      if (target) { target.ctx.putImageData(last.data, 0, 0); compositeStudio(); }
+      if (target) {
+        target.ctx.putImageData(last.data, 0, 0);
+        updateLayerThumbnail(target);
+        compositeStudio();
+      }
     });
 
     function compositeStudio() {
@@ -690,7 +757,8 @@
         const l = layers[i];
         if (!l.visible) continue;
         stCtx.save();
-        stCtx.globalAlpha = (onion && l.id !== activeLayerId) ? 0.35 : 1.0;
+        const baseOp = l.opacity !== undefined ? l.opacity : 1.0;
+        stCtx.globalAlpha = (onion && l.id !== activeLayerId) ? baseOp * 0.35 : baseOp;
         stCtx.drawImage(l.canvas, 0, 0);
         stCtx.restore();
       }
@@ -702,6 +770,7 @@
         stCtx.restore();
       }
     }
+
     function hexToRgba(hex) {
       const n = parseInt(hex.slice(1), 16);
       return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255];
@@ -738,8 +807,10 @@
         }
       }
       layer.ctx.putImageData(imgData, 0, 0);
+      updateLayerThumbnail(layer);
       compositeStudio();
     }
+
     let isDrawing = false, lastPt = null, activePointers = new Map(), lastPinchDist = 0;
 
     function getCanvasPoint(e) {
@@ -771,6 +842,7 @@
       }
       ctx.restore();
     }
+
     stCenter.addEventListener("pointerdown", (e) => {
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (activePointers.size === 2) {
@@ -794,6 +866,7 @@
         pushUndo(layer); isDrawing = true; lastPt = pt; drawStroke(layer, pt, pt, e.pressure); compositeStudio();
       }
     });
+
     stCenter.addEventListener("pointermove", (e) => {
       if (!activePointers.has(e.pointerId)) return;
       const prev = activePointers.get(e.pointerId);
@@ -813,7 +886,14 @@
       lastPt = pt; compositeStudio();
     });
 
-    const endPtr = (e) => { activePointers.delete(e.pointerId); if (activePointers.size < 2) lastPinchDist = 0; if (activePointers.size === 0) isDrawing = false; };
+    const endPtr = (e) => {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size < 2) lastPinchDist = 0;
+      if (activePointers.size === 0 && isDrawing) {
+        isDrawing = false;
+        updateLayerThumbnail(getActiveLayer());
+      }
+    };
     stCenter.addEventListener("pointerup", endPtr);
     stCenter.addEventListener("pointercancel", endPtr);
     stCenter.addEventListener("wheel", (e) => { e.preventDefault(); viewScale = Math.max(0.2, Math.min(5, viewScale * (e.deltaY < 0 ? 1.1 : 0.9))); updateViewTransform(); }, { passive: false });
@@ -826,7 +906,7 @@
     });
     document.getElementById("btn-sym").addEventListener("click", (e) => {
       isSymmetry = !isSymmetry;
-      e.currentTarget.innerHTML = isSymmetry ? "🪞<br>対称ON" : "🪞<br>対称OFF";
+      e.currentTarget.textContent = isSymmetry ? "対称ON" : "対称";
       e.currentTarget.classList.toggle("active", isSymmetry); compositeStudio();
     });
     document.getElementById("opt-bsize").addEventListener("input", e => document.getElementById("val-bsize").textContent = e.target.value);
@@ -834,36 +914,69 @@
     document.getElementById("opt-onion").addEventListener("change", compositeStudio);
     document.getElementById("btn-add-layer").addEventListener("click", () => addLayer("新規レイヤー" + (layers.length + 1)));
     document.getElementById("btn-dup-layer").addEventListener("click", () => { const s = getActiveLayer(); if (s) addLayer(s.name + "_コピー", s.canvas, s.rigType, s.minVal, s.maxVal); });
+
     function renderLayerUI() {
       stLayerList.innerHTML = "";
       layers.forEach((l, idx) => {
         const card = document.createElement("div");
-        card.className = "layer-card" + (l.id === activeLayerId ? " selected" : "");
+        card.className = "cc-layer-card" + (l.id === activeLayerId ? " selected" : "");
         card.addEventListener("click", (e) => {
           if (["INPUT", "SELECT", "BUTTON"].includes(e.target.tagName)) return;
           activeLayerId = l.id; renderLayerUI(); compositeStudio();
         });
-        const head = document.createElement("div"); head.className = "l-head";
-        const chk = document.createElement("input"); chk.type = "checkbox"; chk.checked = l.visible;
-        chk.addEventListener("change", () => { l.visible = chk.checked; compositeStudio(); });
-        const nameInp = document.createElement("input"); nameInp.className = "l-name"; nameInp.value = l.name;
+
+        const mainRow = document.createElement("div");
+        mainRow.className = "cc-main-row";
+
+        // 左側：リアルタイムミニサムネイル
+        mainRow.appendChild(l.thumbCanvas);
+
+        const info = document.createElement("div");
+        info.className = "cc-info";
+
+        const topBar = document.createElement("div");
+        topBar.className = "cc-top-bar";
+
+        const visBtn = document.createElement("button");
+        visBtn.className = "cc-vis-btn" + (l.visible ? "" : " hidden");
+        visBtn.textContent = l.visible ? "表示" : "非";
+        visBtn.title = "表示切替";
+        visBtn.addEventListener("click", () => {
+          l.visible = !l.visible;
+          visBtn.textContent = l.visible ? "表示" : "非";
+          visBtn.classList.toggle("hidden", !l.visible);
+          compositeStudio();
+        });
+
+        const nameInp = document.createElement("input");
+        nameInp.className = "l-name"; nameInp.value = l.name;
         nameInp.addEventListener("change", () => { l.name = nameInp.value; });
 
-        const upBtn = document.createElement("button"); upBtn.className = "mini"; upBtn.textContent = "▲"; upBtn.disabled = idx === 0;
-        upBtn.addEventListener("click", () => { [layers[idx - 1], layers[idx]] = [layers[idx], layers[idx - 1]]; renderLayerUI(); compositeStudio(); });
-        const downBtn = document.createElement("button"); downBtn.className = "mini"; downBtn.textContent = "▼"; downBtn.disabled = idx === layers.length - 1;
-        downBtn.addEventListener("click", () => { [layers[idx + 1], layers[idx]] = [layers[idx], layers[idx + 1]]; renderLayerUI(); compositeStudio(); });
+        topBar.append(visBtn, nameInp);
 
-        const pngBtn = document.createElement("button"); pngBtn.className = "mini"; pngBtn.textContent = "💾PNG";
-        pngBtn.addEventListener("click", () => {
-          l.canvas.toBlob(blob => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = (l.name.replace(/\.png$/i, "") || "layer") + ".png"; a.click(); }, "image/png");
+        const opRow = document.createElement("div");
+        opRow.className = "cc-op-row";
+        const opValSpan = document.createElement("span");
+        opValSpan.textContent = Math.round((l.opacity ?? 1) * 100) + "%";
+        const opRange = document.createElement("input");
+        opRange.type = "range"; opRange.min = 0; opRange.max = 100;
+        opRange.value = Math.round((l.opacity ?? 1) * 100);
+        opRange.addEventListener("input", () => {
+          l.opacity = parseFloat(opRange.value) / 100;
+          opValSpan.textContent = opRange.value + "%";
+          compositeStudio();
         });
-        const delBtn = document.createElement("button"); delBtn.className = "mini"; delBtn.textContent = "✕"; delBtn.style.background = "#f38ba8"; delBtn.style.color = "#000";
-        delBtn.addEventListener("click", () => { if (layers.length <= 1) return; layers.splice(idx, 1); if (activeLayerId === l.id) activeLayerId = layers[0].id; renderLayerUI(); compositeStudio(); });
-        head.append(chk, nameInp, upBtn, downBtn, pngBtn, delBtn);
+        opRow.append("不透明度", opRange, opValSpan);
+
+        info.append(topBar, opRow);
+        mainRow.appendChild(info);
+
+        const actions = document.createElement("div");
+        actions.className = "cc-actions";
+
         const rig = document.createElement("div"); rig.className = "l-rig";
         const sel = document.createElement("select");
-        [["always", "常時"], ["eye", "👁目"], ["mouth", "👄口"], ["blush", "😳照れ"]].forEach(([v, t]) => {
+        [["always", "常時"], ["eye", "目連動"], ["mouth", "口連動"], ["blush", "照れ"]].forEach(([v, t]) => {
           const o = document.createElement("option"); o.value = v; o.textContent = t; if (l.rigType === v) o.selected = true; sel.appendChild(o);
         });
         const minI = document.createElement("input"); minI.type = "number"; minI.min = 0; minI.max = 100; minI.value = l.minVal;
@@ -873,10 +986,28 @@
         sel.addEventListener("change", () => { l.rigType = sel.value; updVis(); });
         minI.addEventListener("change", () => l.minVal = parseFloat(minI.value) || 0);
         maxI.addEventListener("change", () => l.maxVal = parseFloat(maxI.value) || 100);
-        rig.append("連動:", sel, minI, maxI);
-        card.append(head, rig); stLayerList.appendChild(card);
+        rig.append(sel, minI, maxI);
+
+        const btns = document.createElement("div");
+        btns.style.display = "flex"; btns.style.gap = "2px";
+        const upBtn = document.createElement("button"); upBtn.className = "mini"; upBtn.textContent = "上"; upBtn.disabled = idx === 0;
+        upBtn.addEventListener("click", () => { [layers[idx - 1], layers[idx]] = [layers[idx], layers[idx - 1]]; renderLayerUI(); compositeStudio(); });
+        const downBtn = document.createElement("button"); downBtn.className = "mini"; downBtn.textContent = "下"; downBtn.disabled = idx === layers.length - 1;
+        downBtn.addEventListener("click", () => { [layers[idx + 1], layers[idx]] = [layers[idx], layers[idx + 1]]; renderLayerUI(); compositeStudio(); });
+        const pngBtn = document.createElement("button"); pngBtn.className = "mini"; pngBtn.textContent = "PNG";
+        pngBtn.addEventListener("click", () => {
+          l.canvas.toBlob(blob => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = (l.name.replace(/\.png$/i, "") || "layer") + ".png"; a.click(); }, "image/png");
+        });
+        const delBtn = document.createElement("button"); delBtn.className = "mini"; delBtn.textContent = "削除"; delBtn.style.background = "#f38ba8"; delBtn.style.color = "#000";
+        delBtn.addEventListener("click", () => { if (layers.length <= 1) return; layers.splice(idx, 1); if (activeLayerId === l.id) activeLayerId = layers[0].id; renderLayerUI(); compositeStudio(); });
+        btns.append(upBtn, downBtn, pngBtn, delBtn);
+
+        actions.append(rig, btns);
+        card.append(mainRow, actions);
+        stLayerList.appendChild(card);
       });
     }
+
     function decodeZipFilename(bytes) {
       try { return new TextDecoder("shift-jis").decode(bytes); } catch (e) { return new TextDecoder("utf-8").decode(bytes); }
     }
@@ -927,31 +1058,38 @@
       const zipBlob = await outZip.generateAsync({ type: "blob", compression: "STORE" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(zipBlob); a.download = "avatar_layers.zip"; a.click();
     });
+
     function initDefaultSampleLayers() {
       const base = addLayer("01_体と輪郭", null, "always", 0, 100);
       const b = base.ctx;
       b.fillStyle = "#89b4fa"; b.beginPath(); b.ellipse(256, 470, 130, 60, 0, Math.PI, 0); b.fill();
       b.fillStyle = "#ffe4d1"; b.fillRect(230, 360, 52, 65);
       b.beginPath(); b.arc(256, 250, 115, 0, Math.PI * 2); b.fill();
+      updateLayerThumbnail(base);
 
       const eo = addLayer("02_目(開き)", null, "eye", 0, 50);
       eo.ctx.fillStyle = "#20b2aa";
       eo.ctx.beginPath(); eo.ctx.ellipse(210, 240, 18, 22, 0, 0, Math.PI * 2); eo.ctx.fill();
       eo.ctx.beginPath(); eo.ctx.ellipse(302, 240, 18, 22, 0, 0, Math.PI * 2); eo.ctx.fill();
+      updateLayerThumbnail(eo);
 
       const ec = addLayer("03_目(閉じ)", null, "eye", 51, 100);
       ec.ctx.strokeStyle = "#2b1414"; ec.ctx.lineWidth = 6;
       ec.ctx.beginPath(); ec.ctx.moveTo(190, 245); ec.ctx.lineTo(230, 245); ec.ctx.stroke();
       ec.ctx.beginPath(); ec.ctx.moveTo(282, 245); ec.ctx.lineTo(322, 245); ec.ctx.stroke();
+      updateLayerThumbnail(ec);
 
       const mc = addLayer("04_口(閉じ)", null, "mouth", 0, 30);
       mc.ctx.strokeStyle = "#b54856"; mc.ctx.lineWidth = 5;
       mc.ctx.beginPath(); mc.ctx.moveTo(240, 315); mc.ctx.lineTo(272, 315); mc.ctx.stroke();
+      updateLayerThumbnail(mc);
 
       const mo = addLayer("05_口(開き)", null, "mouth", 31, 100);
       mo.ctx.fillStyle = "#b54856";
       mo.ctx.beginPath(); mo.ctx.ellipse(256, 318, 18, 14, 0, 0, Math.PI * 2); mo.ctx.fill();
+      updateLayerThumbnail(mo);
     }
+
     const resetBtn = document.getElementById("reset-btn");
     let faceLandmarker, lastVideoTime = -1, frameSkip = 0, breathTime = 0;
     let offsetX = 0, offsetY = 0, offsetRoll = 0, offsetPitch = 0;
@@ -960,25 +1098,24 @@
     let curX = 0, curY = 0, curRoll = 0, curYaw = 0, curPitch = 0;
     let curPupilX = 0, curPupilY = 0, smoothJaw = 0;
 
-    // 一時停止時はカメラハードウェア自体を完全に停止（lamp off）
     pauseBtn.addEventListener("click", async () => {
       isUserPaused = !isUserPaused;
       if (isUserPaused) {
         stopCameraHardware();
-        pauseBtn.textContent = "▶ 再開";
+        pauseBtn.textContent = "再開";
         pauseBtn.classList.add("paused");
         statusText.textContent = "一時停止中（カメラ完全OFF）";
       } else {
-        pauseBtn.textContent = "⏸ 一時停止";
+        pauseBtn.textContent = "一時停止";
         pauseBtn.classList.remove("paused");
-        statusText.textContent = "トラッキング再開！";
+        statusText.textContent = "トラッキング再開";
         await startCameraHardware();
       }
     });
 
     resetBtn.addEventListener("click", () => {
       offsetX = rawX; offsetY = rawY; offsetRoll = rawRoll; offsetPitch = rawPitch;
-      statusText.textContent = "正面位置と上下角度をリセットしました！";
+      statusText.textContent = "正面位置と上下角度をリセットしました";
     });
 
     async function init() {
@@ -989,13 +1126,14 @@
           outputFaceBlendshapes: true, runningMode: "VIDEO", numFaces: 1
         });
         pauseBtn.disabled = false;
-        pauseBtn.textContent = "⏸ 一時停止";
-        statusText.textContent = "準備完了！右上≡から使い方やプライバシー規約を確認できます";
+        pauseBtn.textContent = "一時停止";
+        statusText.textContent = "準備完了（右上≡から使い方や利用規約を確認できます）";
         await startCameraHardware();
       } catch (err) {
         statusText.textContent = "初期化エラー: " + err.message;
       }
     }
+
     function renderCustomVAvatar(blinkPct, mouthPct, blushPct) {
       liveZipCtx.clearRect(0, 0, liveZipCanvas.width, liveZipCanvas.height);
       for (let i = layers.length - 1; i >= 0; i--) {
@@ -1005,7 +1143,12 @@
         if (l.rigType === "eye") active = blinkPct >= l.minVal && blinkPct <= l.maxVal;
         else if (l.rigType === "mouth") active = mouthPct >= l.minVal && mouthPct <= l.maxVal;
         else if (l.rigType === "blush") active = blushPct >= l.minVal && blushPct <= l.maxVal;
-        if (active) liveZipCtx.drawImage(l.canvas, 0, 0);
+        if (active) {
+          liveZipCtx.save();
+          liveZipCtx.globalAlpha = l.opacity !== undefined ? l.opacity : 1.0;
+          liveZipCtx.drawImage(l.canvas, 0, 0);
+          liveZipCtx.restore();
+        }
       }
     }
 
@@ -1026,8 +1169,8 @@
     const hairSideREl = document.getElementById("p-hair-side-r");
     const pupilLEl = document.getElementById("left-pupil");
     const pupilREl = document.getElementById("right-pupil");
+
     function predictWebcam() {
-      // カメラ停止中・一時停止中・スタジオ編集中はループ即終了
       if (!isCameraActive || isUserPaused || isStudioOpen) return;
 
       frameSkip = (frameSkip + 1) % 2;
@@ -1058,6 +1201,7 @@
             else if (c === "eyeLookUpLeft") lookUpL = s;
             else if (c === "eyeLookDownLeft") lookDownL = s;
           }
+
           const deadZone = parseFloat(optMdead.value);
           const mSmooth = parseFloat(optMsmooth.value);
           const cleanJaw = jaw < deadZone ? 0 : (jaw - deadZone) / (1 - deadZone);
@@ -1114,6 +1258,7 @@
           }
         }
       }
+
       breathTime += 0.04;
       const breathY = Math.sin(breathTime) * 2.5;
       const baseScale = parseFloat(optScale.value);
