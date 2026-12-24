@@ -3,179 +3,351 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Web2D アバター制作＆トラッキングスタジオ</title>
+  <title>Web2D アバター＆ペイントスタジオ</title>
   <style>
     :root {
-      --bg-dark: #181825;
-      --panel-bg: #1e1e2e;
-      --border: #313244;
-      --accent: #89b4fa;
-      --text: #cdd6f4;
+      --bg-color: #1e1e2e;
+      --hair-color: #6b5b5e;
+      --eye-color: #20b2aa;
+      --skin-color: #ffe4d1;
+      --cloth-color: #89b4fa;
+      --blush-opacity: 0;
+      --blush-lines: 0;
     }
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    * { box-sizing: border-box; }
     body {
       margin: 0; height: 100vh; display: flex; flex-direction: column;
-      background: var(--bg-dark); color: var(--text);
+      background-color: var(--bg-color); color: #fff;
       font-family: -apple-system, BlinkMacSystemFont, sans-serif; overflow: hidden;
+      transition: background-color 0.2s;
     }
-    #topbar {
-      height: 44px; background: var(--panel-bg); border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 10px; gap: 6px; z-index: 20;
+    #live-view {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      justify-content: flex-start; padding-top: 3vh; position: relative;
     }
-    .tab-group, .action-group { display: flex; align-items: center; gap: 5px; }
-    .btn {
-      padding: 5px 10px; font-size: 12px; font-weight: bold;
-      border: 1px solid #45475a; border-radius: 6px; cursor: pointer;
-      background: #313244; color: #fff;
+    #stage-wrapper {
+      position: relative; width: 340px; height: 400px;
+      display: flex; align-items: center; justify-content: center;
     }
-    .btn.active { background: var(--accent); color: #1e1e2e; border-color: var(--accent); }
-    .btn.green { background: #a6e3a1; color: #1e1e2e; border-color: #a6e3a1; }
-    .btn.yellow { background: #f9e2af; color: #1e1e2e; border-color: #f9e2af; }
-    #workspace {
-      flex: 1; display: flex; overflow: hidden; position: relative;
+    #avatar-stage {
+      width: 100%; height: 100%; position: relative;
+      display: flex; align-items: center; justify-content: center;
+      will-change: transform;
     }
-    #left-tools {
-      width: 58px; background: var(--panel-bg); border-right: 1px solid var(--border);
+    #default-char {
+      width: 300px; height: 360px; position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #neck-part {
+      position: absolute; bottom: 36px; width: 42px; height: 125px;
+      background-color: var(--skin-color);
+      background-image: linear-gradient(180deg, rgba(160, 95, 55, 0.28) 35%, rgba(160, 95, 55, 0.04) 80%, transparent 100%);
+      border-radius: 18px 18px 24px 24px;
+      transform-origin: 50% 88%; z-index: 2; will-change: transform;
+    }
+    #default-char.style-boy #neck-part { width: 50px; }
+    #body-group {
+      position: absolute; bottom: 0; width: 250px; height: 82px;
+      display: flex; justify-content: center; z-index: 3; will-change: transform;
+    }
+    .shoulders {
+      position: absolute; bottom: 0; width: 210px; height: 68px;
+      background: linear-gradient(180deg, var(--cloth-color) 0%, rgba(0,0,0,0.18) 100%), var(--cloth-color);
+      border-radius: 85px 85px 18px 18px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35); overflow: hidden;
+    }
+    #default-char.style-boy .shoulders { width: 232px; border-radius: 60px 60px 16px 16px; }
+    .collar-cut {
+      position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+      width: 68px; height: 34px; background-color: var(--skin-color); border-radius: 50%;
+      box-shadow: 0 3px 0 rgba(255, 255, 255, 0.55), inset 0 -4px 8px rgba(160, 95, 55, 0.15);
+    }
+    #default-char.style-boy .collar-cut { width: 76px; height: 30px; }
+    #head-group {
+      position: absolute; top: 8px; width: 280px; height: 270px;
+      display: flex; align-items: center; justify-content: center;
+      transform-origin: 50% 88%; z-index: 4; will-change: transform;
+    }
+    .hair-back {
+      position: absolute; top: 6px; width: 256px; height: 260px;
+      background: linear-gradient(180deg, var(--hair-color) 55%, rgba(0, 0, 0, 0.25) 100%), var(--hair-color);
+      border-radius: 128px 128px 68px 68px; box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4);
+      z-index: 1; transition: height 0.2s, border-radius 0.2s; will-change: transform;
+    }
+    #default-char.style-long .hair-back { height: 325px; width: 270px; border-radius: 135px 135px 34px 34px; }
+    #default-char.style-boy .hair-back { top: 4px; width: 224px; height: 186px; border-radius: 112px 112px 58px 58px; }
+    .ear-l, .ear-r {
+      position: absolute; top: 118px; width: 22px; height: 36px;
+      background-color: var(--skin-color);
+      background-image: radial-gradient(circle at center, rgba(160, 95, 55, 0.18) 30%, transparent 70%);
+      border-radius: 50%; z-index: 2; will-change: transform;
+    }
+    .ear-l { left: 32px; transform: rotate(-8deg); }
+    .ear-r { right: 32px; transform: rotate(8deg); }
+    #default-face {
+      width: 196px; height: 214px; background-color: var(--skin-color);
+      border-radius: 48% 48% 54% 54% / 44% 44% 56% 56%; position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12), inset 0 -10px 18px rgba(175, 110, 65, 0.14);
+      z-index: 3; will-change: transform;
+    }
+    #default-char.style-boy #default-face { width: 200px; height: 218px; border-radius: 46% 46% 48% 48% / 42% 42% 58% 58%; }
+    #face-features {
       display: flex; flex-direction: column; align-items: center;
-      padding: 8px 4px; gap: 6px; z-index: 15; overflow-y: auto;
+      width: 100%; position: relative; z-index: 4; will-change: transform;
+    }
+    .brows { display: flex; gap: 46px; margin-top: 16px; margin-bottom: 6px; }
+    .brow { width: 32px; height: 3.5px; background-color: var(--hair-color); border-radius: 6px; opacity: 0.85; will-change: transform; }
+    #default-char.style-boy .brow { width: 36px; height: 5.5px; border-radius: 3px; }
+    .eyes { display: flex; gap: 32px; margin-bottom: 4px; }
+    .eye {
+      width: 44px; height: 42px; background: linear-gradient(180deg, #dce1e8 0%, #ffffff 32%);
+      border-top: 6px solid #2b1414; border-left: 2px solid #592626; border-right: 2px solid #592626;
+      border-bottom: 1.5px solid rgba(160, 100, 75, 0.4); border-radius: 52% 52% 46% 46% / 62% 62% 38% 38%;
+      position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 -1px 0 1px rgba(130, 45, 45, 0.35); will-change: transform;
+    }
+    #default-char.style-boy .eye { width: 44px; height: 34px; border-top: 6.5px solid #2b1414; border-radius: 46% 46% 42% 42%; }
+    .pupil {
+      width: 30px; height: 36px; margin-top: 1px;
+      background:
+        radial-gradient(circle at 50% 48%, #161822 0%, #161822 22%, transparent 26%),
+        radial-gradient(ellipse at 50% 78%, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.35) 45%, transparent 72%),
+        linear-gradient(180deg, rgba(15, 25, 35, 0.85) 0%, rgba(15, 25, 35, 0.25) 45%, rgba(255, 255, 255, 0.45) 100%),
+        var(--eye-color);
+      border-radius: 50%; box-shadow: inset 0 4px 6px rgba(10, 15, 25, 0.7);
+      position: relative; will-change: transform;
+    }
+    .pupil::after { content: ""; width: 9px; height: 9px; background-color: #fff; border-radius: 50%; position: absolute; top: 4px; left: 4px; }
+    .pupil::before { content: ""; width: 4px; height: 4px; background-color: rgba(255,255,255,0.9); border-radius: 50%; position: absolute; bottom: 6px; right: 5px; }
+    .cheeks { width: 142px; height: 14px; display: flex; justify-content: space-between; align-items: center; margin-top: -2px; margin-bottom: 2px; pointer-events: none; }
+    .cheek-box { width: 34px; height: 14px; position: relative; display: flex; align-items: center; justify-content: center; }
+    .cheek-blur { position: absolute; inset: 0; background-color: rgba(255, 85, 115, var(--blush-opacity)); border-radius: 50%; filter: blur(2.5px); }
+    .cheek-slash { position: relative; z-index: 2; font-size: 11px; font-weight: bold; letter-spacing: 2px; color: rgba(210, 45, 75, var(--blush-lines)); line-height: 1; }
+    .nose-dot { width: 4px; height: 5px; background-color: rgba(165, 100, 60, 0.25); border-radius: 50%; margin-bottom: 6px; }
+    #default-mouth { width: 38px; height: 28px; background-color: #b54856; border-radius: 14px 14px 28px 28px; transform: scale(1, 0.15); overflow: hidden; position: relative; }
+    #teeth { width: 100%; height: 6px; background-color: #fff; position: absolute; top: 0; left: 0; border-radius: 0 0 6px 6px; }
+    #tongue { width: 30px; height: 16px; background-color: #ff9aa8; border-radius: 50%; position: absolute; bottom: -5px; left: 4px; }
+    .hair-front {
+      position: absolute; top: 6px; width: 214px; height: 92px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.1) 0%, transparent 100%), var(--hair-color);
+      border-radius: 107px 107px 20px 20px;
+      clip-path: polygon(0% 0%, 100% 0%, 100% 82%, 85% 100%, 76% 68%, 62% 98%, 50% 66%, 38% 98%, 24% 68%, 15% 100%, 0% 82%);
+      z-index: 10; pointer-events: none; will-change: transform;
+    }
+    #default-char.style-boy .hair-front { height: 84px; clip-path: polygon(0% 0%, 100% 0%, 100% 75%, 86% 96%, 74% 62%, 56% 94%, 44% 58%, 26% 92%, 14% 62%, 0% 78%); }
+    .hair-front::after { content: ""; position: absolute; top: 38px; left: 22px; width: 170px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); }
+    .hair-side-l, .hair-side-r { position: absolute; top: 58px; width: 32px; height: 185px; background-color: var(--hair-color); z-index: 11; pointer-events: none; will-change: transform; }
+    .hair-side-l { left: 28px; border-radius: 12px 0 8px 42px; }
+    .hair-side-r { right: 28px; border-radius: 0 12px 42px 8px; }
+    #default-char.style-long .hair-side-l, #default-char.style-long .hair-side-r { height: 235px; }
+    #default-char.style-boy .hair-side-l, #default-char.style-boy .hair-side-r { top: 54px; width: 22px; height: 76px; border-radius: 6px 6px 14px 14px; }
+    #default-char.style-boy .hair-side-l { left: 34px; }
+    #default-char.style-boy .hair-side-r { right: 34px; }
+    #live-zip-canvas { width: 100%; height: 100%; object-fit: contain; display: none; pointer-events: none; }
+    .controls { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; z-index: 20; padding: 0 8px; }
+    .btn { padding: 7px 11px; font-size: 12px; font-weight: bold; border: none; border-radius: 20px; cursor: pointer; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); }
+    #pause-btn { background: #89b4fa; color: #1e1e2e; }
+    #pause-btn.paused { background: #a6e3a1; }
+    #reset-btn { background: #cba6f7; color: #1e1e2e; }
+    #style-btn { background: #f5c2e7; color: #1e1e2e; }
+    #open-studio-btn { background: #a6e3a1; color: #1e1e2e; }
+    #zip-btn { background: #f9e2af; color: #1e1e2e; }
+    #settings-btn { background: #fab387; color: #1e1e2e; }
+    .panel-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #313244; padding-bottom: 6px; margin-bottom: 8px; }
+    .panel-header h3 { margin: 0; font-size: 13px; color: #f9e2af; }
+    .close-panel-btn { background: #f38ba8; color: #1e1e2e; border: none; border-radius: 6px; padding: 3px 9px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    #style-panel, #settings-panel {
+      position: fixed; top: 8px; width: min(260px, 86vw); max-height: 82vh;
+      background-color: rgba(24, 24, 37, 0.96); border: 1px solid #45475a;
+      border-radius: 12px; padding: 10px 12px; overflow-y: auto; z-index: 35; display: none; font-size: 12px;
+    }
+    #style-panel { left: 8px; }
+    #settings-panel { right: 8px; }
+    .style-group { display: flex; gap: 4px; margin-bottom: 8px; }
+    .style-opt { flex: 1; padding: 6px 2px; font-size: 11px; font-weight: bold; background: #313244; color: #fff; border: 1px solid #585b70; border-radius: 6px; cursor: pointer; }
+    .style-opt.active { background: #f5c2e7; color: #1e1e2e; border-color: #f5c2e7; }
+    .color-row, .slider-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 6px; }
+    .slider-row input[type="range"] { width: 95px; }
+    .bg-btns { display: flex; gap: 4px; margin-bottom: 8px; }
+    .bg-btn { flex: 1; padding: 5px; font-size: 11px; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; }
+    #status { margin-top: 8px; font-size: 12px; color: #a6adc8; text-align: center; padding: 0 16px; }
+    #studio-view {
+      display: none; flex: 1; flex-direction: column; height: 100vh;
+      background: #181825; color: #cdd6f4; user-select: none; -webkit-user-select: none;
+    }
+    #st-topbar {
+      height: 44px; background: #1e1e2e; border-bottom: 1px solid #313244;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 8px; gap: 4px;
+    }
+    .st-btn {
+      padding: 5px 9px; font-size: 11px; font-weight: bold; border: 1px solid #45475a;
+      border-radius: 6px; background: #313244; color: #fff; cursor: pointer;
+    }
+    .st-btn.back { background: #f38ba8; color: #1e1e2e; border-color: #f38ba8; }
+    .st-btn.green { background: #a6e3a1; color: #1e1e2e; border-color: #a6e3a1; }
+    .st-btn.yellow { background: #f9e2af; color: #1e1e2e; border-color: #f9e2af; }
+    #st-workspace { flex: 1; display: flex; overflow: hidden; }
+    #st-left {
+      width: 54px; background: #1e1e2e; border-right: 1px solid #313244;
+      display: flex; flex-direction: column; align-items: center; padding: 6px 2px; gap: 5px; overflow-y: auto;
     }
     .tool-btn {
-      width: 44px; height: 38px; border-radius: 8px; border: 1px solid transparent;
-      background: #282839; color: #fff; font-size: 11px; font-weight: bold;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      cursor: pointer; line-height: 1.1;
+      width: 44px; height: 36px; border-radius: 7px; border: 1px solid transparent;
+      background: #282839; color: #fff; font-size: 10px; font-weight: bold;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer;
     }
-    .tool-btn.active { background: var(--accent); color: #1e1e2e; }
-    #brush-color { width: 38px; height: 28px; border: none; background: none; cursor: pointer; }
-    #center-stage {
-      flex: 1; position: relative; overflow: hidden;
-      display: flex; align-items: center; justify-content: center;
+    .tool-btn.active { background: #89b4fa; color: #1e1e2e; }
+    #st-center {
+      flex: 1; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
       background-color: #262636;
       background-image:
         linear-gradient(45deg, #323246 25%, transparent 25%),
         linear-gradient(-45deg, #323246 25%, transparent 25%),
         linear-gradient(45deg, transparent 75%, #323246 75%),
         linear-gradient(-45deg, transparent 75%, #323246 75%);
-      background-size: 20px 20px;
-      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0;
       touch-action: none;
     }
-    #canvas-wrap {
-      position: relative; transform-origin: center center;
-      box-shadow: 0 0 30px rgba(0, 0, 0, 0.6);
+    #st-canvas-wrap { position: relative; transform-origin: center center; box-shadow: 0 0 25px rgba(0,0,0,0.6); }
+    #st-canvas { display: block; background: transparent; }
+    #st-right {
+      width: min(270px, 46vw); background: #1e1e2e; border-left: 1px solid #313244;
+      display: flex; flex-direction: column; padding: 6px; gap: 6px; overflow-y: auto; font-size: 11px;
     }
-    #main-canvas { display: block; background: transparent; }
-    #right-dock {
-      width: 290px; background: var(--panel-bg); border-left: 1px solid var(--border);
-      display: flex; flex-direction: column; padding: 8px; gap: 8px;
-      z-index: 15; overflow-y: auto; font-size: 12px;
-    }
-    .sec-box {
-      background: #252538; border: 1px solid var(--border);
-      border-radius: 8px; padding: 8px;
-    }
-    .sec-title {
-      font-weight: bold; color: #f9e2af; margin-bottom: 6px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 5px; }
-    .row input[type="range"] { flex: 1; }
-    #layer-list { display: flex; flex-direction: column; gap: 5px; }
-    .layer-card {
-      background: #313244; border: 1px solid transparent;
-      border-radius: 6px; padding: 6px; cursor: pointer;
-    }
-    .layer-card.selected { border-color: var(--accent); background: #3b3d54; }
-    .l-head { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
-    .l-name {
-      flex: 1; background: #1e1e2e; color: #fff; border: 1px solid #45475a;
-      border-radius: 4px; padding: 2px 4px; font-size: 11px; min-width: 0;
-    }
-    .mini {
-      padding: 2px 5px; font-size: 10px; background: #45475a;
-      color: #fff; border: none; border-radius: 4px; cursor: pointer;
-    }
-    .l-rig { display: flex; gap: 3px; align-items: center; font-size: 10px; }
-    .l-rig select, .l-rig input {
-      background: #1e1e2e; color: #fff; border: 1px solid #45475a;
-      border-radius: 4px; padding: 2px; font-size: 10px;
-    }
-    .l-rig input[type="number"] { width: 38px; text-align: center; }
-    #status-bar {
-      height: 24px; background: #11111b; border-top: 1px solid var(--border);
-      font-size: 11px; color: #a6adc8; display: flex; align-items: center;
-      padding: 0 10px; justify-content: space-between;
-    }
+    .st-box { background: #252538; border: 1px solid #313244; border-radius: 7px; padding: 6px; }
+    .layer-card { background: #313244; border: 1px solid transparent; border-radius: 6px; padding: 5px; margin-bottom: 4px; cursor: pointer; }
+    .layer-card.selected { border-color: #89b4fa; background: #3b3d54; }
+    .l-head { display: flex; align-items: center; gap: 3px; margin-bottom: 3px; }
+    .l-name { flex: 1; background: #1e1e2e; color: #fff; border: 1px solid #45475a; border-radius: 4px; padding: 2px 4px; font-size: 10px; min-width: 0; }
+    .mini { padding: 2px 4px; font-size: 10px; background: #45475a; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+    .l-rig { display: flex; gap: 2px; align-items: center; font-size: 10px; }
+    .l-rig select, .l-rig input { background: #1e1e2e; color: #fff; border: 1px solid #45475a; border-radius: 4px; padding: 1px 2px; font-size: 10px; }
+    .l-rig input[type="number"] { width: 34px; text-align: center; }
     #webcam { display: none; }
   </style>
 </head>
 <body>
-  <div id="topbar">
-    <div class="tab-group">
-      <button id="mode-edit" class="btn active">🎨 編集スタジオ</button>
-      <button id="mode-live" class="btn">🎥 トラッキング確認</button>
-      <button id="btn-reset-pos" class="btn" style="display:none;">🎯 正面リセット</button>
-    </div>
-    <div class="action-group">
-      <button id="btn-undo" class="btn">↩ 戻す</button>
-      <button id="btn-zip-in" class="btn yellow">📁 ZIP読込</button>
-      <button id="btn-zip-out" class="btn green">📦 ZIP書出</button>
-      <input type="file" id="zip-input" accept=".zip" style="display:none">
-    </div>
-  </div>
-
-  <div id="workspace">
-    <div id="left-tools">
-      <button class="tool-btn active" data-tool="pen">🖊<br>ペン</button>
-      <button class="tool-btn" data-tool="eraser">🧽<br>消ゴム</button>
-      <button class="tool-btn" data-tool="wand">🪄<br>自動透過</button>
-      <button class="tool-btn" data-tool="fill">🪣<br>塗潰し</button>
-      <button class="tool-btn" data-tool="picker">💉<br>スポイト</button>
-      <button class="tool-btn" data-tool="pan">✋<br>移動</button>
-      <input type="color" id="brush-color" value="#20b2aa" title="描画色">
-      <button id="btn-sym" class="tool-btn" title="左右対称定規">🪞<br>対称OFF</button>
-      <button id="btn-zoom-reset" class="tool-btn">🔍<br>100%</button>
-    </div>
-    <div id="center-stage">
-      <div id="canvas-wrap">
-        <canvas id="main-canvas" width="512" height="512"></canvas>
-      </div>
-    </div>
-
-    <div id="right-dock">
-      <div class="sec-box" id="brush-box">
-        <div class="sec-title">🖌 ブラシ・透過設定</div>
-        <div class="row"><span>太さ</span><input type="range" id="opt-size" min="1" max="60" value="8"><span id="val-size">8</span></div>
-        <div class="row"><span>許容値</span><input type="range" id="opt-tol" min="0" max="100" value="25"><span id="val-tol">25</span></div>
-        <div class="row"><span>他レイヤ透過表示</span><input type="checkbox" id="opt-onion"></div>
-      </div>
-
-      <div class="sec-box" id="live-box" style="display:none;">
-        <div class="sec-title">🎥 トラッキング調整</div>
-        <div class="row"><span>😳 照れ度</span><input type="range" id="opt-blush" min="0" max="100" value="0"><span id="val-blush">0</span></div>
-        <div class="row"><span>👄 口ブレ補正</span><input type="range" id="opt-msmooth" min="0.1" max="1.0" step="0.05" value="0.35"><span id="val-msmooth">0.35</span></div>
-        <div class="row"><span>🔇 口の遊び</span><input type="range" id="opt-mdead" min="0" max="0.4" step="0.02" value="0.12"><span id="val-mdead">0.12</span></div>
-        <div class="row"><span>🟩 緑背景</span><input type="checkbox" id="opt-greenbg"></div>
-      </div>
-
-      <div class="sec-box" style="flex:1; display:flex; flex-direction:column;">
-        <div class="sec-title">
-          <span>🗂 レイヤー＆動き割当</span>
-          <div>
-            <button id="btn-add-layer" class="mini" title="新規レイヤー">＋新規</button>
-            <button id="btn-dup-layer" class="mini" title="複製">複製</button>
+  <!-- 1. 初期画面：図形アバター＆リアルタイムトラッキング -->
+  <div id="live-view">
+    <div id="stage-wrapper">
+      <div id="avatar-stage">
+        <div id="default-char" class="style-boy">
+          <div id="neck-part"></div>
+          <div id="body-group"><div class="shoulders"><div class="collar-cut"></div></div></div>
+          <div id="head-group">
+            <div class="hair-back" id="p-hair-back"></div>
+            <div class="ear-l" id="p-ear-l"></div>
+            <div class="ear-r" id="p-ear-r"></div>
+            <div id="default-face">
+              <div id="face-features">
+                <div class="brows"><div class="brow" id="left-brow"></div><div class="brow" id="right-brow"></div></div>
+                <div class="eyes">
+                  <div class="eye" id="left-eye"><div class="pupil" id="left-pupil"></div></div>
+                  <div class="eye" id="right-eye"><div class="pupil" id="right-pupil"></div></div>
+                </div>
+                <div class="cheeks">
+                  <div class="cheek-box"><div class="cheek-blur"></div><span class="cheek-slash">///</span></div>
+                  <div class="cheek-box"><div class="cheek-blur"></div><span class="cheek-slash">///</span></div>
+                </div>
+                <div class="nose-dot"></div>
+                <div id="default-mouth"><div id="teeth"></div><div id="tongue"></div></div>
+              </div>
+            </div>
+            <div class="hair-front" id="p-hair-front"></div>
+            <div class="hair-side-l" id="p-hair-side-l"></div>
+            <div class="hair-side-r" id="p-hair-side-r"></div>
           </div>
         </div>
-        <div style="font-size:10px; color:#a6adc8; margin-bottom:5px;">※上が手前／下が奥（出力PNGは各カードから）</div>
-        <div id="layer-list"></div>
+        <canvas id="live-zip-canvas"></canvas>
       </div>
     </div>
-  </div>
 
-  <div id="status-bar">
-    <span id="status-text">準備完了（Apple Pencil / タッチ / マウス対応）</span>
-    <span id="zoom-text">100%</span>
+    <div class="controls">
+      <button id="pause-btn" class="btn" disabled>読み込み中...</button>
+      <button id="reset-btn" class="btn">🎯 リセット</button>
+      <button id="style-btn" class="btn">🎨 見た目</button>
+      <button id="open-studio-btn" class="btn">🖌 キャンバス</button>
+      <button id="zip-btn" class="btn">📁 ZIP</button>
+      <button id="settings-btn" class="btn">⚙ 設定</button>
+      <input type="file" id="zip-input" accept=".zip" style="display:none">
+    </div>
+    <div id="status">AIモデルを読み込み中...</div>
+    <div id="style-panel">
+      <div class="panel-header"><h3>👤 スタイル＆背景</h3><button class="close-panel-btn" id="close-style-btn">✕ 閉じる</button></div>
+      <div class="style-group">
+        <button class="style-opt active" data-style="style-boy">👨 男子</button>
+        <button class="style-opt" data-style="style-girl-short">👧 女子(短)</button>
+        <button class="style-opt" data-style="style-long">👩 女子(長)</button>
+      </div>
+      <div class="color-row"><label>髪の色</label><input type="color" id="col-hair" value="#6b5b5e"></div>
+      <div class="color-row"><label>目の色（瞳）</label><input type="color" id="col-eye" value="#20b2aa"></div>
+      <div class="color-row"><label>肌の色</label><input type="color" id="col-skin" value="#ffe4d1"></div>
+      <div class="color-row"><label>服の色</label><input type="color" id="col-cloth" value="#89b4fa"></div>
+      <div class="color-row"><label>背景色</label><input type="color" id="col-bg" value="#1e1e2e"></div>
+      <div class="bg-btns">
+        <button class="bg-btn" id="bg-green" style="background:#00ff00;color:#000;">🟩 緑透過用</button>
+        <button class="bg-btn" id="bg-dark" style="background:#313244;color:#fff;">🌑 標準</button>
+      </div>
+      <button id="back-default-btn" class="btn" style="width:100%;background:#45475a;color:#fff;display:none;">デフォ図形に戻す</button>
+    </div>
+
+    <div id="settings-panel">
+      <div class="panel-header"><h3>📏 トラッキング設定</h3><button class="close-panel-btn" id="close-settings-btn">✕ 閉じる</button></div>
+      <div class="slider-row"><label>😳 照れ度</label><input type="range" id="opt-blush" min="0" max="100" step="5" value="0"><span id="val-blush">0</span></div>
+      <div class="slider-row"><label>大きさ倍率</label><input type="range" id="opt-scale" min="0.4" max="2.2" step="0.05" value="1.0"><span id="val-scale">1.0</span></div>
+      <div class="slider-row"><label>上下位置</label><input type="range" id="opt-y" min="-150" max="150" step="5" value="0"><span id="val-y">0</span></div>
+      <div class="slider-row"><label>移動感度</label><input type="range" id="opt-move" min="0" max="200" step="10" value="90"><span id="val-move">90</span></div>
+      <div class="slider-row"><label>首かしげ感度</label><input type="range" id="opt-roll" min="0" max="2.0" step="0.1" value="1.0"><span id="val-roll">1.0</span></div>
+      <div class="slider-row"><label>👄 口ブレ補正</label><input type="range" id="opt-msmooth" min="0.1" max="1.0" step="0.05" value="0.35"><span id="val-msmooth">0.35</span></div>
+      <div class="slider-row"><label>🔇 口の遊び</label><input type="range" id="opt-mdead" min="0.0" max="0.4" step="0.02" value="0.12"><span id="val-mdead">0.12</span></div>
+    </div>
+  </div>
+  <!-- 2. キャンバス編集＆V体リギングスタジオ画面 -->
+  <div id="studio-view">
+    <div id="st-topbar">
+      <div style="display:flex; gap:4px;">
+        <button id="btn-back-shape" class="st-btn back">👤 図形に戻る</button>
+        <button id="btn-apply-live" class="st-btn green">🎥 このV体で動く</button>
+      </div>
+      <div style="display:flex; gap:4px;">
+        <button id="st-undo" class="st-btn">↩ 戻す</button>
+        <button id="st-zip-in" class="st-btn yellow">📁 ZIP読込</button>
+        <button id="st-zip-out" class="st-btn green">📦 ZIP書出</button>
+      </div>
+    </div>
+    <div id="st-workspace">
+      <div id="st-left">
+        <button class="tool-btn active" data-tool="pen">🖊<br>ペン</button>
+        <button class="tool-btn" data-tool="eraser">🧽<br>消ゴム</button>
+        <button class="tool-btn" data-tool="wand">🪄<br>透過</button>
+        <button class="tool-btn" data-tool="fill">🪣<br>塗潰し</button>
+        <button class="tool-btn" data-tool="picker">💉<br>スポイト</button>
+        <button class="tool-btn" data-tool="pan">✋<br>移動</button>
+        <input type="color" id="brush-color" value="#20b2aa" style="width:38px;height:26px;border:none;background:none;">
+        <button id="btn-sym" class="tool-btn">🪞<br>対称OFF</button>
+        <button id="btn-zoom-reset" class="tool-btn">🔍<br>100%</button>
+      </div>
+      <div id="st-center">
+        <div id="st-canvas-wrap"><canvas id="st-canvas" width="512" height="512"></canvas></div>
+      </div>
+      <div id="st-right">
+        <div class="st-box">
+          <div style="display:flex;justify-content:space-between;"><span>太さ</span><span id="val-bsize">8</span></div>
+          <input type="range" id="opt-bsize" min="1" max="60" value="8" style="width:100%;">
+          <div style="display:flex;justify-content:space-between;"><span>透過許容値</span><span id="val-btol">25</span></div>
+          <input type="range" id="opt-btol" min="0" max="100" value="25" style="width:100%;">
+          <label style="display:flex;align-items:center;gap:4px;margin-top:4px;"><input type="checkbox" id="opt-onion">他レイヤ半透明表示</label>
+        </div>
+        <div class="st-box" style="flex:1; display:flex; flex-direction:column;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+            <b style="color:#f9e2af;">🗂 レイヤー＆割当</b>
+            <div><button id="btn-add-layer" class="mini">＋新規</button> <button id="btn-dup-layer" class="mini">複製</button></div>
+          </div>
+          <div id="st-layer-list"></div>
+        </div>
+      </div>
+    </div>
   </div>
   <video id="webcam" autoplay playsinline muted></video>
   <script type="module">
@@ -193,121 +365,157 @@
     ]);
     const JSZip = jszipMod.default || jszipMod;
 
-    const mainCanvas = document.getElementById("main-canvas");
-    const mainCtx = mainCanvas.getContext("2d");
-    const canvasWrap = document.getElementById("canvas-wrap");
-    const centerStage = document.getElementById("center-stage");
-    const layerListEl = document.getElementById("layer-list");
-    const statusText = document.getElementById("status-text");
-    const zoomText = document.getElementById("zoom-text");
-    const video = document.getElementById("webcam");
+    const liveView = document.getElementById("live-view");
+    const studioView = document.getElementById("studio-view");
+    const defaultCharEl = document.getElementById("default-char");
+    const liveZipCanvas = document.getElementById("live-zip-canvas");
+    const liveZipCtx = liveZipCanvas.getContext("2d");
+    const stCanvas = document.getElementById("st-canvas");
+    const stCtx = stCanvas.getContext("2d");
+    const statusText = document.getElementById("status");
+    const backDefaultBtn = document.getElementById("back-default-btn");
 
-    let layers = [];
-    let activeLayerId = null;
-    let currentTool = "pen";
-    let isSymmetry = false;
-    let isLiveMode = false;
-    let undoStack = [];
-    let viewScale = 1, viewX = 0, viewY = 0;
-    function updateViewTransform() {
-      canvasWrap.style.transform = `translate(${viewX}px, ${viewY}px) scale(${viewScale})`;
-      zoomText.textContent = Math.round(viewScale * 100) + "%";
+    let useCustomVAvatar = false;
+    let isStudioOpen = false;
+    let layers = [], activeLayerId = null, undoStack = [];
+
+    function switchToStudio() {
+      isStudioOpen = true;
+      liveView.style.display = "none";
+      studioView.style.display = "flex";
+      if (layers.length === 0) initDefaultSampleLayers();
+      renderLayerUI();
+      compositeStudio();
     }
 
-    document.getElementById("btn-zoom-reset").addEventListener("click", () => {
-      viewScale = 1; viewX = 0; viewY = 0;
-      updateViewTransform();
+    function switchToLive(useCanvasAvatar) {
+      isStudioOpen = false;
+      studioView.style.display = "none";
+      liveView.style.display = "flex";
+      useCustomVAvatar = useCanvasAvatar;
+      if (useCustomVAvatar) {
+        defaultCharEl.style.display = "none";
+        liveZipCanvas.style.display = "block";
+        liveZipCanvas.width = stCanvas.width;
+        liveZipCanvas.height = stCanvas.height;
+        backDefaultBtn.style.display = "block";
+        statusText.textContent = "作成したV体アバターでトラッキング中！";
+      } else {
+        liveZipCanvas.style.display = "none";
+        defaultCharEl.style.display = "flex";
+        backDefaultBtn.style.display = "none";
+        statusText.textContent = "元の図形アバターに戻しました！";
+      }
+    }
+
+    document.getElementById("open-studio-btn").addEventListener("click", switchToStudio);
+    document.getElementById("btn-back-shape").addEventListener("click", () => switchToLive(false));
+    document.getElementById("btn-apply-live").addEventListener("click", () => switchToLive(true));
+    backDefaultBtn.addEventListener("click", () => switchToLive(false));
+    const stylePanel = document.getElementById("style-panel");
+    const settingsPanel = document.getElementById("settings-panel");
+    document.getElementById("style-btn").addEventListener("click", () => {
+      stylePanel.style.display = stylePanel.style.display === "block" ? "none" : "block";
+    });
+    document.getElementById("close-style-btn").addEventListener("click", () => stylePanel.style.display = "none");
+    document.getElementById("settings-btn").addEventListener("click", () => {
+      settingsPanel.style.display = settingsPanel.style.display === "block" ? "none" : "block";
+    });
+    document.getElementById("close-settings-btn").addEventListener("click", () => settingsPanel.style.display = "none");
+
+    document.querySelectorAll(".style-opt").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".style-opt").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        defaultCharEl.className = btn.dataset.style;
+      });
     });
 
-    function createLayerCanvas(w, h) {
-      const c = document.createElement("canvas");
-      c.width = w; c.height = h;
-      return c;
+    const rootStyle = document.documentElement.style;
+    document.getElementById("col-hair").addEventListener("input", e => rootStyle.setProperty("--hair-color", e.target.value));
+    document.getElementById("col-eye").addEventListener("input", e => rootStyle.setProperty("--eye-color", e.target.value));
+    document.getElementById("col-skin").addEventListener("input", e => rootStyle.setProperty("--skin-color", e.target.value));
+    document.getElementById("col-cloth").addEventListener("input", e => rootStyle.setProperty("--cloth-color", e.target.value));
+    const colBg = document.getElementById("col-bg");
+    colBg.addEventListener("input", e => rootStyle.setProperty("--bg-color", e.target.value));
+    document.getElementById("bg-green").addEventListener("click", () => { colBg.value = "#00ff00"; rootStyle.setProperty("--bg-color", "#00ff00"); });
+    document.getElementById("bg-dark").addEventListener("click", () => { colBg.value = "#1e1e2e"; rootStyle.setProperty("--bg-color", "#1e1e2e"); });
+
+    const optBlush = document.getElementById("opt-blush");
+    const optScale = document.getElementById("opt-scale");
+    const optY = document.getElementById("opt-y");
+    const optMove = document.getElementById("opt-move");
+    const optRoll = document.getElementById("opt-roll");
+    const optMsmooth = document.getElementById("opt-msmooth");
+    const optMdead = document.getElementById("opt-mdead");
+
+    [optBlush, optScale, optY, optMove, optRoll, optMsmooth, optMdead].forEach(el => {
+      el.addEventListener("input", () => {
+        document.getElementById("val-" + el.id.split("-")[1]).textContent = el.value;
+        if (el === optBlush) {
+          const val = parseFloat(el.value), v = val / 100;
+          rootStyle.setProperty("--blush-opacity", val === 0 ? "0" : (0.1 + v * 0.7).toFixed(2));
+          rootStyle.setProperty("--blush-lines", v > 0.3 ? ((v - 0.3) / 0.7).toFixed(2) : "0");
+        }
+      });
+    });
+    let currentTool = "pen", isSymmetry = false;
+    let viewScale = 1, viewX = 0, viewY = 0;
+    const stCanvasWrap = document.getElementById("st-canvas-wrap");
+    const stCenter = document.getElementById("st-center");
+    const stLayerList = document.getElementById("st-layer-list");
+
+    function updateViewTransform() {
+      stCanvasWrap.style.transform = `translate(${viewX}px, ${viewY}px) scale(${viewScale})`;
     }
+    document.getElementById("btn-zoom-reset").addEventListener("click", () => { viewScale = 1; viewX = 0; viewY = 0; updateViewTransform(); });
 
     function addLayer(name, imgOrCanvas = null, rigType = "always", minVal = 0, maxVal = 100) {
       const id = "L_" + Date.now() + "_" + Math.floor(Math.random() * 9999);
-      const c = createLayerCanvas(mainCanvas.width, mainCanvas.height);
+      const c = document.createElement("canvas");
+      c.width = stCanvas.width; c.height = stCanvas.height;
       const ctx = c.getContext("2d");
-      if (imgOrCanvas) {
-        ctx.drawImage(imgOrCanvas, 0, 0, mainCanvas.width, mainCanvas.height);
-      }
-      const layer = {
-        id, name, canvas: c, ctx,
-        visible: true, opacity: 1.0,
-        rigType, minVal, maxVal
-      };
+      if (imgOrCanvas) ctx.drawImage(imgOrCanvas, 0, 0, stCanvas.width, stCanvas.height);
+      const layer = { id, name, canvas: c, ctx, visible: true, rigType, minVal, maxVal };
       layers.unshift(layer);
       activeLayerId = id;
       renderLayerUI();
-      compositeAll();
+      compositeStudio();
       return layer;
     }
 
-    function getActiveLayer() {
-      return layers.find(l => l.id === activeLayerId) || layers[0];
-    }
+    function getActiveLayer() { return layers.find(l => l.id === activeLayerId) || layers[0]; }
+
     function pushUndo(layer) {
       if (!layer) return;
-      const snap = layer.ctx.getImageData(0, 0, layer.canvas.width, layer.canvas.height);
-      undoStack.push({ layerId: layer.id, imageData: snap });
+      undoStack.push({ layerId: layer.id, data: layer.ctx.getImageData(0, 0, layer.canvas.width, layer.canvas.height) });
       if (undoStack.length > 8) undoStack.shift();
     }
 
-    document.getElementById("btn-undo").addEventListener("click", () => {
-      if (undoStack.length === 0) {
-        statusText.textContent = "これ以上戻せません";
-        return;
-      }
+    document.getElementById("st-undo").addEventListener("click", () => {
+      if (undoStack.length === 0) return;
       const last = undoStack.pop();
       const target = layers.find(l => l.id === last.layerId);
-      if (target) {
-        target.ctx.putImageData(last.imageData, 0, 0);
-        compositeAll();
-        statusText.textContent = "1つ前の操作に戻しました";
-      }
+      if (target) { target.ctx.putImageData(last.data, 0, 0); compositeStudio(); }
     });
-    let liveBlink = 0, liveMouth = 0, liveBlush = 0;
-    let liveX = 0, liveY = 0, liveRoll = 0;
 
-    function isLayerActiveInLive(l) {
-      if (!l.visible) return false;
-      if (!isLiveMode) return true;
-      if (l.rigType === "always") return true;
-      let val = 0;
-      if (l.rigType === "eye") val = liveBlink * 100;
-      else if (l.rigType === "mouth") val = liveMouth * 100;
-      else if (l.rigType === "blush") val = liveBlush;
-      return val >= l.minVal && val <= l.maxVal;
-    }
-
-    function compositeAll() {
-      mainCtx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
-      const onion = document.getElementById("opt-onion").checked && !isLiveMode;
-
-      // 下（配列の後ろ）から上（配列の先頭）へ順に描画
+    function compositeStudio() {
+      stCtx.clearRect(0, 0, stCanvas.width, stCanvas.height);
+      const onion = document.getElementById("opt-onion").checked;
       for (let i = layers.length - 1; i >= 0; i--) {
         const l = layers[i];
-        if (!isLayerActiveInLive(l)) continue;
-        mainCtx.save();
-        if (onion && l.id !== activeLayerId) {
-          mainCtx.globalAlpha = l.opacity * 0.35;
-        } else {
-          mainCtx.globalAlpha = l.opacity;
-        }
-        mainCtx.drawImage(l.canvas, 0, 0);
-        mainCtx.restore();
+        if (!l.visible) continue;
+        stCtx.save();
+        stCtx.globalAlpha = (onion && l.id !== activeLayerId) ? 0.35 : 1.0;
+        stCtx.drawImage(l.canvas, 0, 0);
+        stCtx.restore();
       }
-
-      if (isSymmetry && !isLiveMode) {
-        mainCtx.save();
-        mainCtx.strokeStyle = "rgba(137, 180, 250, 0.7)";
-        mainCtx.setLineDash([5, 5]);
-        mainCtx.beginPath();
-        mainCtx.moveTo(mainCanvas.width / 2, 0);
-        mainCtx.lineTo(mainCanvas.width / 2, mainCanvas.height);
-        mainCtx.stroke();
-        mainCtx.restore();
+      if (isSymmetry) {
+        stCtx.save();
+        stCtx.strokeStyle = "rgba(137, 180, 250, 0.7)";
+        stCtx.setLineDash([5, 5]);
+        stCtx.beginPath(); stCtx.moveTo(stCanvas.width / 2, 0); stCtx.lineTo(stCanvas.width / 2, stCanvas.height); stCtx.stroke();
+        stCtx.restore();
       }
     }
     function hexToRgba(hex) {
@@ -322,9 +530,8 @@
 
       const imgData = layer.ctx.getImageData(0, 0, w, h);
       const data = imgData.data;
-      const startIdx = (sy * w + sx) * 4;
-      const sr = data[startIdx], sg = data[startIdx + 1], sb = data[startIdx + 2], sa = data[startIdx + 3];
-
+      const sIdx = (sy * w + sx) * 4;
+      const sr = data[sIdx], sg = data[sIdx + 1], sb = data[sIdx + 2], sa = data[sIdx + 3];
       if (sr === fillRgba[0] && sg === fillRgba[1] && sb === fillRgba[2] && sa === fillRgba[3]) return;
 
       const visited = new Uint8Array(w * h);
@@ -339,10 +546,7 @@
         const dr = data[idx] - sr, dg = data[idx + 1] - sg, db = data[idx + 2] - sb, da = data[idx + 3] - sa;
         if (dr * dr + dg * dg + db * db + da * da <= tolSq) {
           visited[pos] = 1;
-          data[idx] = fillRgba[0];
-          data[idx + 1] = fillRgba[1];
-          data[idx + 2] = fillRgba[2];
-          data[idx + 3] = fillRgba[3];
+          data[idx] = fillRgba[0]; data[idx + 1] = fillRgba[1]; data[idx + 2] = fillRgba[2]; data[idx + 3] = fillRgba[3];
           if (x > 0) stack.push([x - 1, y]);
           if (x < w - 1) stack.push([x + 1, y]);
           if (y > 0) stack.push([x, y - 1]);
@@ -350,274 +554,172 @@
         }
       }
       layer.ctx.putImageData(imgData, 0, 0);
-      compositeAll();
+      compositeStudio();
     }
-    let isDrawing = false, lastPt = null;
-    let activePointers = new Map(), lastPinchDist = 0;
+    let isDrawing = false, lastPt = null, activePointers = new Map(), lastPinchDist = 0;
 
     function getCanvasPoint(e) {
-      const rect = mainCanvas.getBoundingClientRect();
+      const rect = stCanvas.getBoundingClientRect();
       return {
-        x: (e.clientX - rect.left) * (mainCanvas.width / rect.width),
-        y: (e.clientY - rect.top) * (mainCanvas.height / rect.height)
+        x: (e.clientX - rect.left) * (stCanvas.width / rect.width),
+        y: (e.clientY - rect.top) * (stCanvas.height / rect.height)
       };
     }
 
     function drawStroke(layer, p1, p2, pressure) {
-      const baseSize = parseFloat(document.getElementById("opt-size").value);
+      const baseSize = parseFloat(document.getElementById("opt-bsize").value);
       const p = pressure > 0 ? pressure : 0.5;
       const size = Math.max(1, baseSize * (0.3 + p * 1.1));
-      const col = document.getElementById("brush-color").value;
       const ctx = layer.ctx;
-
       ctx.save();
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.lineWidth = size;
+      ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = size;
       if (currentTool === "eraser") {
         ctx.globalCompositeOperation = "destination-out";
         ctx.strokeStyle = "rgba(0,0,0,1)";
       } else {
         ctx.globalCompositeOperation = "source-over";
-        ctx.strokeStyle = col;
+        ctx.strokeStyle = document.getElementById("brush-color").value;
       }
-
-      ctx.beginPath();
-      ctx.moveTo(p1.x, p1.y);
-      ctx.lineTo(p2.x, p2.y);
-      ctx.stroke();
-
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
       if (isSymmetry) {
         const w = layer.canvas.width;
-        ctx.beginPath();
-        ctx.moveTo(w - p1.x, p1.y);
-        ctx.lineTo(w - p2.x, p2.y);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(w - p1.x, p1.y); ctx.lineTo(w - p2.x, p2.y); ctx.stroke();
       }
       ctx.restore();
     }
-    centerStage.addEventListener("pointerdown", (e) => {
-      if (isLiveMode) return;
-      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
+    stCenter.addEventListener("pointerdown", (e) => {
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (activePointers.size === 2) {
         isDrawing = false;
         const pts = Array.from(activePointers.values());
         lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         return;
       }
-
-      if (currentTool === "pan") {
-        isDrawing = true;
-        lastPt = { x: e.clientX, y: e.clientY };
-        return;
-      }
-
+      if (currentTool === "pan") { isDrawing = true; lastPt = { x: e.clientX, y: e.clientY }; return; }
       const layer = getActiveLayer();
       if (!layer) return;
       const pt = getCanvasPoint(e);
-      const tol = parseFloat(document.getElementById("opt-tol").value);
+      const tol = parseFloat(document.getElementById("opt-btol").value);
 
-      if (currentTool === "wand") {
-        pushUndo(layer);
-        floodFill(layer, pt.x, pt.y, [0, 0, 0, 0], tol);
-        statusText.textContent = "クリック箇所を透過しました";
-      } else if (currentTool === "fill") {
-        pushUndo(layer);
-        const rgba = hexToRgba(document.getElementById("brush-color").value);
-        floodFill(layer, pt.x, pt.y, rgba, tol);
-      } else if (currentTool === "picker") {
-        const px = mainCtx.getImageData(Math.floor(pt.x), Math.floor(pt.y), 1, 1).data;
-        if (px[3] > 0) {
-          const hex = "#" + [px[0], px[1], px[2]].map(v => v.toString(16).padStart(2, "0")).join("");
-          document.getElementById("brush-color").value = hex;
-          statusText.textContent = "色を取得: " + hex;
-        }
+      if (currentTool === "wand") { pushUndo(layer); floodFill(layer, pt.x, pt.y, [0, 0, 0, 0], tol); }
+      else if (currentTool === "fill") { pushUndo(layer); floodFill(layer, pt.x, pt.y, hexToRgba(document.getElementById("brush-color").value), tol); }
+      else if (currentTool === "picker") {
+        const px = stCtx.getImageData(Math.floor(pt.x), Math.floor(pt.y), 1, 1).data;
+        if (px[3] > 0) document.getElementById("brush-color").value = "#" + [px[0], px[1], px[2]].map(v => v.toString(16).padStart(2, "0")).join("");
       } else {
-        pushUndo(layer);
-        isDrawing = true;
-        lastPt = pt;
-        drawStroke(layer, pt, pt, e.pressure);
-        compositeAll();
+        pushUndo(layer); isDrawing = true; lastPt = pt; drawStroke(layer, pt, pt, e.pressure); compositeStudio();
       }
     });
-    centerStage.addEventListener("pointermove", (e) => {
+    stCenter.addEventListener("pointermove", (e) => {
       if (!activePointers.has(e.pointerId)) return;
       const prev = activePointers.get(e.pointerId);
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
       if (activePointers.size === 2) {
         const pts = Array.from(activePointers.values());
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-        if (lastPinchDist > 0) {
-          viewScale = Math.max(0.2, Math.min(5, viewScale * (dist / lastPinchDist)));
-          updateViewTransform();
-        }
-        lastPinchDist = dist;
-        return;
+        if (lastPinchDist > 0) { viewScale = Math.max(0.2, Math.min(5, viewScale * (dist / lastPinchDist))); updateViewTransform(); }
+        lastPinchDist = dist; return;
       }
-
       if (!isDrawing) return;
-      if (currentTool === "pan") {
-        viewX += e.clientX - prev.x;
-        viewY += e.clientY - prev.y;
-        updateViewTransform();
-        return;
-      }
-
+      if (currentTool === "pan") { viewX += e.clientX - prev.x; viewY += e.clientY - prev.y; updateViewTransform(); return; }
       const layer = getActiveLayer();
       if (!layer) return;
       const pt = getCanvasPoint(e);
       drawStroke(layer, lastPt, pt, e.pressure);
-      lastPt = pt;
-      compositeAll();
+      lastPt = pt; compositeStudio();
     });
 
-    const endPointer = (e) => {
-      activePointers.delete(e.pointerId);
-      if (activePointers.size < 2) lastPinchDist = 0;
-      if (activePointers.size === 0) isDrawing = false;
-    };
-    centerStage.addEventListener("pointerup", endPointer);
-    centerStage.addEventListener("pointercancel", endPointer);
+    const endPtr = (e) => { activePointers.delete(e.pointerId); if (activePointers.size < 2) lastPinchDist = 0; if (activePointers.size === 0) isDrawing = false; };
+    stCenter.addEventListener("pointerup", endPtr);
+    stCenter.addEventListener("pointercancel", endPtr);
+    stCenter.addEventListener("wheel", (e) => { e.preventDefault(); viewScale = Math.max(0.2, Math.min(5, viewScale * (e.deltaY < 0 ? 1.1 : 0.9))); updateViewTransform(); }, { passive: false });
 
-    centerStage.addEventListener("wheel", (e) => {
-      e.preventDefault();
-      viewScale = Math.max(0.2, Math.min(5, viewScale * (e.deltaY < 0 ? 1.1 : 0.9)));
-      updateViewTransform();
-    }, { passive: false });
+    document.querySelectorAll(".tool-btn[data-tool]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tool-btn[data-tool]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active"); currentTool = btn.dataset.tool;
+      });
+    });
+    document.getElementById("btn-sym").addEventListener("click", (e) => {
+      isSymmetry = !isSymmetry;
+      e.currentTarget.innerHTML = isSymmetry ? "🪞<br>対称ON" : "🪞<br>対称OFF";
+      e.currentTarget.classList.toggle("active", isSymmetry); compositeStudio();
+    });
+    document.getElementById("opt-bsize").addEventListener("input", e => document.getElementById("val-bsize").textContent = e.target.value);
+    document.getElementById("opt-btol").addEventListener("input", e => document.getElementById("val-btol").textContent = e.target.value);
+    document.getElementById("opt-onion").addEventListener("change", compositeStudio);
+    document.getElementById("btn-add-layer").addEventListener("click", () => addLayer("新規レイヤー" + (layers.length + 1)));
+    document.getElementById("btn-dup-layer").addEventListener("click", () => { const s = getActiveLayer(); if (s) addLayer(s.name + "_コピー", s.canvas, s.rigType, s.minVal, s.maxVal); });
     function renderLayerUI() {
-      layerListEl.innerHTML = "";
+      stLayerList.innerHTML = "";
       layers.forEach((l, idx) => {
         const card = document.createElement("div");
         card.className = "layer-card" + (l.id === activeLayerId ? " selected" : "");
         card.addEventListener("click", (e) => {
-          if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "BUTTON") return;
-          activeLayerId = l.id;
-          renderLayerUI();
-          compositeAll();
+          if (["INPUT", "SELECT", "BUTTON"].includes(e.target.tagName)) return;
+          activeLayerId = l.id; renderLayerUI(); compositeStudio();
         });
-
-        const head = document.createElement("div");
-        head.className = "l-head";
-
-        const chk = document.createElement("input");
-        chk.type = "checkbox"; chk.checked = l.visible;
-        chk.addEventListener("change", () => { l.visible = chk.checked; compositeAll(); });
-
-        const nameInp = document.createElement("input");
-        nameInp.className = "l-name"; nameInp.value = l.name;
+        const head = document.createElement("div"); head.className = "l-head";
+        const chk = document.createElement("input"); chk.type = "checkbox"; chk.checked = l.visible;
+        chk.addEventListener("change", () => { l.visible = chk.checked; compositeStudio(); });
+        const nameInp = document.createElement("input"); nameInp.className = "l-name"; nameInp.value = l.name;
         nameInp.addEventListener("change", () => { l.name = nameInp.value; });
 
-        const upBtn = document.createElement("button");
-        upBtn.className = "mini"; upBtn.textContent = "▲"; upBtn.disabled = idx === 0;
-        upBtn.addEventListener("click", () => {
-          [layers[idx - 1], layers[idx]] = [layers[idx], layers[idx - 1]];
-          renderLayerUI(); compositeAll();
+        const upBtn = document.createElement("button"); upBtn.className = "mini"; upBtn.textContent = "▲"; upBtn.disabled = idx === 0;
+        upBtn.addEventListener("click", () => { [layers[idx - 1], layers[idx]] = [layers[idx], layers[idx - 1]]; renderLayerUI(); compositeStudio(); });
+        const downBtn = document.createElement("button"); downBtn.className = "mini"; downBtn.textContent = "▼"; downBtn.disabled = idx === layers.length - 1;
+        downBtn.addEventListener("click", () => { [layers[idx + 1], layers[idx]] = [layers[idx], layers[idx + 1]]; renderLayerUI(); compositeStudio(); });
+
+        const pngBtn = document.createElement("button"); pngBtn.className = "mini"; pngBtn.textContent = "💾PNG";
+        pngBtn.addEventListener("click", () => {
+          l.canvas.toBlob(blob => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = (l.name.replace(/\.png$/i, "") || "layer") + ".png"; a.click(); }, "image/png");
         });
-
-        const downBtn = document.createElement("button");
-        downBtn.className = "mini"; downBtn.textContent = "▼"; downBtn.disabled = idx === layers.length - 1;
-        downBtn.addEventListener("click", () => {
-          [layers[idx + 1], layers[idx]] = [layers[idx], layers[idx + 1]];
-          renderLayerUI(); compositeAll();
-        });
-
-        const pngBtn = document.createElement("button");
-        pngBtn.className = "mini"; pngBtn.textContent = "💾PNG";
-        pngBtn.addEventListener("click", () => exportSinglePng(l));
-
-        const delBtn = document.createElement("button");
-        delBtn.className = "mini"; delBtn.textContent = "✕"; delBtn.style.background = "#f38ba8"; delBtn.style.color = "#000";
-        delBtn.addEventListener("click", () => {
-          if (layers.length <= 1) return;
-          layers.splice(idx, 1);
-          if (activeLayerId === l.id) activeLayerId = layers[0].id;
-          renderLayerUI(); compositeAll();
-        });
-
+        const delBtn = document.createElement("button"); delBtn.className = "mini"; delBtn.textContent = "✕"; delBtn.style.background = "#f38ba8"; delBtn.style.color = "#000";
+        delBtn.addEventListener("click", () => { if (layers.length <= 1) return; layers.splice(idx, 1); if (activeLayerId === l.id) activeLayerId = layers[0].id; renderLayerUI(); compositeStudio(); });
         head.append(chk, nameInp, upBtn, downBtn, pngBtn, delBtn);
-        const rig = document.createElement("div");
-        rig.className = "l-rig";
 
-        const selType = document.createElement("select");
-        [
-          ["always", "常時表示"],
-          ["eye", "👁 まばたき"],
-          ["mouth", "👄 口パク"],
-          ["blush", "😳 照れ"]
-        ].forEach(([val, txt]) => {
-          const opt = document.createElement("option");
-          opt.value = val; opt.textContent = txt;
-          if (l.rigType === val) opt.selected = true;
-          selType.appendChild(opt);
+        const rig = document.createElement("div"); rig.className = "l-rig";
+        const sel = document.createElement("select");
+        [["always", "常時"], ["eye", "👁目"], ["mouth", "👄口"], ["blush", "😳照れ"]].forEach(([v, t]) => {
+          const o = document.createElement("option"); o.value = v; o.textContent = t; if (l.rigType === v) o.selected = true; sel.appendChild(o);
         });
-
-        const minInp = document.createElement("input");
-        minInp.type = "number"; minInp.min = 0; minInp.max = 100; minInp.value = l.minVal;
-        const maxInp = document.createElement("input");
-        maxInp.type = "number"; maxInp.min = 0; maxInp.max = 100; maxInp.value = l.maxVal;
-
-        const updateRangeVis = () => {
-          const show = l.rigType !== "always";
-          minInp.style.display = show ? "inline-block" : "none";
-          maxInp.style.display = show ? "inline-block" : "none";
-        };
-        updateRangeVis();
-
-        selType.addEventListener("change", () => { l.rigType = selType.value; updateRangeVis(); compositeAll(); });
-        minInp.addEventListener("change", () => { l.minVal = parseFloat(minInp.value) || 0; compositeAll(); });
-        maxInp.addEventListener("change", () => { l.maxVal = parseFloat(maxInp.value) || 100; compositeAll(); });
-
-        rig.append("連動:", selType, minInp, maxInp);
-        card.append(head, rig);
-        layerListEl.appendChild(card);
+        const minI = document.createElement("input"); minI.type = "number"; minI.min = 0; minI.max = 100; minI.value = l.minVal;
+        const maxI = document.createElement("input"); maxI.type = "number"; maxI.min = 0; maxI.max = 100; maxI.value = l.maxVal;
+        const updVis = () => { const s = l.rigType !== "always"; minI.style.display = s ? "inline-block" : "none"; maxI.style.display = s ? "inline-block" : "none"; };
+        updVis();
+        sel.addEventListener("change", () => { l.rigType = sel.value; updVis(); });
+        minI.addEventListener("change", () => l.minVal = parseFloat(minI.value) || 0);
+        maxI.addEventListener("change", () => l.maxVal = parseFloat(maxI.value) || 100);
+        rig.append("連動:", sel, minI, maxI);
+        card.append(head, rig); stLayerList.appendChild(card);
       });
     }
-
-    function exportSinglePng(layer) {
-      layer.canvas.toBlob((blob) => {
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = (layer.name.replace(/\.png$/i, "") || "layer") + ".png";
-        a.click();
-        statusText.textContent = layer.name + " をPNG出力しました";
-      }, "image/png");
-    }
     function decodeZipFilename(bytes) {
-      try { return new TextDecoder("shift-jis").decode(bytes); }
-      catch (e) { return new TextDecoder("utf-8").decode(bytes); }
+      try { return new TextDecoder("shift-jis").decode(bytes); } catch (e) { return new TextDecoder("utf-8").decode(bytes); }
     }
 
-    document.getElementById("btn-zip-in").addEventListener("click", () => {
-      document.getElementById("zip-input").click();
-    });
+    const zipInput = document.getElementById("zip-input");
+    document.getElementById("zip-btn").addEventListener("click", () => { zipInput.value = ""; zipInput.click(); });
+    document.getElementById("st-zip-in").addEventListener("click", () => { zipInput.value = ""; zipInput.click(); });
 
-    document.getElementById("zip-input").addEventListener("change", async (e) => {
+    zipInput.addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      statusText.textContent = "ZIPを読み込み中...";
+      statusText.textContent = "ZIPを展開してスタジオへ読み込み中...";
       try {
         const buf = await file.arrayBuffer();
         const zip = await JSZip.loadAsync(buf, { decodeFileName: decodeZipFilename });
         const paths = Object.keys(zip.files).filter(p => !zip.files[p].dir && p.toLowerCase().endsWith(".png")).sort();
-        if (paths.length === 0) { statusText.textContent = "PNGが見つかりませんでした"; return; }
+        if (paths.length === 0) return;
 
-        layers = [];
-        undoStack = [];
+        layers = []; undoStack = [];
         let sized = false;
-
         for (const path of paths) {
           const blob = await zip.files[path].async("blob");
-          const url = URL.createObjectURL(blob);
-          const img = new Image();
-          img.src = url;
+          const img = new Image(); img.src = URL.createObjectURL(blob);
           await img.decode();
-          if (!sized) {
-            mainCanvas.width = img.naturalWidth;
-            mainCanvas.height = img.naturalHeight;
-            sized = true;
-          }
+          if (!sized) { stCanvas.width = img.naturalWidth; stCanvas.height = img.naturalHeight; sized = true; }
           const parts = path.split("/");
           const baseName = parts[parts.length - 1];
           const folder = parts.length >= 2 ? parts[parts.length - 2] : "";
@@ -626,14 +728,13 @@
           else if (folder.includes("口") || baseName.includes("口")) rig = "mouth";
           addLayer(baseName, img, rig, 0, 100);
         }
-        statusText.textContent = `ZIP読込完了（${layers.length}レイヤー）`;
+        switchToStudio();
       } catch (err) {
-        statusText.textContent = "ZIP読込エラー: " + err.message;
+        statusText.textContent = "ZIPエラー: " + err.message;
       }
     });
 
-    document.getElementById("btn-zip-out").addEventListener("click", async () => {
-      statusText.textContent = "ZIPを生成中（高速無圧縮モード）...";
+    document.getElementById("st-zip-out").addEventListener("click", async () => {
       const outZip = new JSZip();
       for (let i = 0; i < layers.length; i++) {
         const l = layers[i];
@@ -642,176 +743,237 @@
         outZip.file(fname, blob);
       }
       const zipBlob = await outZip.generateAsync({ type: "blob", compression: "STORE" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(zipBlob);
-      a.download = "avatar_layers.zip";
-      a.click();
-      statusText.textContent = "全体ZIPをダウンロードしました！";
+      const a = document.createElement("a"); a.href = URL.createObjectURL(zipBlob); a.download = "avatar_layers.zip"; a.click();
     });
-    document.querySelectorAll(".tool-btn[data-tool]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tool-btn[data-tool]").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentTool = btn.dataset.tool;
-      });
-    });
-
-    document.getElementById("btn-sym").addEventListener("click", (e) => {
-      isSymmetry = !isSymmetry;
-      e.currentTarget.innerHTML = isSymmetry ? "🪞<br>対称ON" : "🪞<br>対称OFF";
-      e.currentTarget.classList.toggle("active", isSymmetry);
-      compositeAll();
-    });
-
-    document.getElementById("opt-size").addEventListener("input", e => {
-      document.getElementById("val-size").textContent = e.target.value;
-    });
-    document.getElementById("opt-tol").addEventListener("input", e => {
-      document.getElementById("val-tol").textContent = e.target.value;
-    });
-    document.getElementById("opt-onion").addEventListener("change", () => compositeAll());
-
-    document.getElementById("btn-add-layer").addEventListener("click", () => {
-      addLayer("新規レイヤー" + (layers.length + 1));
-    });
-
-    document.getElementById("btn-dup-layer").addEventListener("click", () => {
-      const src = getActiveLayer();
-      if (src) addLayer(src.name + "_コピー", src.canvas, src.rigType, src.minVal, src.maxVal);
-    });
-
-    // 初期キャンバスにサンプルV体ベース（体・顔・目・口）を自動生成
-    function initDefaultSample() {
+    function initDefaultSampleLayers() {
       const base = addLayer("01_体と輪郭", null, "always", 0, 100);
-      const bctx = base.ctx;
-      bctx.fillStyle = "#89b4fa";
-      bctx.beginPath(); bctx.ellipse(256, 470, 130, 60, 0, Math.PI, 0); bctx.fill();
-      bctx.fillStyle = "#ffe4d1";
-      bctx.fillRect(230, 360, 52, 65);
-      bctx.beginPath(); bctx.arc(256, 250, 115, 0, Math.PI * 2); bctx.fill();
+      const b = base.ctx;
+      b.fillStyle = "#89b4fa"; b.beginPath(); b.ellipse(256, 470, 130, 60, 0, Math.PI, 0); b.fill();
+      b.fillStyle = "#ffe4d1"; b.fillRect(230, 360, 52, 65);
+      b.beginPath(); b.arc(256, 250, 115, 0, Math.PI * 2); b.fill();
 
-      const eyeOpen = addLayer("02_目(開き)", null, "eye", 0, 50);
-      eyeOpen.ctx.fillStyle = "#20b2aa";
-      eyeOpen.ctx.beginPath(); eyeOpen.ctx.ellipse(210, 240, 18, 22, 0, 0, Math.PI * 2); eyeOpen.ctx.fill();
-      eyeOpen.ctx.beginPath(); eyeOpen.ctx.ellipse(302, 240, 18, 22, 0, 0, Math.PI * 2); eyeOpen.ctx.fill();
+      const eo = addLayer("02_目(開き)", null, "eye", 0, 50);
+      eo.ctx.fillStyle = "#20b2aa";
+      eo.ctx.beginPath(); eo.ctx.ellipse(210, 240, 18, 22, 0, 0, Math.PI * 2); eo.ctx.fill();
+      eo.ctx.beginPath(); eo.ctx.ellipse(302, 240, 18, 22, 0, 0, Math.PI * 2); eo.ctx.fill();
 
-      const eyeClose = addLayer("03_目(閉じ)", null, "eye", 51, 100);
-      eyeClose.ctx.strokeStyle = "#2b1414"; eyeClose.ctx.lineWidth = 6;
-      eyeClose.ctx.beginPath(); eyeClose.ctx.moveTo(190, 245); eyeClose.ctx.lineTo(230, 245); eyeClose.ctx.stroke();
-      eyeClose.ctx.beginPath(); eyeClose.ctx.moveTo(282, 245); eyeClose.ctx.lineTo(322, 245); eyeClose.ctx.stroke();
+      const ec = addLayer("03_目(閉じ)", null, "eye", 51, 100);
+      ec.ctx.strokeStyle = "#2b1414"; ec.ctx.lineWidth = 6;
+      ec.ctx.beginPath(); ec.ctx.moveTo(190, 245); ec.ctx.lineTo(230, 245); ec.ctx.stroke();
+      ec.ctx.beginPath(); ec.ctx.moveTo(282, 245); ec.ctx.lineTo(322, 245); ec.ctx.stroke();
 
-      const mClose = addLayer("04_口(閉じ)", null, "mouth", 0, 30);
-      mClose.ctx.strokeStyle = "#b54856"; mClose.ctx.lineWidth = 5;
-      mClose.ctx.beginPath(); mClose.ctx.moveTo(240, 315); mClose.ctx.lineTo(272, 315); mClose.ctx.stroke();
+      const mc = addLayer("04_口(閉じ)", null, "mouth", 0, 30);
+      mc.ctx.strokeStyle = "#b54856"; mc.ctx.lineWidth = 5;
+      mc.ctx.beginPath(); mc.ctx.moveTo(240, 315); mc.ctx.lineTo(272, 315); mc.ctx.stroke();
 
-      const mOpen = addLayer("05_口(開き)", null, "mouth", 31, 100);
-      mOpen.ctx.fillStyle = "#b54856";
-      mOpen.ctx.beginPath(); mOpen.ctx.ellipse(256, 318, 18, 14, 0, 0, Math.PI * 2); mOpen.ctx.fill();
+      const mo = addLayer("05_口(開き)", null, "mouth", 31, 100);
+      mo.ctx.fillStyle = "#b54856";
+      mo.ctx.beginPath(); mo.ctx.ellipse(256, 318, 18, 14, 0, 0, Math.PI * 2); mo.ctx.fill();
     }
-    let faceLandmarker = null, lastVideoTime = -1, frameSkip = 0;
-    let offX = 0, offY = 0, offRoll = 0, rawX = 0, rawY = 0, rawRoll = 0, smoothJaw = 0;
 
-    document.getElementById("mode-edit").addEventListener("click", () => {
-      isLiveMode = false;
-      document.getElementById("mode-edit").classList.add("active");
-      document.getElementById("mode-live").classList.remove("active");
-      document.getElementById("left-tools").style.display = "flex";
-      document.getElementById("brush-box").style.display = "block";
-      document.getElementById("live-box").style.display = "none";
-      document.getElementById("btn-reset-pos").style.display = "none";
-      canvasWrap.style.transform = `translate(${viewX}px, ${viewY}px) scale(${viewScale})`;
-      compositeAll();
-    });
+    const video = document.getElementById("webcam");
+    const pauseBtn = document.getElementById("pause-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    let faceLandmarker, lastVideoTime = -1, isPaused = false, frameSkip = 0, breathTime = 0;
+    let offsetX = 0, offsetY = 0, offsetRoll = 0, offsetPitch = 0;
+    let rawX = 0, rawY = 0, rawRoll = 0, rawPitch = 0;
+    let targetX = 0, targetY = 0, targetRoll = 0, targetYaw = 0, targetPitch = 0;
+    let curX = 0, curY = 0, curRoll = 0, curYaw = 0, curPitch = 0;
+    let curPupilX = 0, curPupilY = 0, smoothJaw = 0;
 
-    document.getElementById("mode-live").addEventListener("click", async () => {
-      isLiveMode = true;
-      document.getElementById("mode-live").classList.add("active");
-      document.getElementById("mode-edit").classList.remove("active");
-      document.getElementById("left-tools").style.display = "none";
-      document.getElementById("brush-box").style.display = "none";
-      document.getElementById("live-box").style.display = "block";
-      document.getElementById("btn-reset-pos").style.display = "inline-block";
-      if (!faceLandmarker) await initTracker();
-      predictLoop();
+    pauseBtn.addEventListener("click", () => {
+      isPaused = !isPaused;
+      if (isPaused) { video.pause(); pauseBtn.textContent = "▶ 再開"; pauseBtn.classList.add("paused"); statusText.textContent = "一時停止中"; }
+      else { video.play(); pauseBtn.textContent = "⏸ 一時停止"; pauseBtn.classList.remove("paused"); statusText.textContent = "トラッキング中！"; requestAnimationFrame(predictWebcam); }
     });
+    resetBtn.addEventListener("click", () => {
+      offsetX = rawX; offsetY = rawY; offsetRoll = rawRoll; offsetPitch = rawPitch;
+      statusText.textContent = "正面位置と上下角度をリセットしました！";
+    });
+    async function init() {
+      try {
+        const vision = await FilesetResolver.forVisionTasks(MP_BASE + "/wasm");
+        faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
+          baseOptions: { modelAssetPath: MODEL_URL, delegate: "GPU" },
+          outputFaceBlendshapes: true, runningMode: "VIDEO", numFaces: 1
+        });
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 240 }, height: { ideal: 180 }, frameRate: { ideal: 24, max: 30 } }
+        });
+        video.srcObject = stream;
+        video.addEventListener("loadeddata", () => {
+          pauseBtn.disabled = false; pauseBtn.textContent = "⏸ 一時停止";
+          statusText.textContent = "準備完了！🖌キャンバスや📁ZIPから編集もできます";
+          predictWebcam();
+        });
+      } catch (err) {
+        statusText.textContent = "初期化エラー: " + err.message;
+      }
+    }
 
-    document.getElementById("btn-reset-pos").addEventListener("click", () => {
-      offX = rawX; offY = rawY; offRoll = rawRoll;
-    });
-
-    document.getElementById("opt-blush").addEventListener("input", e => {
-      liveBlush = parseFloat(e.target.value);
-      document.getElementById("val-blush").textContent = liveBlush;
-      compositeAll();
-    });
-    document.getElementById("opt-msmooth").addEventListener("input", e => {
-      document.getElementById("val-msmooth").textContent = e.target.value;
-    });
-    document.getElementById("opt-mdead").addEventListener("input", e => {
-      document.getElementById("val-mdead").textContent = e.target.value;
-    });
-    document.getElementById("opt-greenbg").addEventListener("change", e => {
-      centerStage.style.background = e.target.checked ? "#00ff00" : "";
-    });
-
-    async function initTracker() {
-      statusText.textContent = "カメラ＆AIトラッキングを起動中...";
-      const vision = await FilesetResolver.forVisionTasks(MP_BASE + "/wasm");
-      faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
-        baseOptions: { modelAssetPath: MODEL_URL, delegate: "GPU" },
-        outputFaceBlendshapes: true, runningMode: "VIDEO", numFaces: 1
-      });
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: { ideal: 240 }, height: { ideal: 180 } }
-      });
-      video.srcObject = stream;
-      await new Promise(r => video.onloadeddata = r);
-      statusText.textContent = "トラッキングプレビュー稼働中！";
+    function renderCustomVAvatar(blinkPct, mouthPct, blushPct) {
+      liveZipCtx.clearRect(0, 0, liveZipCanvas.width, liveZipCanvas.height);
+      for (let i = layers.length - 1; i >= 0; i--) {
+        const l = layers[i];
+        if (!l.visible) continue;
+        let active = true;
+        if (l.rigType === "eye") active = blinkPct >= l.minVal && blinkPct <= l.maxVal;
+        else if (l.rigType === "mouth") active = mouthPct >= l.minVal && mouthPct <= l.maxVal;
+        else if (l.rigType === "blush") active = blushPct >= l.minVal && blushPct <= l.maxVal;
+        if (active) liveZipCtx.drawImage(l.canvas, 0, 0);
+      }
     }
     const lerp = (s, e, r) => s + (e - s) * r;
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
-    function predictLoop() {
-      if (!isLiveMode) return;
+    const stageEl = document.getElementById("avatar-stage");
+    const headGroupEl = document.getElementById("head-group");
+    const bodyGroupEl = document.getElementById("body-group");
+    const neckPartEl = document.getElementById("neck-part");
+    const faceEl = document.getElementById("default-face");
+    const earLEl = document.getElementById("p-ear-l");
+    const earREl = document.getElementById("p-ear-r");
+    const featuresEl = document.getElementById("face-features");
+    const hairBackEl = document.getElementById("p-hair-back");
+    const hairFrontEl = document.getElementById("p-hair-front");
+    const hairSideLEl = document.getElementById("p-hair-side-l");
+    const hairSideREl = document.getElementById("p-hair-side-r");
+    const pupilLEl = document.getElementById("left-pupil");
+    const pupilREl = document.getElementById("right-pupil");
+
+    function predictWebcam() {
+      if (isPaused) return;
       frameSkip = (frameSkip + 1) % 2;
-      if (faceLandmarker && frameSkip === 0 && video.currentTime !== lastVideoTime) {
+
+      if (!isStudioOpen && frameSkip === 0 && video.currentTime !== lastVideoTime) {
         lastVideoTime = video.currentTime;
-        const res = faceLandmarker.detectForVideo(video, performance.now());
-        if (res.faceLandmarks.length > 0 && res.faceBlendshapes.length > 0) {
-          const lm = res.faceLandmarks[0];
-          const bs = res.faceBlendshapes[0].categories;
-          let eyeL = 0, eyeR = 0, jaw = 0;
+        const results = faceLandmarker.detectForVideo(video, performance.now());
+
+        if (results.faceLandmarks.length > 0 && results.faceBlendshapes.length > 0) {
+          const lm = results.faceLandmarks[0];
+          const bs = results.faceBlendshapes[0].categories;
+          let eyeL = 0, eyeR = 0, jaw = 0, smL = 0, smR = 0, puck = 0;
+          let browUp = 0, browDownL = 0, browDownR = 0;
+          let lookInL = 0, lookOutL = 0, lookUpL = 0, lookDownL = 0;
+
           for (let i = 0; i < bs.length; i++) {
-            const c = bs[i].categoryName, s = bs[i].score;
+            const item = bs[i], c = item.categoryName, s = item.score;
             if (c === "eyeBlinkLeft") eyeL = s;
             else if (c === "eyeBlinkRight") eyeR = s;
             else if (c === "jawOpen") jaw = s;
+            else if (c === "mouthSmileLeft") smL = s;
+            else if (c === "mouthSmileRight") smR = s;
+            else if (c === "mouthPucker") puck = s;
+            else if (c === "browInnerUp") browUp = s;
+            else if (c === "browDownLeft") browDownL = s;
+            else if (c === "browDownRight") browDownR = s;
+            else if (c === "eyeLookInLeft") lookInL = s;
+            else if (c === "eyeLookOutLeft") lookOutL = s;
+            else if (c === "eyeLookUpLeft") lookUpL = s;
+            else if (c === "eyeLookDownLeft") lookDownL = s;
           }
 
-          const dead = parseFloat(document.getElementById("opt-mdead").value);
-          const sm = parseFloat(document.getElementById("opt-msmooth").value);
-          const cleanJaw = jaw < dead ? 0 : (jaw - dead) / (1 - dead);
-          smoothJaw = lerp(smoothJaw, cleanJaw, sm);
+          const deadZone = parseFloat(optMdead.value);
+          const mSmooth = parseFloat(optMsmooth.value);
+          const cleanJaw = jaw < deadZone ? 0 : (jaw - deadZone) / (1 - deadZone);
+          smoothJaw = lerp(smoothJaw, cleanJaw, mSmooth);
 
-          liveBlink = Math.min(1, Math.max(eyeL, eyeR) * 1.5);
-          liveMouth = Math.min(1, smoothJaw * 1.6);
+          const moveSens = parseFloat(optMove.value);
+          const rollSens = parseFloat(optRoll.value);
+          const pL = lm[33], pR = lm[263], nose = lm[1], chin = lm[152];
 
-          const pL = lm[33], pR = lm[263], nose = lm[1];
-          rawRoll = -Math.atan2(pR.y - pL.y, pR.x - pL.x) * 57.2958;
-          rawX = (0.5 - nose.x) * 80;
-          rawY = (nose.y - 0.5) * 60;
+          rawRoll = -Math.atan2(pR.y - pL.y, pR.x - pL.x) * 57.2958 * rollSens;
+          rawX = (0.5 - nose.x) * moveSens;
+          rawY = (nose.y - 0.5) * (moveSens * 0.7);
 
-          liveX = lerp(liveX, rawX - offX, 0.3);
-          liveY = lerp(liveY, rawY - offY, 0.3);
-          liveRoll = lerp(liveRoll, rawRoll - offRoll, 0.3);
+          const midEyeX = (pL.x + pR.x) * 0.5;
+          const midEyeY = (pL.y + pR.y) * 0.5;
+          const faceHeight = Math.max(0.05, chin.y - midEyeY);
+          rawPitch = ((nose.y - midEyeY) / faceHeight - 0.42) * 160;
 
-          canvasWrap.style.transform = `translate(${liveX.toFixed(1)}px, ${liveY.toFixed(1)}px) rotate(${liveRoll.toFixed(1)}deg) scale(${viewScale})`;
-          compositeAll();
+          targetYaw = clamp((midEyeX - nose.x) * 220, -35, 35);
+          targetPitch = clamp(rawPitch - offsetPitch, -30, 30);
+          targetX = clamp(rawX - offsetX, -28, 28);
+          targetY = clamp(rawY - offsetY, -22, 22);
+          targetRoll = clamp(rawRoll - offsetRoll, -26, 26);
+
+          if (useCustomVAvatar) {
+            const blinkPct = Math.min(100, Math.max(eyeL, eyeR) * 150);
+            const mouthPct = Math.min(100, smoothJaw * 160);
+            const blushPct = parseFloat(optBlush.value);
+            renderCustomVAvatar(blinkPct, mouthPct, blushPct);
+          } else {
+            const curEyeL = Math.max(0.1, 1 - eyeL * 1.35);
+            const curEyeR = Math.max(0.1, 1 - eyeR * 1.35);
+            const sm = (smL + smR) * 0.5;
+            const curMouthX = Math.max(0.5, 1 + sm * 0.6 - puck * 0.5);
+            const curMouthY = Math.max(0.15, smoothJaw * 1.8);
+
+            curPupilX = lerp(curPupilX, (lookInL - lookOutL) * 6, 0.5);
+            curPupilY = lerp(curPupilY, (lookDownL - lookUpL) * 4, 0.5);
+            pupilLEl.style.transform = `translate(${curPupilX.toFixed(1)}px, ${curPupilY.toFixed(1)}px)`;
+            pupilREl.style.transform = `translate(${curPupilX.toFixed(1)}px, ${curPupilY.toFixed(1)}px)`;
+
+            const curBrowL = (browDownL * 8) - (browUp * 10);
+            const curBrowR = (browDownR * 8) - (browUp * 10);
+            const tiltL = (browDownL * 10) - (browUp * 8);
+            const tiltR = -(browDownR * 10) + (browUp * 8);
+            document.getElementById("left-brow").style.transform = `translateY(${curBrowL.toFixed(1)}px) rotate(${tiltL.toFixed(1)}deg)`;
+            document.getElementById("right-brow").style.transform = `translateY(${curBrowR.toFixed(1)}px) rotate(${tiltR.toFixed(1)}deg)`;
+
+            document.getElementById("left-eye").style.transform = `scaleY(${curEyeL.toFixed(3)})`;
+            document.getElementById("right-eye").style.transform = `scaleY(${curEyeR.toFixed(3)})`;
+            const mEl = document.getElementById("default-mouth");
+            mEl.style.transform = `scale(${curMouthX.toFixed(3)}, ${curMouthY.toFixed(3)})`;
+            mEl.style.borderRadius = sm > 0.35 ? "4px 4px 30px 30px" : "15px 15px 30px 30px";
+          }
         }
       }
-      requestAnimationFrame(predictLoop);
+      if (!isStudioOpen) {
+        breathTime += 0.04;
+        const breathY = Math.sin(breathTime) * 2.5;
+        const baseScale = parseFloat(optScale.value);
+        const baseY = parseFloat(optY.value);
+
+        curX = lerp(curX, targetX, 0.28);
+        curY = lerp(curY, targetY, 0.28);
+        curRoll = lerp(curRoll, targetRoll, 0.28);
+        curYaw = lerp(curYaw, targetYaw, 0.25);
+        curPitch = lerp(curPitch, targetPitch, 0.25);
+
+        stageEl.style.transform = `translate3d(0, ${baseY}px, 0) scale(${baseScale})`;
+
+        if (useCustomVAvatar) {
+          liveZipCanvas.style.transform = `translate3d(${curX.toFixed(1)}px, ${(curY + breathY).toFixed(1)}px, 0) rotate(${curRoll.toFixed(1)}deg)`;
+        } else {
+          const bodyX = curX * 0.22;
+          const bodyY = curY * 0.18 + breathY;
+          const bodyRoll = curRoll * 0.12;
+          bodyGroupEl.style.transform = `translate3d(${bodyX.toFixed(1)}px, ${bodyY.toFixed(1)}px, 0) rotate(${bodyRoll.toFixed(1)}deg)`;
+
+          const neckLean = (curX - bodyX) * 0.45 + (curRoll * 0.28);
+          neckPartEl.style.transform = `translate3d(${bodyX.toFixed(1)}px, ${bodyY.toFixed(1)}px, 0) rotate(${neckLean.toFixed(1)}deg)`;
+
+          const headLiftY = curPitch * 0.28;
+          headGroupEl.style.transform = `translate3d(${curX.toFixed(1)}px, ${(curY + headLiftY + breathY * 1.3).toFixed(1)}px, 0) rotate(${curRoll.toFixed(1)}deg)`;
+
+          const px = curYaw * 0.45;
+          const py = curPitch * 0.42;
+          hairBackEl.style.transform = `translate(${(-px * 0.65).toFixed(1)}px, ${(-py * 0.6).toFixed(1)}px)`;
+          faceEl.style.transform = `translate(${(px * 0.2).toFixed(1)}px, ${(py * 0.2).toFixed(1)}px)`;
+          earLEl.style.transform = `translate(${(-px * 0.4).toFixed(1)}px, ${(-py * 0.35).toFixed(1)}px) rotate(-8deg)`;
+          earREl.style.transform = `translate(${(-px * 0.4).toFixed(1)}px, ${(-py * 0.35).toFixed(1)}px) rotate(8deg)`;
+          featuresEl.style.transform = `translate(${(px * 0.85).toFixed(1)}px, ${(py * 0.95).toFixed(1)}px)`;
+          hairFrontEl.style.transform = `translate(${(px * 1.05).toFixed(1)}px, ${(py * 1.05).toFixed(1)}px)`;
+          hairSideLEl.style.transform = `translate(${(px * 0.8).toFixed(1)}px, ${(py * 0.6).toFixed(1)}px)`;
+          hairSideREl.style.transform = `translate(${(px * 0.8).toFixed(1)}px, ${(py * 0.6).toFixed(1)}px)`;
+        }
+      }
+
+      requestAnimationFrame(predictWebcam);
     }
 
-    initDefaultSample();
+    init();
   </script>
 </body>
 </html>
