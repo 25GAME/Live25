@@ -112,12 +112,16 @@
       transform-origin: 50% 88%; z-index: 4; will-change: transform;
     }
     .hair-back {
-      position: absolute; top: 6px; width: 256px; height: 260px;
+      position: absolute; top: 6px; width: 244px; height: 246px;
       background: linear-gradient(180deg, var(--hair-color) 55%, rgba(0, 0, 0, 0.25) 100%), var(--hair-color);
-      border-radius: 128px 128px 68px 68px; box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4);
-      z-index: 1; transition: height 0.2s, border-radius 0.2s; will-change: transform;
+      border-radius: 122px 122px 64px 64px; box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4);
+      z-index: 1; transition: height 0.2s, width 0.2s, border-radius 0.2s; will-change: transform;
     }
-    #default-char.style-long .hair-back { height: 325px; width: 270px; border-radius: 135px 135px 34px 34px; }
+    /* 女子(長)の後ろ髪：顔幅に合わせてすとんと自然に落ちるストレートロング */
+    #default-char.style-long .hair-back {
+      top: 6px; width: 234px; height: 326px;
+      border-radius: 117px 117px 46px 46px;
+    }
     #default-char.style-boy .hair-back { top: 4px; width: 224px; height: 186px; border-radius: 112px 112px 58px 58px; }
     .ear-l, .ear-r {
       position: absolute; top: 118px; width: 22px; height: 36px;
@@ -180,13 +184,23 @@
     }
     #default-char.style-boy .hair-front { height: 84px; clip-path: polygon(0% 0%, 100% 0%, 100% 75%, 86% 96%, 74% 62%, 56% 94%, 44% 58%, 26% 92%, 14% 62%, 0% 78%); }
     .hair-front::after { content: ""; position: absolute; top: 38px; left: 22px; width: 170px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); }
-    .hair-side-l, .hair-side-r { position: absolute; top: 58px; width: 32px; height: 185px; background-color: var(--hair-color); z-index: 11; pointer-events: none; will-change: transform; }
-    .hair-side-l { left: 28px; border-radius: 12px 0 8px 42px; }
-    .hair-side-r { right: 28px; border-radius: 0 12px 42px 8px; }
-    #default-char.style-long .hair-side-l, #default-char.style-long .hair-side-r { height: 235px; }
+
+    /* サイドの髪：女子(長)は輪郭に沿って細く長く内側に流れる自然な毛束に */
+    .hair-side-l, .hair-side-r { position: absolute; top: 58px; width: 28px; height: 175px; background-color: var(--hair-color); z-index: 11; pointer-events: none; will-change: transform; }
+    .hair-side-l { left: 31px; border-radius: 12px 0 8px 36px; }
+    .hair-side-r { right: 31px; border-radius: 0 12px 36px 8px; }
+    #default-char.style-long .hair-side-l {
+      left: 34px; width: 22px; height: 268px;
+      border-radius: 10px 4px 18px 24px;
+    }
+    #default-char.style-long .hair-side-r {
+      right: 34px; width: 22px; height: 268px;
+      border-radius: 4px 10px 24px 18px;
+    }
     #default-char.style-boy .hair-side-l, #default-char.style-boy .hair-side-r { top: 54px; width: 22px; height: 76px; border-radius: 6px 6px 14px 14px; }
     #default-char.style-boy .hair-side-l { left: 34px; }
     #default-char.style-boy .hair-side-r { right: 34px; }
+
     #live-zip-canvas { width: 100%; height: 100%; object-fit: contain; display: none; pointer-events: none; }
     .controls { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; z-index: 20; padding: 0 8px; }
     .btn { padding: 7px 12px; font-size: 12px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); }
@@ -226,20 +240,22 @@
       height: 46px; background: #1e1e2e; border-bottom: 1px solid #313244;
       display: flex; align-items: center; justify-content: space-between; padding: 0 56px 0 8px; gap: 4px;
     }
-    .st-btn { padding: 6px 9px; font-size: 11px; font-weight: bold; border: 1px solid #45475a; border-radius: 6px; background: #313244; color: #fff; cursor: pointer; }
+    .st-btn { padding: 6px 8px; font-size: 11px; font-weight: bold; border: 1px solid #45475a; border-radius: 6px; background: #313244; color: #fff; cursor: pointer; }
     .st-btn.back { background: #f38ba8; color: #1e1e2e; border-color: #f38ba8; }
     .st-btn.green { background: #a6e3a1; color: #1e1e2e; border-color: #a6e3a1; }
     .st-btn.yellow { background: #f9e2af; color: #1e1e2e; border-color: #f9e2af; }
     #st-workspace { flex: 1; display: flex; overflow: hidden; }
     #st-left {
-      width: 56px; background: #1e1e2e; border-right: 1px solid #313244;
+      width: 60px; background: #1e1e2e; border-right: 1px solid #313244;
       display: flex; flex-direction: column; align-items: center; padding: 6px 4px; gap: 5px; overflow-y: auto;
     }
     .tool-btn {
-      width: 46px; height: 34px; border-radius: 6px; border: 1px solid #313244;
-      background: #282839; color: #cdd6f4; font-size: 11px; font-weight: bold;
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      width: 48px; height: 42px; border-radius: 7px; border: 1px solid #313244;
+      background: #282839; color: #cdd6f4; font-size: 9px; font-weight: bold;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; cursor: pointer; padding: 2px;
     }
+    .tool-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .tool-btn.active { background: #89b4fa; color: #1e1e2e; border-color: #89b4fa; }
     #st-center {
       flex: 1; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
@@ -255,7 +271,6 @@
     #st-canvas-wrap { position: relative; transform-origin: center center; box-shadow: 0 0 25px rgba(0,0,0,0.6); }
     #st-canvas { display: block; background: transparent; }
 
-    /* Chrome キャンバス風レイヤーパネル */
     #st-right {
       width: min(295px, 48vw); background: #1e1e2e; border-left: 1px solid #313244;
       display: flex; flex-direction: column; padding: 8px; gap: 8px; overflow-y: auto; font-size: 11px;
@@ -278,7 +293,7 @@
     .cc-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
     .cc-top-bar { display: flex; align-items: center; gap: 4px; }
     .cc-vis-btn {
-      width: 24px; height: 22px; border-radius: 4px; border: 1px solid #585b70;
+      width: 28px; height: 22px; border-radius: 4px; border: 1px solid #585b70;
       background: #1e1e2e; color: #a6e3a1; font-size: 10px; font-weight: bold; cursor: pointer; padding: 0;
     }
     .cc-vis-btn.hidden { color: #6c7086; }
@@ -350,13 +365,13 @@
       <button id="reset-btn" class="btn">位置リセット</button>
       <button id="style-btn" class="btn">見た目</button>
       <button id="open-studio-btn" class="btn">キャンバス</button>
-      <button id="zip-btn" class="btn">ZIP読込</button>
+      <button id="zip-btn" class="btn">ファイル読込</button>
       <button id="settings-btn" class="btn">設定</button>
-      <input type="file" id="zip-input" accept=".zip" style="display:none">
+      <input type="file" id="file-input" accept=".zip,.png,.jpg,.jpeg,.webp,.svg,.heic,.heif,image/*" multiple style="display:none">
     </div>
     <div id="status">AIモデルを読み込み中...</div>
     <div id="cam-badge">カメラ準備中</div>
-    <div id="style-panel">
+        <div id="style-panel">
       <div class="panel-header"><h3>スタイル・背景</h3><button class="close-panel-btn" id="close-style-btn">閉じる</button></div>
       <div class="style-group">
         <button class="style-opt active" data-style="style-boy">男子</button>
@@ -394,21 +409,45 @@
       </div>
       <div style="display:flex; gap:4px;">
         <button id="st-undo" class="st-btn">戻す</button>
-        <button id="st-zip-in" class="st-btn yellow">ZIP読込</button>
+        <button id="st-file-in" class="st-btn yellow">ファイル読込</button>
         <button id="st-zip-out" class="st-btn green">ZIP書出</button>
       </div>
     </div>
     <div id="st-workspace">
       <div id="st-left">
-        <button class="tool-btn active" data-tool="pen">ペン</button>
-        <button class="tool-btn" data-tool="eraser">消ゴム</button>
-        <button class="tool-btn" data-tool="wand">透過</button>
-        <button class="tool-btn" data-tool="fill">塗潰し</button>
-        <button class="tool-btn" data-tool="picker">抽出</button>
-        <button class="tool-btn" data-tool="pan">移動</button>
-        <input type="color" id="brush-color" value="#20b2aa" style="width:42px;height:28px;border:none;background:none;cursor:pointer;">
-        <button id="btn-sym" class="tool-btn">対称</button>
-        <button id="btn-zoom-reset" class="tool-btn">100%</button>
+        <button class="tool-btn active" data-tool="pen" title="ペン">
+          <svg viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+          <span>ペン</span>
+        </button>
+        <button class="tool-btn" data-tool="eraser" title="消しゴム">
+          <svg viewBox="0 0 24 24"><path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.4 2.8c.8-.8 2-.8 2.8 0L21.2 7.8c.8.8.8 2 0 2.8L11.8 20"/></svg>
+          <span>消ゴム</span>
+        </button>
+        <button class="tool-btn" data-tool="wand" title="自動透過">
+          <svg viewBox="0 0 24 24"><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="M17.8 11.8L19 13"/><path d="M15 9h.01"/><path d="M3 21l9-9"/></svg>
+          <span>透過</span>
+        </button>
+        <button class="tool-btn" data-tool="fill" title="塗りつぶし">
+          <svg viewBox="0 0 24 24"><path d="M19 11l-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11z"/><path d="M20 15s2 2.2 2 3.5a2 2 0 0 1-4 0c0-1.3 2-3.5 2-3.5z"/></svg>
+          <span>塗潰し</span>
+        </button>
+        <button class="tool-btn" data-tool="picker" title="スポイト">
+          <svg viewBox="0 0 24 24"><path d="M2 22l1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="M15 6l3-3 3 3-3 3"/></svg>
+          <span>抽出</span>
+        </button>
+        <button class="tool-btn" data-tool="pan" title="キャンバス移動">
+          <svg viewBox="0 0 24 24"><path d="M5 9l-3 3 3 3"/><path d="M9 5l3-3 3 3"/><path d="M15 19l-3 3-3-3"/><path d="M19 9l3 3-3 3"/><path d="M2 12h20"/><path d="M12 2v20"/></svg>
+          <span>移動</span>
+        </button>
+        <input type="color" id="brush-color" value="#20b2aa" title="描画色" style="width:44px;height:28px;border:none;background:none;cursor:pointer;">
+        <button id="btn-sym" class="tool-btn" title="左右対称定規">
+          <svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M8 7l-4 5 4 5"/><path d="M16 7l4 5-4 5"/></svg>
+          <span id="sym-label">対称</span>
+        </button>
+        <button id="btn-zoom-reset" class="tool-btn" title="ズームリセット">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+          <span>100%</span>
+        </button>
       </div>
       <div id="st-center">
         <div id="st-canvas-wrap"><canvas id="st-canvas" width="512" height="512"></canvas></div>
@@ -437,6 +476,7 @@
     const cdnHost = "cdn." + "jsdelivr.net";
     const MP_BASE = h + cdnHost + "/npm/@mediapipe/tasks-vision@0.10.14";
     const ZIP_URL = h + cdnHost + "/npm/jszip@3.10.1/+esm";
+    const HEIC_URL = h + cdnHost + "/npm/heic2any@0.0.4/+esm";
     const gHost = "storage." + "googleapis.com";
     const gPath = "/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
     const MODEL_URL = h + gHost + gPath;
@@ -455,11 +495,12 @@
           <p>ページを開いてカメラアクセスを許可すると、あなたの顔の傾き・まばたき・口パク・視線に合わせてアバターが連動します。正面位置がずれた場合は「位置リセット」ボタンを押してください。</p>
           <h4>2. スタイル・カラー・背景の変更</h4>
           <p>「見た目」ボタンから、髪型スタイル（男子／女子ショート／女子ロング）や各パーツの色を変更できます。動画編集ソフトでクロマキー透過合成を行う場合は「緑背景（透過用）」を選択してください。</p>
-          <h4>3. キャンバス編集とZIPファイルの活用</h4>
+          <h4>3. キャンバス編集とマルチ画像・ZIPファイルの活用</h4>
           <ul>
-            <li>「キャンバス」または「ZIP読込」を押すと、レイヤー編集スタジオに切り替わります。</li>
-            <li>各レイヤーにはサムネイルと不透明度スライダーがあり、ペン・消ゴム・自動透過ツールで自由に描画・修正できます。</li>
-            <li>各レイヤー下部の「連動」から「目」「口」「照れ」と反応範囲（0〜100）を指定し、「V体で動かす」を押すと自作アバターとしてトラッキングできます。</li>
+            <li>「キャンバス」または「ファイル読込」を押すと、レイヤー編集スタジオに切り替わります。</li>
+            <li>対応形式：<b>PNG, JPG, JPEG, WebP, SVG, HEIC, HEIF, ZIP</b>（複数ファイルの同時読み込みにも対応しています）。</li>
+            <li>各レイヤーにはリアルタイムサムネイルと不透明度スライダーがあり、ペン・消ゴム・自動透過ツールで自由に描画・修正できます。</li>
+            <li>各レイヤー下部の「連動」から「目連動」「口連動」「照れ」と反応範囲（0〜100）を指定し、「V体で動かす」を押すと自作アバターとしてトラッキングできます。</li>
           </ul>
         `
       },
@@ -550,6 +591,7 @@
       if (e.target === infoModalBg) infoModalBg.style.display = "none";
     });
 
+
     const video = document.getElementById("webcam");
     const camBadge = document.getElementById("cam-badge");
     const pauseBtn = document.getElementById("pause-btn");
@@ -595,6 +637,7 @@
         camBadge.classList.add("off");
       }
     }
+
 
     const liveView = document.getElementById("live-view");
     const studioView = document.getElementById("studio-view");
@@ -645,6 +688,7 @@
     document.getElementById("btn-apply-live").addEventListener("click", () => switchToLive(true));
     backDefaultBtn.addEventListener("click", () => switchToLive(false));
 
+
     const stylePanel = document.getElementById("style-panel");
     const settingsPanel = document.getElementById("settings-panel");
     document.getElementById("style-btn").addEventListener("click", () => {
@@ -692,6 +736,7 @@
         }
       });
     });
+
 
     let currentTool = "pen", isSymmetry = false;
     let viewScale = 1, viewX = 0, viewY = 0;
@@ -771,6 +816,7 @@
       }
     }
 
+
     function hexToRgba(hex) {
       const n = parseInt(hex.slice(1), 16);
       return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255];
@@ -810,6 +856,7 @@
       updateLayerThumbnail(layer);
       compositeStudio();
     }
+
 
     let isDrawing = false, lastPt = null, activePointers = new Map(), lastPinchDist = 0;
 
@@ -906,7 +953,7 @@
     });
     document.getElementById("btn-sym").addEventListener("click", (e) => {
       isSymmetry = !isSymmetry;
-      e.currentTarget.textContent = isSymmetry ? "対称ON" : "対称";
+      document.getElementById("sym-label").textContent = isSymmetry ? "対称ON" : "対称";
       e.currentTarget.classList.toggle("active", isSymmetry); compositeStudio();
     });
     document.getElementById("opt-bsize").addEventListener("input", e => document.getElementById("val-bsize").textContent = e.target.value);
@@ -914,6 +961,7 @@
     document.getElementById("opt-onion").addEventListener("change", compositeStudio);
     document.getElementById("btn-add-layer").addEventListener("click", () => addLayer("新規レイヤー" + (layers.length + 1)));
     document.getElementById("btn-dup-layer").addEventListener("click", () => { const s = getActiveLayer(); if (s) addLayer(s.name + "_コピー", s.canvas, s.rigType, s.minVal, s.maxVal); });
+
 
     function renderLayerUI() {
       stLayerList.innerHTML = "";
@@ -927,8 +975,6 @@
 
         const mainRow = document.createElement("div");
         mainRow.className = "cc-main-row";
-
-        // 左側：リアルタイムミニサムネイル
         mainRow.appendChild(l.thumbCanvas);
 
         const info = document.createElement("div");
@@ -1008,42 +1054,85 @@
       });
     }
 
+
     function decodeZipFilename(bytes) {
       try { return new TextDecoder("shift-jis").decode(bytes); } catch (e) { return new TextDecoder("utf-8").decode(bytes); }
     }
 
-    const zipInput = document.getElementById("zip-input");
-    document.getElementById("zip-btn").addEventListener("click", () => { zipInput.value = ""; zipInput.click(); });
-    document.getElementById("st-zip-in").addEventListener("click", () => { zipInput.value = ""; zipInput.click(); });
-
-    zipInput.addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      statusText.textContent = "ZIPを展開してスタジオへ読み込み中...";
-      try {
-        const buf = await file.arrayBuffer();
-        const zip = await JSZip.loadAsync(buf, { decodeFileName: decodeZipFilename });
-        const paths = Object.keys(zip.files).filter(p => !zip.files[p].dir && p.toLowerCase().endsWith(".png")).sort();
-        if (paths.length === 0) return;
-
-        layers = []; undoStack = [];
-        let sized = false;
-        for (const path of paths) {
-          const blob = await zip.files[path].async("blob");
-          const img = new Image(); img.src = URL.createObjectURL(blob);
-          await img.decode();
-          if (!sized) { stCanvas.width = img.naturalWidth; stCanvas.height = img.naturalHeight; sized = true; }
-          const parts = path.split("/");
-          const baseName = parts[parts.length - 1];
-          const folder = parts.length >= 2 ? parts[parts.length - 2] : "";
-          let rig = "always";
-          if (folder.includes("目") || baseName.includes("目")) rig = "eye";
-          else if (folder.includes("口") || baseName.includes("口")) rig = "mouth";
-          addLayer(baseName, img, rig, 0, 100);
+    let heicLib = null;
+    async function blobToDecodedImage(blob, fileName) {
+      let targetBlob = blob;
+      if (/\.(heic|heif)$/i.test(fileName)) {
+        statusText.textContent = "HEIC/HEIF画像を変換中...";
+        if (!heicLib) {
+          const mod = await import(HEIC_URL);
+          heicLib = mod.default || mod;
         }
-        switchToStudio();
+        const converted = await heicLib({ blob, toType: "image/png" });
+        targetBlob = Array.isArray(converted) ? converted[0] : converted;
+      }
+      const url = URL.createObjectURL(targetBlob);
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      return img;
+    }
+
+    const fileInput = document.getElementById("file-input");
+    document.getElementById("zip-btn").addEventListener("click", () => { fileInput.value = ""; fileInput.click(); });
+    document.getElementById("st-file-in").addEventListener("click", () => { fileInput.value = ""; fileInput.click(); });
+
+    const IMG_EXT_REGEX = /\.(png|jpe?g|webp|svg|heic|heif)$/i;
+
+    fileInput.addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+      statusText.textContent = "ファイルを読み込み中...";
+
+      try {
+        // スタジオが開いていない状態からの新規読み込みはリセット、スタジオ内なら追加
+        if (!isStudioOpen) {
+          layers = [];
+          undoStack = [];
+        }
+        let sized = layers.length > 0;
+
+        for (const file of files) {
+          if (/\.zip$/i.test(file.name)) {
+            const buf = await file.arrayBuffer();
+            const zip = await JSZip.loadAsync(buf, { decodeFileName: decodeZipFilename });
+            const paths = Object.keys(zip.files).filter(p => !zip.files[p].dir && IMG_EXT_REGEX.test(p)).sort();
+
+            for (const path of paths) {
+              const blob = await zip.files[path].async("blob");
+              const img = await blobToDecodedImage(blob, path);
+              if (!sized && img.naturalWidth > 0) {
+                stCanvas.width = img.naturalWidth; stCanvas.height = img.naturalHeight; sized = true;
+              }
+              const parts = path.split("/");
+              const baseName = parts[parts.length - 1];
+              const folder = parts.length >= 2 ? parts[parts.length - 2] : "";
+              let rig = "always";
+              if (folder.includes("目") || baseName.includes("目")) rig = "eye";
+              else if (folder.includes("口") || baseName.includes("口")) rig = "mouth";
+              addLayer(baseName, img, rig, 0, 100);
+            }
+          } else if (IMG_EXT_REGEX.test(file.name) || file.type.startsWith("image/")) {
+            const img = await blobToDecodedImage(file, file.name);
+            if (!sized && img.naturalWidth > 0) {
+              stCanvas.width = img.naturalWidth; stCanvas.height = img.naturalHeight; sized = true;
+            }
+            addLayer(file.name, img, "always", 0, 100);
+          }
+        }
+
+        if (layers.length > 0) {
+          if (!isStudioOpen) switchToStudio();
+          else { renderLayerUI(); compositeStudio(); }
+          statusText.textContent = "ファイル読み込み完了（" + layers.length + "レイヤー）";
+        }
       } catch (err) {
-        statusText.textContent = "ZIPエラー: " + err.message;
+        statusText.textContent = "読込エラー: " + err.message;
       }
     });
 
@@ -1052,7 +1141,7 @@
       for (let i = 0; i < layers.length; i++) {
         const l = layers[i];
         const blob = await new Promise(res => l.canvas.toBlob(res, "image/png"));
-        const fname = String(i + 1).padStart(2, "0") + "_" + (l.name.replace(/\.png$/i, "") || "layer") + ".png";
+        const fname = String(i + 1).padStart(2, "0") + "_" + (l.name.replace(IMG_EXT_REGEX, "") || "layer") + ".png";
         outZip.file(fname, blob);
       }
       const zipBlob = await outZip.generateAsync({ type: "blob", compression: "STORE" });
@@ -1089,6 +1178,7 @@
       mo.ctx.beginPath(); mo.ctx.ellipse(256, 318, 18, 14, 0, 0, Math.PI * 2); mo.ctx.fill();
       updateLayerThumbnail(mo);
     }
+
 
     const resetBtn = document.getElementById("reset-btn");
     let faceLandmarker, lastVideoTime = -1, frameSkip = 0, breathTime = 0;
@@ -1133,6 +1223,7 @@
         statusText.textContent = "初期化エラー: " + err.message;
       }
     }
+
 
     function renderCustomVAvatar(blinkPct, mouthPct, blushPct) {
       liveZipCtx.clearRect(0, 0, liveZipCanvas.width, liveZipCanvas.height);
@@ -1225,6 +1316,7 @@
           targetX = clamp(rawX - offsetX, -28, 28);
           targetY = clamp(rawY - offsetY, -22, 22);
           targetRoll = clamp(rawRoll - offsetRoll, -26, 26);
+
 
           if (useCustomVAvatar) {
             const blinkPct = Math.min(100, Math.max(eyeL, eyeR) * 150);
