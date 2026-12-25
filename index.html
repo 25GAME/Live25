@@ -117,10 +117,8 @@
       border-radius: 122px 122px 64px 64px; box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4);
       z-index: 1; transition: height 0.2s, width 0.2s, border-radius 0.2s; will-change: transform;
     }
-    /* 女子(長)の後ろ髪：顔幅に合わせてすとんと自然に落ちるストレートロング */
     #default-char.style-long .hair-back {
-      top: 6px; width: 234px; height: 326px;
-      border-radius: 117px 117px 46px 46px;
+      top: 6px; width: 234px; height: 326px; border-radius: 117px 117px 46px 46px;
     }
     #default-char.style-boy .hair-back { top: 4px; width: 224px; height: 186px; border-radius: 112px 112px 58px 58px; }
     .ear-l, .ear-r {
@@ -184,23 +182,14 @@
     }
     #default-char.style-boy .hair-front { height: 84px; clip-path: polygon(0% 0%, 100% 0%, 100% 75%, 86% 96%, 74% 62%, 56% 94%, 44% 58%, 26% 92%, 14% 62%, 0% 78%); }
     .hair-front::after { content: ""; position: absolute; top: 38px; left: 22px; width: 170px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); }
-
-    /* サイドの髪：女子(長)は輪郭に沿って細く長く内側に流れる自然な毛束に */
     .hair-side-l, .hair-side-r { position: absolute; top: 58px; width: 28px; height: 175px; background-color: var(--hair-color); z-index: 11; pointer-events: none; will-change: transform; }
     .hair-side-l { left: 31px; border-radius: 12px 0 8px 36px; }
     .hair-side-r { right: 31px; border-radius: 0 12px 36px 8px; }
-    #default-char.style-long .hair-side-l {
-      left: 34px; width: 22px; height: 268px;
-      border-radius: 10px 4px 18px 24px;
-    }
-    #default-char.style-long .hair-side-r {
-      right: 34px; width: 22px; height: 268px;
-      border-radius: 4px 10px 24px 18px;
-    }
+    #default-char.style-long .hair-side-l { left: 34px; width: 22px; height: 268px; border-radius: 10px 4px 18px 24px; }
+    #default-char.style-long .hair-side-r { right: 34px; width: 22px; height: 268px; border-radius: 4px 10px 24px 18px; }
     #default-char.style-boy .hair-side-l, #default-char.style-boy .hair-side-r { top: 54px; width: 22px; height: 76px; border-radius: 6px 6px 14px 14px; }
     #default-char.style-boy .hair-side-l { left: 34px; }
     #default-char.style-boy .hair-side-r { right: 34px; }
-
     #live-zip-canvas { width: 100%; height: 100%; object-fit: contain; display: none; pointer-events: none; }
     .controls { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; z-index: 20; padding: 0 8px; }
     .btn { padding: 7px 12px; font-size: 12px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); }
@@ -270,7 +259,6 @@
     }
     #st-canvas-wrap { position: relative; transform-origin: center center; box-shadow: 0 0 25px rgba(0,0,0,0.6); }
     #st-canvas { display: block; background: transparent; }
-
     #st-right {
       width: min(295px, 48vw); background: #1e1e2e; border-left: 1px solid #313244;
       display: flex; flex-direction: column; padding: 8px; gap: 8px; overflow-y: auto; font-size: 11px;
@@ -326,6 +314,7 @@
       <div id="info-modal-body"></div>
     </div>
   </div>
+
   <div id="live-view">
     <div id="stage-wrapper">
       <div id="avatar-stage">
@@ -371,7 +360,8 @@
     </div>
     <div id="status">AIモデルを読み込み中...</div>
     <div id="cam-badge">カメラ準備中</div>
-        <div id="style-panel">
+
+    <div id="style-panel">
       <div class="panel-header"><h3>スタイル・背景</h3><button class="close-panel-btn" id="close-style-btn">閉じる</button></div>
       <div class="style-group">
         <button class="style-opt active" data-style="style-boy">男子</button>
@@ -471,6 +461,7 @@
     </div>
   </div>
   <video id="webcam" autoplay playsinline muted></video>
+
   <script type="module">
     const h = "https://";
     const cdnHost = "cdn." + "jsdelivr.net";
@@ -498,7 +489,7 @@
           <h4>3. キャンバス編集とマルチ画像・ZIPファイルの活用</h4>
           <ul>
             <li>「キャンバス」または「ファイル読込」を押すと、レイヤー編集スタジオに切り替わります。</li>
-            <li>対応形式：<b>PNG, JPG, JPEG, WebP, SVG, HEIC, HEIF, ZIP</b>（複数ファイルの同時読み込みにも対応しています）。</li>
+            <li>対応形式：<b>PNG, JPG, JPEG, WebP, SVG, HEIC, HEIF, ZIP</b>（複数ファイルの同時読み込み・縦横比自動維持に対応しています）。</li>
             <li>各レイヤーにはリアルタイムサムネイルと不透明度スライダーがあり、ペン・消ゴム・自動透過ツールで自由に描画・修正できます。</li>
             <li>各レイヤー下部の「連動」から「目連動」「口連動」「照れ」と反応範囲（0〜100）を指定し、「V体で動かす」を押すと自作アバターとしてトラッキングできます。</li>
           </ul>
@@ -565,13 +556,9 @@
       e.stopPropagation();
       menuDrawer.style.display = menuDrawer.style.display === "flex" ? "none" : "flex";
     });
-
     document.addEventListener("click", (e) => {
-      if (!menuDrawer.contains(e.target) && e.target !== menuTrigger) {
-        menuDrawer.style.display = "none";
-      }
+      if (!menuDrawer.contains(e.target) && e.target !== menuTrigger) menuDrawer.style.display = "none";
     });
-
     document.querySelectorAll(".menu-item").forEach(btn => {
       btn.addEventListener("click", () => {
         const doc = DOCS[btn.dataset.doc];
@@ -583,24 +570,15 @@
         menuDrawer.style.display = "none";
       });
     });
-
-    document.getElementById("close-info-btn").addEventListener("click", () => {
-      infoModalBg.style.display = "none";
-    });
-    infoModalBg.addEventListener("click", (e) => {
-      if (e.target === infoModalBg) infoModalBg.style.display = "none";
-    });
-
+    document.getElementById("close-info-btn").addEventListener("click", () => infoModalBg.style.display = "none");
+    infoModalBg.addEventListener("click", (e) => { if (e.target === infoModalBg) infoModalBg.style.display = "none"; });
 
     const video = document.getElementById("webcam");
     const camBadge = document.getElementById("cam-badge");
     const pauseBtn = document.getElementById("pause-btn");
     const statusText = document.getElementById("status");
 
-    let cameraStream = null;
-    let isCameraActive = false;
-    let isUserPaused = false;
-    let isStudioOpen = false;
+    let cameraStream = null, isCameraActive = false, isUserPaused = false, isStudioOpen = false;
 
     function stopCameraHardware() {
       if (cameraStream) {
@@ -621,10 +599,7 @@
         const stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: "user", width: { ideal: 240 }, height: { ideal: 180 }, frameRate: { ideal: 24, max: 30 } }
         });
-        if (isStudioOpen || isUserPaused) {
-          stream.getTracks().forEach(t => t.stop());
-          return;
-        }
+        if (isStudioOpen || isUserPaused) { stream.getTracks().forEach(t => t.stop()); return; }
         cameraStream = stream;
         video.srcObject = stream;
         await new Promise(res => { video.onloadeddata = res; });
@@ -638,7 +613,6 @@
       }
     }
 
-
     const liveView = document.getElementById("live-view");
     const studioView = document.getElementById("studio-view");
     const defaultCharEl = document.getElementById("default-char");
@@ -648,8 +622,7 @@
     const stCtx = stCanvas.getContext("2d");
     const backDefaultBtn = document.getElementById("back-default-btn");
 
-    let useCustomVAvatar = false;
-    let layers = [], activeLayerId = null, undoStack = [];
+    let useCustomVAvatar = false, layers = [], activeLayerId = null, undoStack = [];
 
     function switchToStudio() {
       isStudioOpen = true;
@@ -687,17 +660,11 @@
     document.getElementById("btn-back-shape").addEventListener("click", () => switchToLive(false));
     document.getElementById("btn-apply-live").addEventListener("click", () => switchToLive(true));
     backDefaultBtn.addEventListener("click", () => switchToLive(false));
-
-
     const stylePanel = document.getElementById("style-panel");
     const settingsPanel = document.getElementById("settings-panel");
-    document.getElementById("style-btn").addEventListener("click", () => {
-      stylePanel.style.display = stylePanel.style.display === "block" ? "none" : "block";
-    });
+    document.getElementById("style-btn").addEventListener("click", () => stylePanel.style.display = stylePanel.style.display === "block" ? "none" : "block");
     document.getElementById("close-style-btn").addEventListener("click", () => stylePanel.style.display = "none");
-    document.getElementById("settings-btn").addEventListener("click", () => {
-      settingsPanel.style.display = settingsPanel.style.display === "block" ? "none" : "block";
-    });
+    document.getElementById("settings-btn").addEventListener("click", () => settingsPanel.style.display = settingsPanel.style.display === "block" ? "none" : "block");
     document.getElementById("close-settings-btn").addEventListener("click", () => settingsPanel.style.display = "none");
 
     document.querySelectorAll(".style-opt").forEach(btn => {
@@ -718,13 +685,8 @@
     document.getElementById("bg-green").addEventListener("click", () => { colBg.value = "#00ff00"; rootStyle.setProperty("--bg-color", "#00ff00"); });
     document.getElementById("bg-dark").addEventListener("click", () => { colBg.value = "#1e1e2e"; rootStyle.setProperty("--bg-color", "#1e1e2e"); });
 
-    const optBlush = document.getElementById("opt-blush");
-    const optScale = document.getElementById("opt-scale");
-    const optY = document.getElementById("opt-y");
-    const optMove = document.getElementById("opt-move");
-    const optRoll = document.getElementById("opt-roll");
-    const optMsmooth = document.getElementById("opt-msmooth");
-    const optMdead = document.getElementById("opt-mdead");
+    const optBlush = document.getElementById("opt-blush"), optScale = document.getElementById("opt-scale"), optY = document.getElementById("opt-y");
+    const optMove = document.getElementById("opt-move"), optRoll = document.getElementById("opt-roll"), optMsmooth = document.getElementById("opt-msmooth"), optMdead = document.getElementById("opt-mdead");
 
     [optBlush, optScale, optY, optMove, optRoll, optMsmooth, optMdead].forEach(el => {
       el.addEventListener("input", () => {
@@ -737,23 +699,28 @@
       });
     });
 
+    let currentTool = "pen", isSymmetry = false, viewScale = 1, viewX = 0, viewY = 0;
+    const stCanvasWrap = document.getElementById("st-canvas-wrap"), stCenter = document.getElementById("st-center"), stLayerList = document.getElementById("st-layer-list");
 
-    let currentTool = "pen", isSymmetry = false;
-    let viewScale = 1, viewX = 0, viewY = 0;
-    const stCanvasWrap = document.getElementById("st-canvas-wrap");
-    const stCenter = document.getElementById("st-center");
-    const stLayerList = document.getElementById("st-layer-list");
-
-    function updateViewTransform() {
-      stCanvasWrap.style.transform = `translate(${viewX}px, ${viewY}px) scale(${viewScale})`;
-    }
+    function updateViewTransform() { stCanvasWrap.style.transform = `translate(${viewX}px, ${viewY}px) scale(${viewScale})`; }
     document.getElementById("btn-zoom-reset").addEventListener("click", () => { viewScale = 1; viewX = 0; viewY = 0; updateViewTransform(); });
 
     function updateLayerThumbnail(layer) {
       if (!layer || !layer.thumbCanvas) return;
       const tctx = layer.thumbCanvas.getContext("2d");
       tctx.clearRect(0, 0, 42, 42);
-      tctx.drawImage(layer.canvas, 0, 0, 42, 42);
+      const scale = Math.min(42 / layer.canvas.width, 42 / layer.canvas.height);
+      const w = layer.canvas.width * scale, h = layer.canvas.height * scale;
+      tctx.drawImage(layer.canvas, (42 - w) / 2, (42 - h) / 2, w, h);
+    }
+
+    // 縦横比を絶対に崩さずキャンバス中央へ描画
+    function drawImageKeepAspect(ctx, src, canvasW, canvasH) {
+      const srcW = src.naturalWidth || src.width, srcH = src.naturalHeight || src.height;
+      if (!srcW || !srcH) return;
+      const scale = Math.min(canvasW / srcW, canvasH / srcH);
+      const drawW = srcW * scale, drawH = srcH * scale;
+      ctx.drawImage(src, (canvasW - drawW) / 2, (canvasH - drawH) / 2, drawW, drawH);
     }
 
     function addLayer(name, imgOrCanvas = null, rigType = "always", minVal = 0, maxVal = 100) {
@@ -761,11 +728,10 @@
       const c = document.createElement("canvas");
       c.width = stCanvas.width; c.height = stCanvas.height;
       const ctx = c.getContext("2d");
-      if (imgOrCanvas) ctx.drawImage(imgOrCanvas, 0, 0, stCanvas.width, stCanvas.height);
+      if (imgOrCanvas) drawImageKeepAspect(ctx, imgOrCanvas, stCanvas.width, stCanvas.height);
 
       const thumb = document.createElement("canvas");
-      thumb.width = 42; thumb.height = 42;
-      thumb.className = "cc-thumb";
+      thumb.width = 42; thumb.height = 42; thumb.className = "cc-thumb";
 
       const layer = { id, name, canvas: c, ctx, thumbCanvas: thumb, visible: true, opacity: 1.0, rigType, minVal, maxVal };
       updateLayerThumbnail(layer);
@@ -777,22 +743,15 @@
     }
 
     function getActiveLayer() { return layers.find(l => l.id === activeLayerId) || layers[0]; }
-
     function pushUndo(layer) {
       if (!layer) return;
       undoStack.push({ layerId: layer.id, data: layer.ctx.getImageData(0, 0, layer.canvas.width, layer.canvas.height) });
       if (undoStack.length > 8) undoStack.shift();
     }
-
     document.getElementById("st-undo").addEventListener("click", () => {
       if (undoStack.length === 0) return;
-      const last = undoStack.pop();
-      const target = layers.find(l => l.id === last.layerId);
-      if (target) {
-        target.ctx.putImageData(last.data, 0, 0);
-        updateLayerThumbnail(target);
-        compositeStudio();
-      }
+      const last = undoStack.pop(), target = layers.find(l => l.id === last.layerId);
+      if (target) { target.ctx.putImageData(last.data, 0, 0); updateLayerThumbnail(target); compositeStudio(); }
     });
 
     function compositeStudio() {
@@ -808,15 +767,10 @@
         stCtx.restore();
       }
       if (isSymmetry) {
-        stCtx.save();
-        stCtx.strokeStyle = "rgba(137, 180, 250, 0.7)";
-        stCtx.setLineDash([5, 5]);
-        stCtx.beginPath(); stCtx.moveTo(stCanvas.width / 2, 0); stCtx.lineTo(stCanvas.width / 2, stCanvas.height); stCtx.stroke();
-        stCtx.restore();
+        stCtx.save(); stCtx.strokeStyle = "rgba(137, 180, 250, 0.7)"; stCtx.setLineDash([5, 5]);
+        stCtx.beginPath(); stCtx.moveTo(stCanvas.width / 2, 0); stCtx.lineTo(stCanvas.width / 2, stCanvas.height); stCtx.stroke(); stCtx.restore();
       }
     }
-
-
     function hexToRgba(hex) {
       const n = parseInt(hex.slice(1), 16);
       return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255];
@@ -827,36 +781,28 @@
       const sx = Math.floor(startX), sy = Math.floor(startY);
       if (sx < 0 || sy < 0 || sx >= w || sy >= h) return;
 
-      const imgData = layer.ctx.getImageData(0, 0, w, h);
-      const data = imgData.data;
+      const imgData = layer.ctx.getImageData(0, 0, w, h), data = imgData.data;
       const sIdx = (sy * w + sx) * 4;
       const sr = data[sIdx], sg = data[sIdx + 1], sb = data[sIdx + 2], sa = data[sIdx + 3];
       if (sr === fillRgba[0] && sg === fillRgba[1] && sb === fillRgba[2] && sa === fillRgba[3]) return;
 
-      const visited = new Uint8Array(w * h);
-      const stack = [[sx, sy]];
-      const tolSq = tolerance * tolerance * 3;
-
+      const visited = new Uint8Array(w * h), stack = [[sx, sy]], tolSq = tolerance * tolerance * 3;
       while (stack.length > 0) {
-        const [x, y] = stack.pop();
-        const pos = y * w + x;
+        const [x, y] = stack.pop(), pos = y * w + x;
         if (visited[pos]) continue;
         const idx = pos * 4;
         const dr = data[idx] - sr, dg = data[idx + 1] - sg, db = data[idx + 2] - sb, da = data[idx + 3] - sa;
         if (dr * dr + dg * dg + db * db + da * da <= tolSq) {
           visited[pos] = 1;
           data[idx] = fillRgba[0]; data[idx + 1] = fillRgba[1]; data[idx + 2] = fillRgba[2]; data[idx + 3] = fillRgba[3];
-          if (x > 0) stack.push([x - 1, y]);
-          if (x < w - 1) stack.push([x + 1, y]);
-          if (y > 0) stack.push([x, y - 1]);
-          if (y < h - 1) stack.push([x, y + 1]);
+          if (x > 0) stack.push([x - 1, y]); if (x < w - 1) stack.push([x + 1, y]);
+          if (y > 0) stack.push([x, y - 1]); if (y < h - 1) stack.push([x, y + 1]);
         }
       }
       layer.ctx.putImageData(imgData, 0, 0);
       updateLayerThumbnail(layer);
       compositeStudio();
     }
-
 
     let isDrawing = false, lastPt = null, activePointers = new Map(), lastPinchDist = 0;
 
@@ -875,13 +821,8 @@
       const ctx = layer.ctx;
       ctx.save();
       ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = size;
-      if (currentTool === "eraser") {
-        ctx.globalCompositeOperation = "destination-out";
-        ctx.strokeStyle = "rgba(0,0,0,1)";
-      } else {
-        ctx.globalCompositeOperation = "source-over";
-        ctx.strokeStyle = document.getElementById("brush-color").value;
-      }
+      if (currentTool === "eraser") { ctx.globalCompositeOperation = "destination-out"; ctx.strokeStyle = "rgba(0,0,0,1)"; }
+      else { ctx.globalCompositeOperation = "source-over"; ctx.strokeStyle = document.getElementById("brush-color").value; }
       ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
       if (isSymmetry) {
         const w = layer.canvas.width;
@@ -901,8 +842,7 @@
       if (currentTool === "pan") { isDrawing = true; lastPt = { x: e.clientX, y: e.clientY }; return; }
       const layer = getActiveLayer();
       if (!layer) return;
-      const pt = getCanvasPoint(e);
-      const tol = parseFloat(document.getElementById("opt-btol").value);
+      const pt = getCanvasPoint(e), tol = parseFloat(document.getElementById("opt-btol").value);
 
       if (currentTool === "wand") { pushUndo(layer); floodFill(layer, pt.x, pt.y, [0, 0, 0, 0], tol); }
       else if (currentTool === "fill") { pushUndo(layer); floodFill(layer, pt.x, pt.y, hexToRgba(document.getElementById("brush-color").value), tol); }
@@ -936,10 +876,7 @@
     const endPtr = (e) => {
       activePointers.delete(e.pointerId);
       if (activePointers.size < 2) lastPinchDist = 0;
-      if (activePointers.size === 0 && isDrawing) {
-        isDrawing = false;
-        updateLayerThumbnail(getActiveLayer());
-      }
+      if (activePointers.size === 0 && isDrawing) { isDrawing = false; updateLayerThumbnail(getActiveLayer()); }
     };
     stCenter.addEventListener("pointerup", endPtr);
     stCenter.addEventListener("pointercancel", endPtr);
@@ -961,8 +898,6 @@
     document.getElementById("opt-onion").addEventListener("change", compositeStudio);
     document.getElementById("btn-add-layer").addEventListener("click", () => addLayer("新規レイヤー" + (layers.length + 1)));
     document.getElementById("btn-dup-layer").addEventListener("click", () => { const s = getActiveLayer(); if (s) addLayer(s.name + "_コピー", s.canvas, s.rigType, s.minVal, s.maxVal); });
-
-
     function renderLayerUI() {
       stLayerList.innerHTML = "";
       layers.forEach((l, idx) => {
@@ -973,20 +908,15 @@
           activeLayerId = l.id; renderLayerUI(); compositeStudio();
         });
 
-        const mainRow = document.createElement("div");
-        mainRow.className = "cc-main-row";
+        const mainRow = document.createElement("div"); mainRow.className = "cc-main-row";
         mainRow.appendChild(l.thumbCanvas);
 
-        const info = document.createElement("div");
-        info.className = "cc-info";
-
-        const topBar = document.createElement("div");
-        topBar.className = "cc-top-bar";
+        const info = document.createElement("div"); info.className = "cc-info";
+        const topBar = document.createElement("div"); topBar.className = "cc-top-bar";
 
         const visBtn = document.createElement("button");
         visBtn.className = "cc-vis-btn" + (l.visible ? "" : " hidden");
         visBtn.textContent = l.visible ? "表示" : "非";
-        visBtn.title = "表示切替";
         visBtn.addEventListener("click", () => {
           l.visible = !l.visible;
           visBtn.textContent = l.visible ? "表示" : "非";
@@ -994,18 +924,13 @@
           compositeStudio();
         });
 
-        const nameInp = document.createElement("input");
-        nameInp.className = "l-name"; nameInp.value = l.name;
+        const nameInp = document.createElement("input"); nameInp.className = "l-name"; nameInp.value = l.name;
         nameInp.addEventListener("change", () => { l.name = nameInp.value; });
-
         topBar.append(visBtn, nameInp);
 
-        const opRow = document.createElement("div");
-        opRow.className = "cc-op-row";
-        const opValSpan = document.createElement("span");
-        opValSpan.textContent = Math.round((l.opacity ?? 1) * 100) + "%";
-        const opRange = document.createElement("input");
-        opRange.type = "range"; opRange.min = 0; opRange.max = 100;
+        const opRow = document.createElement("div"); opRow.className = "cc-op-row";
+        const opValSpan = document.createElement("span"); opValSpan.textContent = Math.round((l.opacity ?? 1) * 100) + "%";
+        const opRange = document.createElement("input"); opRange.type = "range"; opRange.min = 0; opRange.max = 100;
         opRange.value = Math.round((l.opacity ?? 1) * 100);
         opRange.addEventListener("input", () => {
           l.opacity = parseFloat(opRange.value) / 100;
@@ -1017,9 +942,7 @@
         info.append(topBar, opRow);
         mainRow.appendChild(info);
 
-        const actions = document.createElement("div");
-        actions.className = "cc-actions";
-
+        const actions = document.createElement("div"); actions.className = "cc-actions";
         const rig = document.createElement("div"); rig.className = "l-rig";
         const sel = document.createElement("select");
         [["always", "常時"], ["eye", "目連動"], ["mouth", "口連動"], ["blush", "照れ"]].forEach(([v, t]) => {
@@ -1034,8 +957,7 @@
         maxI.addEventListener("change", () => l.maxVal = parseFloat(maxI.value) || 100);
         rig.append(sel, minI, maxI);
 
-        const btns = document.createElement("div");
-        btns.style.display = "flex"; btns.style.gap = "2px";
+        const btns = document.createElement("div"); btns.style.display = "flex"; btns.style.gap = "2px";
         const upBtn = document.createElement("button"); upBtn.className = "mini"; upBtn.textContent = "上"; upBtn.disabled = idx === 0;
         upBtn.addEventListener("click", () => { [layers[idx - 1], layers[idx]] = [layers[idx], layers[idx - 1]]; renderLayerUI(); compositeStudio(); });
         const downBtn = document.createElement("button"); downBtn.className = "mini"; downBtn.textContent = "下"; downBtn.disabled = idx === layers.length - 1;
@@ -1054,7 +976,6 @@
       });
     }
 
-
     function decodeZipFilename(bytes) {
       try { return new TextDecoder("shift-jis").decode(bytes); } catch (e) { return new TextDecoder("utf-8").decode(bytes); }
     }
@@ -1064,18 +985,23 @@
       let targetBlob = blob;
       if (/\.(heic|heif)$/i.test(fileName)) {
         statusText.textContent = "HEIC/HEIF画像を変換中...";
-        if (!heicLib) {
-          const mod = await import(HEIC_URL);
-          heicLib = mod.default || mod;
-        }
+        if (!heicLib) { const mod = await import(HEIC_URL); heicLib = mod.default || mod; }
         const converted = await heicLib({ blob, toType: "image/png" });
         targetBlob = Array.isArray(converted) ? converted[0] : converted;
       }
       const url = URL.createObjectURL(targetBlob);
-      const img = new Image();
-      img.src = url;
+      const img = new Image(); img.src = url;
       await img.decode();
       return img;
+    }
+
+    // 最初の画像の縦横比を保ったままキャンバス解像度を設定
+    function fitCanvasToFirstImage(img) {
+      const w = img.naturalWidth || 512, h = img.naturalHeight || 512;
+      const maxSide = 1024;
+      const ratio = Math.min(1, maxSide / Math.max(w, h));
+      stCanvas.width = Math.round(w * ratio);
+      stCanvas.height = Math.round(h * ratio);
     }
 
     const fileInput = document.getElementById("file-input");
@@ -1090,11 +1016,7 @@
       statusText.textContent = "ファイルを読み込み中...";
 
       try {
-        // スタジオが開いていない状態からの新規読み込みはリセット、スタジオ内なら追加
-        if (!isStudioOpen) {
-          layers = [];
-          undoStack = [];
-        }
+        if (!isStudioOpen) { layers = []; undoStack = []; }
         let sized = layers.length > 0;
 
         for (const file of files) {
@@ -1106,9 +1028,7 @@
             for (const path of paths) {
               const blob = await zip.files[path].async("blob");
               const img = await blobToDecodedImage(blob, path);
-              if (!sized && img.naturalWidth > 0) {
-                stCanvas.width = img.naturalWidth; stCanvas.height = img.naturalHeight; sized = true;
-              }
+              if (!sized && img.naturalWidth > 0) { fitCanvasToFirstImage(img); sized = true; }
               const parts = path.split("/");
               const baseName = parts[parts.length - 1];
               const folder = parts.length >= 2 ? parts[parts.length - 2] : "";
@@ -1119,9 +1039,7 @@
             }
           } else if (IMG_EXT_REGEX.test(file.name) || file.type.startsWith("image/")) {
             const img = await blobToDecodedImage(file, file.name);
-            if (!sized && img.naturalWidth > 0) {
-              stCanvas.width = img.naturalWidth; stCanvas.height = img.naturalHeight; sized = true;
-            }
+            if (!sized && img.naturalWidth > 0) { fitCanvasToFirstImage(img); sized = true; }
             addLayer(file.name, img, "always", 0, 100);
           }
         }
@@ -1147,8 +1065,8 @@
       const zipBlob = await outZip.generateAsync({ type: "blob", compression: "STORE" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(zipBlob); a.download = "avatar_layers.zip"; a.click();
     });
-
     function initDefaultSampleLayers() {
+      stCanvas.width = 512; stCanvas.height = 512;
       const base = addLayer("01_体と輪郭", null, "always", 0, 100);
       const b = base.ctx;
       b.fillStyle = "#89b4fa"; b.beginPath(); b.ellipse(256, 470, 130, 60, 0, Math.PI, 0); b.fill();
@@ -1178,7 +1096,6 @@
       mo.ctx.beginPath(); mo.ctx.ellipse(256, 318, 18, 14, 0, 0, Math.PI * 2); mo.ctx.fill();
       updateLayerThumbnail(mo);
     }
-
 
     const resetBtn = document.getElementById("reset-btn");
     let faceLandmarker, lastVideoTime = -1, frameSkip = 0, breathTime = 0;
@@ -1224,7 +1141,6 @@
       }
     }
 
-
     function renderCustomVAvatar(blinkPct, mouthPct, blushPct) {
       liveZipCtx.clearRect(0, 0, liveZipCanvas.width, liveZipCanvas.height);
       for (let i = layers.length - 1; i >= 0; i--) {
@@ -1242,7 +1158,6 @@
         }
       }
     }
-
     const lerp = (s, e, r) => s + (e - s) * r;
     const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
@@ -1316,7 +1231,6 @@
           targetX = clamp(rawX - offsetX, -28, 28);
           targetY = clamp(rawY - offsetY, -22, 22);
           targetRoll = clamp(rawRoll - offsetRoll, -26, 26);
-
 
           if (useCustomVAvatar) {
             const blinkPct = Math.min(100, Math.max(eyeL, eyeR) * 150);
