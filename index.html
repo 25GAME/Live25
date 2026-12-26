@@ -105,6 +105,11 @@
       display: flex; align-items: center; justify-content: center;
       will-change: transform;
     }
+    #live2d-container {
+      width: 100%; height: 100%; display: none;
+      align-items: center; justify-content: center; pointer-events: none;
+    }
+    #live2d-container canvas { width: 100% !important; height: 100% !important; object-fit: contain; }
     #default-char {
       width: 300px; height: 360px; position: relative;
       display: flex; align-items: center; justify-content: center;
@@ -228,6 +233,7 @@
     #open-studio-btn { background: #a6e3a1; color: #1e1e2e; }
     #zip-btn { background: #f9e2af; color: #1e1e2e; }
     #settings-btn { background: #fab387; color: #1e1e2e; }
+    #l2d-switch-btn { background: #94e2d5; color: #1e1e2e; display: none; }
     .panel-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #313244; padding-bottom: 6px; margin-bottom: 8px; }
     .panel-header h3 { margin: 0; font-size: 13px; color: #f9e2af; }
     .close-panel-btn { background: #f38ba8; color: #1e1e2e; border: none; border-radius: 6px; padding: 3px 9px; font-size: 11px; font-weight: bold; cursor: pointer; }
@@ -396,6 +402,7 @@
           </div>
         </div>
         <canvas id="live-zip-canvas"></canvas>
+        <div id="live2d-container"></div>
       </div>
     </div>
 
@@ -405,6 +412,7 @@
       <button id="style-btn" class="btn">見た目</button>
       <button id="open-studio-btn" class="btn">キャンバス</button>
       <button id="zip-btn" class="btn">ファイル読込</button>
+      <button id="l2d-switch-btn" class="btn">モデル切替</button>
       <button id="settings-btn" class="btn">設定</button>
       <input type="file" id="file-input" accept=".zip,.png,.jpg,.jpeg,.webp,.svg,.heic,.heif,image/*" multiple style="display:none">
     </div>
@@ -524,6 +532,9 @@
     const MP_BASE = h + cdnHost + "/npm/@mediapipe/tasks-vision@0.10.14";
     const ZIP_URL = h + cdnHost + "/npm/jszip@3.10.1/+esm";
     const HEIC_URL = h + cdnHost + "/npm/heic2any@0.0.4/+esm";
+    const CUBISM_CORE_URL = h + cdnHost + "/gh/dylanNew/live2d/webgl/Live2D/lib/live2dcubismcore.min.js";
+    const PIXI_URL = h + cdnHost + "/npm/pixi.js@6.5.10/dist/browser/pixi.min.js";
+    const PIXI_L2D_URL = h + cdnHost + "/npm/pixi-live2d-display@0.4.0/dist/cubism4.min.js";
     const gHost = "storage." + "googleapis.com";
     const gPath = "/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
     const MODEL_URL = h + gHost + gPath;
@@ -554,16 +565,15 @@
       guide: {
         title: "使い方・操作ガイド",
         html: `
-          <h4>1. 基本のトラッキング操作</h4>
-          <p>カメラを許可すると、あなたの顔の傾き・まばたき・口パク・視線に合わせてアバターが連動します。正面位置がずれた場合は「位置リセット」ボタンを押してください。</p>
-          <h4>2. ゆっくり式立ち絵ZIPの動かし方</h4>
+          <h4>1. Live2DモデルZIP（.model3.json / .moc3）の読み込み</h4>
+          <p>「ファイル読込」からLive2Dランタイム入りZIP（tororo・hijikiなど）を選択すると、自動でLive2Dモードに切り替わり、顔の角度・目・口・物理演算が連動します。複数モデル入りのZIPは「モデル切替」で切り替えられます。</p>
+          <h4>2. ゆっくり式立ち絵ZIP・画像ファイルの動かし方</h4>
           <ul>
             <li>「ファイル読込」から立ち絵ZIPを読み込むと、フォルダ名（目・左目・右目・口・照れ）から連動設定と反応範囲が自動で割り当てられます。</li>
-            <li>笑顔目やジト目など余分な差分が重なっている場合は、使いたい差分（開き・半目・閉じ等）だけ「表示」にして<b>「範囲自動等分」</b>ボタンを押すと、0〜100%に綺麗に再分割されます。</li>
-            <li>まばたきや口パクの開閉が逆になっている場合は<b>「開閉反転」</b>ボタンを押してください。</li>
+            <li>笑顔目やジト目など余分な差分が重なっている場合は、使いたい差分だけ「表示」にして<b>「範囲自動等分」</b>ボタンを押すと0〜100%に再分割されます。</li>
           </ul>
           <h4>3. キャンバス編集・書き出し</h4>
-          <p>ペン・消ゴム・自動透過（隣接同色透明化）で直接修正し、「V体で動かす」ですぐに動作確認できます。</p>
+          <p>対応形式：<b>PNG, JPG, JPEG, WebP, SVG, HEIC, HEIF, ZIP</b>（元解像度・縦横比を100%引き継ぎます）。</p>
         `
       },
       terms: {
@@ -572,7 +582,7 @@
           <h4>第1条（適用範囲）</h4>
           <p>本規約は、当Webアプリケーション（以下「本サービス」）の利用に関する一切の関係に適用されます。</p>
           <h4>第2条（知的財産権および素材の取り扱い）</h4>
-          <p>ユーザーが本サービスに読み込む画像・ZIPデータについて、ユーザーは自らが正当な権利または利用許諾を有していることを保証するものとします。</p>
+          <p>ユーザーが本サービスに読み込む画像・ZIP・Live2Dモデルデータについて、ユーザーは自らが正当な権利または利用許諾を有していることを保証するものとします。</p>
           <h4>第3条（実況・配信・動画投稿について）</h4>
           <p>収益化を含め、個人・法人問わず自由に行っていただけます（事前連絡不要）。投稿の際は概要欄にサイトURLの記載をお願いいたします。</p>
           <h4>第4条（免責事項）</h4>
@@ -585,7 +595,7 @@
           <h4>第1条（カメラ映像の完全ローカル処理）</h4>
           <p>取得されたカメラ映像および顔認識データはすべてお使いの端末（ブラウザのメモリ）内のみでリアルタイム処理されます。</p>
           <h4>第2条（外部サーバーへの送信・保存の不存在）</h4>
-          <p>カメラ映像、特徴点データ、読み込んだ画像・ZIPファイルが外部サーバーへ送信・保存されることは一切ありません。</p>
+          <p>カメラ映像、特徴点データ、読み込んだ画像・ZIP・モデルファイルが外部サーバーへ送信・保存されることは一切ありません。</p>
           <h4>第3条（カメラの物理停止制御）</h4>
           <p>「一時停止」中および「キャンバス編集モード」の閲覧中は、カメラデバイスへのアクセス自体をプログラム上で完全に停止します。</p>
         `
@@ -594,7 +604,7 @@
         title: "お問い合わせ",
         html: `
           <p>バグ報告、ご感想、実況・配信・二次創作に関するお問い合わせは、以下の公式Googleフォームよりお気軽にお送りください。</p>
-          <a class="form-link-btn" href="https://forms.gle/9N8QowiJDTRfnQbD7" target="_blank" rel="noopener noreferrer">25SERIES お問い合わせフォームを開く</a>
+          <a class="form-link-btn" href="#" target="_blank" rel="noopener noreferrer">25SERIES お問い合わせフォームを開く</a>
           <h4>お問い合わせの注意事項</h4>
           <ul>
             <li>個人で制作・運営しているため、返信までにお時間をいただく場合や、すべてのお問い合わせに返信できない場合がございます。</li>
@@ -609,8 +619,7 @@
     const infoModalTitle = document.getElementById("info-modal-title");
     const infoModalBody = document.getElementById("info-modal-body");
 
-    // フォームURLが短縮・改変されないよう + 結合で安全に生成
-    const FORM_FULL_URL = "https://forms." + "gle/" + "aA5KUWLsi1xDkJMn6";
+    const FORM_FULL_URL = "https://" + "forms." + "gle/" + "aA5KUWLsi1xDkJMn6";
 
     menuTrigger.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -680,13 +689,17 @@
     const defaultCharEl = document.getElementById("default-char");
     const liveZipCanvas = document.getElementById("live-zip-canvas");
     const liveZipCtx = liveZipCanvas.getContext("2d");
+    const live2dContainer = document.getElementById("live2d-container");
+    const l2dSwitchBtn = document.getElementById("l2d-switch-btn");
     const stGuideCanvas = document.getElementById("st-guide-canvas");
     const stGuideCtx = stGuideCanvas.getContext("2d");
     const stLayerStack = document.getElementById("st-layer-stack");
     const backDefaultBtn = document.getElementById("back-default-btn");
 
     let canvasW = 512, canvasH = 512;
-    let useCustomVAvatar = false, layers = [], activeLayerId = null, undoStack = [];
+    // avatarMode: "shape" | "canvas" | "live2d"
+    let avatarMode = "shape";
+    let layers = [], activeLayerId = null, undoStack = [];
 
     function switchToStudio() {
       isStudioOpen = true;
@@ -698,21 +711,28 @@
       syncLayerStackDOM();
     }
 
-    async function switchToLive(useCanvasAvatar) {
+    async function switchToLive(mode) {
       isStudioOpen = false;
       studioView.style.display = "none";
       liveView.style.display = "flex";
-      useCustomVAvatar = useCanvasAvatar;
+      avatarMode = mode;
 
-      if (useCustomVAvatar) {
-        defaultCharEl.style.display = "none";
+      defaultCharEl.style.display = "none";
+      liveZipCanvas.style.display = "none";
+      live2dContainer.style.display = "none";
+      l2dSwitchBtn.style.display = "none";
+
+      if (mode === "canvas") {
         liveZipCanvas.style.display = "block";
         liveZipCanvas.width = canvasW;
         liveZipCanvas.height = canvasH;
         backDefaultBtn.style.display = "block";
         statusText.textContent = `作成したV体アバターでトラッキング中（${canvasW}x${canvasH}）`;
+      } else if (mode === "live2d") {
+        live2dContainer.style.display = "flex";
+        backDefaultBtn.style.display = "block";
+        if (l2dModelPaths.length > 1) l2dSwitchBtn.style.display = "inline-block";
       } else {
-        liveZipCanvas.style.display = "none";
         defaultCharEl.style.display = "flex";
         backDefaultBtn.style.display = "none";
         statusText.textContent = "図形アバターモードでトラッキング中";
@@ -721,9 +741,161 @@
     }
 
     document.getElementById("open-studio-btn").addEventListener("click", switchToStudio);
-    document.getElementById("btn-back-shape").addEventListener("click", () => switchToLive(false));
-    document.getElementById("btn-apply-live").addEventListener("click", () => switchToLive(true));
-    backDefaultBtn.addEventListener("click", () => switchToLive(false));
+    document.getElementById("btn-back-shape").addEventListener("click", () => switchToLive("shape"));
+    document.getElementById("btn-apply-live").addEventListener("click", () => switchToLive("canvas"));
+    backDefaultBtn.addEventListener("click", () => switchToLive("shape"));
+
+    let l2dEngineLoaded = false;
+    let pixiApp = null;
+    let currentL2DModel = null;
+    let l2dZipInstance = null;
+    let l2dModelPaths = [];
+    let l2dCurrentIndex = 0;
+    let l2dBlobUrls = [];
+
+    function loadScriptTag(src) {
+      return new Promise((resolve, reject) => {
+        if (document.querySelector(`script[src="${src}"]`)) { resolve(); return; }
+        const s = document.createElement("script");
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error("スクリプト読込失敗: " + src));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function ensureLive2DEngine() {
+      if (l2dEngineLoaded) return;
+      showProgress(12.0, "Live2Dエンジン読込中...", "Cubism Core / PixiJS を初期化しています", "");
+      await yieldFrame();
+      await loadScriptTag(CUBISM_CORE_URL);
+      await loadScriptTag(PIXI_URL);
+      await loadScriptTag(PIXI_L2D_URL);
+      l2dEngineLoaded = true;
+    }
+
+    function resolveZipRelativePath(baseDir, relPath) {
+      const stack = baseDir ? baseDir.split("/").filter(Boolean) : [];
+      for (const part of relPath.split("/")) {
+        if (part === "." || part === "") continue;
+        if (part === "..") stack.pop();
+        else stack.push(part);
+      }
+      return stack.join("/");
+    }
+
+    async function loadLive2DModelFromZip(zip, modelJsonPath) {
+      await ensureLive2DEngine();
+      showProgress(45.0, "Live2Dモデル構築中...", "model3.json とテクスチャを解析中", modelJsonPath);
+      await yieldFrame();
+
+      // 古いBlobURLを解放
+      l2dBlobUrls.forEach(u => URL.revokeObjectURL(u));
+      l2dBlobUrls = [];
+
+      const jsonText = await zip.files[modelJsonPath].async("string");
+      const modelJson = JSON.parse(jsonText);
+      const baseDir = modelJsonPath.includes("/") ? modelJsonPath.substring(0, modelJsonPath.lastIndexOf("/")) : "";
+
+      const toBlobUrl = async (relPath, mime = "") => {
+        if (!relPath) return relPath;
+        const fullPath = resolveZipRelativePath(baseDir, relPath);
+        const entry = zip.files[fullPath];
+        if (!entry) return relPath;
+        const rawBlob = await entry.async("blob");
+        const typedBlob = mime ? new Blob([rawBlob], { type: mime }) : rawBlob;
+        const url = URL.createObjectURL(typedBlob);
+        l2dBlobUrls.push(url);
+        return url;
+      };
+
+      const refs = modelJson.FileReferences || {};
+      if (refs.Moc) {
+        showProgress(55.0, "Live2Dモデル構築中...", "MOC3バイナリデータを展開中", refs.Moc);
+        refs.Moc = await toBlobUrl(refs.Moc, "application/octet-stream");
+      }
+      if (Array.isArray(refs.Textures)) {
+        for (let i = 0; i < refs.Textures.length; i++) {
+          showProgress(65.0 + (i / refs.Textures.length) * 15, "テクスチャ展開中...", `テクスチャ (${i + 1}/${refs.Textures.length})`, refs.Textures[i]);
+          refs.Textures[i] = await toBlobUrl(refs.Textures[i], "image/png");
+        }
+      }
+      if (refs.Physics) refs.Physics = await toBlobUrl(refs.Physics, "application/json");
+      if (refs.Pose) refs.Pose = await toBlobUrl(refs.Pose, "application/json");
+      if (refs.DisplayInfo) refs.DisplayInfo = await toBlobUrl(refs.DisplayInfo, "application/json");
+      if (refs.Motions) {
+        for (const group of Object.values(refs.Motions)) {
+          if (Array.isArray(group)) {
+            for (const m of group) {
+              if (m.File) m.File = await toBlobUrl(m.File, "application/json");
+            }
+          }
+        }
+      }
+
+      // pixi-live2d-display が拡張子を判定できるよう仮想URLオブジェクトを生成
+      const patchedJsonBlob = new Blob([JSON.stringify(modelJson)], { type: "application/json" });
+      const patchedJsonUrl = URL.createObjectURL(patchedJsonBlob);
+      l2dBlobUrls.push(patchedJsonUrl);
+
+      if (!pixiApp) {
+        pixiApp = new window.PIXI.Application({
+          width: 680,
+          height: 800,
+          transparent: true,
+          backgroundAlpha: 0,
+          antialias: true
+        });
+        live2dContainer.innerHTML = "";
+        live2dContainer.appendChild(pixiApp.view);
+      }
+
+      if (currentL2DModel) {
+        pixiApp.stage.removeChild(currentL2DModel);
+        currentL2DModel.destroy();
+        currentL2DModel = null;
+      }
+
+      showProgress(88.0, "Live2Dレンダラー起動中...", "モデルをステージに配置しています", modelJsonPath);
+      await yieldFrame();
+
+      const Live2DModel = window.PIXI.live2d.Live2DModel;
+      const model = await Live2DModel.from(
+        { url: patchedJsonUrl, name: modelJsonPath },
+        { autoInteract: false, autoUpdate: true }
+      );
+
+      // ステージサイズに合わせて中央フィット
+      const scale = Math.min(640 / model.width, 760 / model.height);
+      model.scale.set(scale);
+      model.anchor.set(0.5, 0.5);
+      model.x = 340;
+      model.y = 410;
+
+      // 自動まばたき・自動モーションをオフにしてカメラの顔認識と直結させる
+      if (model.internalModel && model.internalModel.motionManager) {
+        model.internalModel.motionManager.stopAllMotions();
+      }
+
+      pixiApp.stage.addChild(model);
+      currentL2DModel = model;
+
+      const shortName = modelJsonPath.split("/").pop().replace(".model3.json", "");
+      l2dSwitchBtn.textContent = `モデル切替 (${shortName})`;
+      statusText.textContent = `Live2D稼働中: ${shortName}`;
+    }
+
+    l2dSwitchBtn.addEventListener("click", async () => {
+      if (!l2dZipInstance || l2dModelPaths.length <= 1) return;
+      l2dCurrentIndex = (l2dCurrentIndex + 1) % l2dModelPaths.length;
+      try {
+        await loadLive2DModelFromZip(l2dZipInstance, l2dModelPaths[l2dCurrentIndex]);
+      } catch (err) {
+        statusText.textContent = "Live2D切替エラー: " + err.message;
+      } finally {
+        hideProgress();
+      }
+    });
 
     const stylePanel = document.getElementById("style-panel");
     const settingsPanel = document.getElementById("settings-panel");
@@ -801,14 +973,13 @@
       }
     }
 
-    // ゆっくり式立ち絵差分（表示中の同一連動グループ）に0〜100%を自動等分割り当て
     function autoDistributeRigRanges(onlyVisible = true) {
       const types = ["eye", "eyeL", "eyeR", "mouth", "blush"];
       for (const type of types) {
         const group = layers
           .filter(l => l.rigType === type && (!onlyVisible || l.visible))
           .slice()
-          .reverse(); // 下のレイヤー(00.png等)から順に割り当て
+          .reverse();
         const n = group.length;
         if (n === 0) continue;
         for (let i = 0; i < n; i++) {
@@ -818,25 +989,17 @@
       }
     }
 
-    // 開き順と閉じ順（0〜100の数値）を一括反転
     function invertRigRanges() {
       for (const l of layers) {
         if (l.rigType === "always") continue;
-        const oldMin = l.minVal;
-        const oldMax = l.maxVal;
+        const oldMin = l.minVal, oldMax = l.maxVal;
         l.minVal = 100 - oldMax;
         l.maxVal = 100 - oldMin;
       }
     }
 
-    document.getElementById("btn-auto-range").addEventListener("click", () => {
-      autoDistributeRigRanges(true);
-      renderLayerUI();
-    });
-    document.getElementById("btn-invert-range").addEventListener("click", () => {
-      invertRigRanges();
-      renderLayerUI();
-    });
+    document.getElementById("btn-auto-range").addEventListener("click", () => { autoDistributeRigRanges(true); renderLayerUI(); });
+    document.getElementById("btn-invert-range").addEventListener("click", () => { invertRigRanges(); renderLayerUI(); });
 
     function drawImageKeepAspect(ctx, src, targetW, targetH) {
       const srcW = src.naturalWidth || src.width, srcH = src.naturalHeight || src.height;
@@ -861,10 +1024,7 @@
       updateLayerThumbnail(layer);
       layers.unshift(layer);
       activeLayerId = id;
-      if (!skipUI) {
-        renderLayerUI();
-        syncLayerStackDOM();
-      }
+      if (!skipUI) { renderLayerUI(); syncLayerStackDOM(); }
       return layer;
     }
 
@@ -1081,15 +1241,9 @@
 
         const btns = document.createElement("div"); btns.style.display = "flex"; btns.style.gap = "2px";
         const upBtn = document.createElement("button"); upBtn.className = "mini"; upBtn.textContent = "上"; upBtn.disabled = idx === 0;
-        upBtn.addEventListener("click", () => {
-          [layers[idx - 1], layers[idx]] = [layers[idx], layers[idx - 1]];
-          renderLayerUI(); syncLayerStackDOM();
-        });
+        upBtn.addEventListener("click", () => { [layers[idx - 1], layers[idx]] = [layers[idx], layers[idx - 1]]; renderLayerUI(); syncLayerStackDOM(); });
         const downBtn = document.createElement("button"); downBtn.className = "mini"; downBtn.textContent = "下"; downBtn.disabled = idx === layers.length - 1;
-        downBtn.addEventListener("click", () => {
-          [layers[idx + 1], layers[idx]] = [layers[idx], layers[idx + 1]];
-          renderLayerUI(); syncLayerStackDOM();
-        });
+        downBtn.addEventListener("click", () => { [layers[idx + 1], layers[idx]] = [layers[idx], layers[idx + 1]]; renderLayerUI(); syncLayerStackDOM(); });
         const pngBtn = document.createElement("button"); pngBtn.className = "mini"; pngBtn.textContent = "PNG";
         pngBtn.addEventListener("click", () => {
           l.canvas.toBlob(blob => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = (l.name.replace(/\.png$/i, "") || "layer") + ".png"; a.click(); }, "image/png");
@@ -1157,10 +1311,30 @@
       const files = Array.from(e.target.files || []);
       if (files.length === 0) return;
 
-      showProgress(1.0, "ファイル解析中...", "ステップ 1/4: ファイル一覧を確認しています", files[0].name);
+      showProgress(1.0, "ファイル解析中...", "ステップ 1/4: ファイル種別を判定しています", files[0].name);
       await yieldFrame();
 
       try {
+        // ZIP内に .model3.json が含まれていればLive2Dモードで起動
+        if (files.length === 1 && /\.zip$/i.test(files[0].name)) {
+          const buf = await files[0].arrayBuffer();
+          const zip = await JSZip.loadAsync(buf, { decodeFileName: decodeZipFilename });
+          const modelFiles = Object.keys(zip.files)
+            .filter(p => !zip.files[p].dir && p.toLowerCase().endsWith(".model3.json"))
+            .sort();
+
+          if (modelFiles.length > 0) {
+            l2dZipInstance = zip;
+            l2dModelPaths = modelFiles;
+            l2dCurrentIndex = 0;
+            await loadLive2DModelFromZip(zip, modelFiles[0]);
+            await switchToLive("live2d");
+            hideProgress();
+            return;
+          }
+        }
+
+        // 通常画像・ゆっくり式立ち絵ZIPの読み込み処理
         if (!isStudioOpen) {
           layers.forEach(l => { if (l.canvas.parentNode) l.canvas.parentNode.removeChild(l.canvas); });
           layers = []; undoStack = [];
@@ -1176,9 +1350,7 @@
             const buf = await file.arrayBuffer();
             const zip = await JSZip.loadAsync(buf, { decodeFileName: decodeZipFilename });
             const paths = Object.keys(zip.files).filter(p => !zip.files[p].dir && IMG_EXT_REGEX.test(p)).sort();
-            for (const path of paths) {
-              tasks.push({ type: "zip", entry: zip.files[path], path });
-            }
+            for (const path of paths) tasks.push({ type: "zip", entry: zip.files[path], path });
           } else if (IMG_EXT_REGEX.test(file.name) || file.type.startsWith("image/")) {
             tasks.push({ type: "file", file, path: file.name });
           }
@@ -1209,7 +1381,6 @@
           addLayer(folder ? `${folder}/${baseName}` : baseName, img, rig, 0, 100, true);
         }
 
-        // 同じ連動パーツグループ（目・口など）に複数ファイルがあれば自動で範囲等分（0〜33, 34〜66, 67〜100）
         autoDistributeRigRanges(false);
 
         showProgress(95.0, "画面構築中...", `ステップ 4/4: ${layers.length}枚のレイヤーリストを最終構築中`, `${canvasW} x ${canvasH} px`);
@@ -1324,7 +1495,7 @@
         });
         pauseBtn.disabled = false;
         pauseBtn.textContent = "一時停止";
-        statusText.textContent = "準備完了（右上≡から使い方やお問い合わせを確認できます）";
+        statusText.textContent = "準備完了（Live2D ZIP・ゆっくり立ち絵ZIP・画像に対応）";
         await startCameraHardware();
       } catch (err) {
         statusText.textContent = "初期化エラー: " + err.message;
@@ -1351,6 +1522,26 @@
       }
     }
 
+    function updateLive2DParameters(eyeLOpen, eyeROpen, mouthOpen, smile, pupilX, pupilY) {
+      if (!currentL2DModel || !currentL2DModel.internalModel || !currentL2DModel.internalModel.coreModel) return;
+      const core = currentL2DModel.internalModel.coreModel;
+      const setP = (id, val) => {
+        try { core.setParameterValueById(id, val); } catch (e) {}
+      };
+      setP("ParamAngleX", clamp(curYaw * 1.1, -30, 30));
+      setP("ParamAngleY", clamp(-curPitch * 1.1, -30, 30));
+      setP("ParamAngleZ", clamp(curRoll * 1.2, -30, 30));
+      setP("ParamBodyAngleX", clamp(curX * 0.4, -10, 10));
+      setP("ParamBodyAngleZ", clamp(curRoll * 0.3, -10, 10));
+      setP("ParamEyeLOpen", clamp(eyeLOpen, 0, 1));
+      setP("ParamEyeROpen", clamp(eyeROpen, 0, 1));
+      setP("ParamEyeBallX", clamp(pupilX / 6, -1, 1));
+      setP("ParamEyeBallY", clamp(-pupilY / 4, -1, 1));
+      setP("ParamMouthOpenY", clamp(mouthOpen, 0, 1));
+      setP("ParamMouthForm", clamp(smile, -1, 1));
+      setP("ParamCheek", parseFloat(optBlush.value) / 100);
+    }
+
     const lerp = (s, e, r) => s + (e - s) * r;
     const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
@@ -1368,6 +1559,8 @@
     const hairSideREl = document.getElementById("p-hair-side-r");
     const pupilLEl = document.getElementById("left-pupil");
     const pupilREl = document.getElementById("right-pupil");
+
+    let lastEyeLOpen = 1, lastEyeROpen = 1, lastSmile = 0;
 
     function predictWebcam() {
       if (!isCameraActive || isUserPaused || isStudioOpen) return;
@@ -1425,22 +1618,25 @@
           targetY = clamp(rawY - offsetY, -22, 22);
           targetRoll = clamp(rawRoll - offsetRoll, -26, 26);
 
-          if (useCustomVAvatar) {
+          curPupilX = lerp(curPupilX, (lookInL - lookOutL) * 6, 0.5);
+          curPupilY = lerp(curPupilY, (lookDownL - lookUpL) * 4, 0.5);
+          lastEyeLOpen = clamp(1 - eyeL * 1.35, 0, 1);
+          lastEyeROpen = clamp(1 - eyeR * 1.35, 0, 1);
+          lastSmile = (smL + smR) * 0.5;
+
+          if (avatarMode === "canvas") {
             const blinkLPct = Math.min(100, eyeL * 150);
             const blinkRPct = Math.min(100, eyeR * 150);
             const blinkBothPct = Math.max(blinkLPct, blinkRPct);
             const mouthPct = Math.min(100, smoothJaw * 160);
             const blushPct = parseFloat(optBlush.value);
             renderCustomVAvatar(blinkBothPct, blinkLPct, blinkRPct, mouthPct, blushPct);
-          } else {
-            const curEyeL = Math.max(0.1, 1 - eyeL * 1.35);
-            const curEyeR = Math.max(0.1, 1 - eyeR * 1.35);
-            const sm = (smL + smR) * 0.5;
-            const curMouthX = Math.max(0.5, 1 + sm * 0.6 - puck * 0.5);
+          } else if (avatarMode === "shape") {
+            const curEyeL = Math.max(0.1, lastEyeLOpen);
+            const curEyeR = Math.max(0.1, lastEyeROpen);
+            const curMouthX = Math.max(0.5, 1 + lastSmile * 0.6 - puck * 0.5);
             const curMouthY = Math.max(0.15, smoothJaw * 1.8);
 
-            curPupilX = lerp(curPupilX, (lookInL - lookOutL) * 6, 0.5);
-            curPupilY = lerp(curPupilY, (lookDownL - lookUpL) * 4, 0.5);
             pupilLEl.style.transform = `translate(${curPupilX.toFixed(1)}px, ${curPupilY.toFixed(1)}px)`;
             pupilREl.style.transform = `translate(${curPupilX.toFixed(1)}px, ${curPupilY.toFixed(1)}px)`;
 
@@ -1455,7 +1651,7 @@
             document.getElementById("right-eye").style.transform = `scaleY(${curEyeR.toFixed(3)})`;
             const mEl = document.getElementById("default-mouth");
             mEl.style.transform = `scale(${curMouthX.toFixed(3)}, ${curMouthY.toFixed(3)})`;
-            mEl.style.borderRadius = sm > 0.35 ? "4px 4px 30px 30px" : "15px 15px 30px 30px";
+            mEl.style.borderRadius = lastSmile > 0.35 ? "4px 4px 30px 30px" : "15px 15px 30px 30px";
           }
         }
       }
@@ -1473,7 +1669,9 @@
 
       stageEl.style.transform = `translate3d(0, ${baseY}px, 0) scale(${baseScale})`;
 
-      if (useCustomVAvatar) {
+      if (avatarMode === "live2d") {
+        updateLive2DParameters(lastEyeLOpen, lastEyeROpen, smoothJaw * 1.4, lastSmile, curPupilX, curPupilY);
+      } else if (avatarMode === "canvas") {
         liveZipCanvas.style.transform = `translate3d(${curX.toFixed(1)}px, ${(curY + breathY).toFixed(1)}px, 0) rotate(${curRoll.toFixed(1)}deg)`;
       } else {
         const bodyX = curX * 0.22;
