@@ -21,6 +21,27 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow: hidden; transition: background-color 0.2s;
     }
+    /* 進行状況プログレスバーオーバーレイ */
+    #progress-overlay {
+      position: fixed; inset: 0; background: rgba(17, 17, 27, 0.85);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 100; padding: 20px;
+    }
+    #progress-box {
+      width: min(360px, 90vw); background: #1e1e2e; border: 1px solid #585b70;
+      border-radius: 12px; padding: 18px; box-shadow: 0 12px 32px rgba(0,0,0,0.75);
+      text-align: center;
+    }
+    #progress-label { font-size: 13px; font-weight: bold; color: #f9e2af; margin-bottom: 10px; }
+    #progress-track {
+      width: 100%; height: 12px; background: #313244; border-radius: 6px; overflow: hidden;
+    }
+    #progress-fill {
+      width: 0%; height: 100%; background: linear-gradient(90deg, #89b4fa, #a6e3a1);
+      transition: width 0.1s linear;
+    }
+    #progress-sub { font-size: 11px; color: #a6adc8; margin-top: 8px; word-break: break-all; }
+
     #menu-trigger {
       position: fixed; top: 10px; right: 12px; width: 40px; height: 40px;
       background: rgba(49, 50, 68, 0.95); border: 1px solid #585b70;
@@ -258,7 +279,11 @@
       touch-action: none;
     }
     #st-canvas-wrap { position: relative; transform-origin: center center; box-shadow: 0 0 25px rgba(0,0,0,0.6); }
-    #st-canvas { display: block; background: transparent; }
+    /* 高解像度画像も画面内に美しく収まり、拡大すると元解像度のままくっきり見える */
+    #st-canvas {
+      display: block; background: transparent;
+      max-width: 68vw; max-height: 78vh; width: auto; height: auto;
+    }
     #st-right {
       width: min(295px, 48vw); background: #1e1e2e; border-left: 1px solid #313244;
       display: flex; flex-direction: column; padding: 8px; gap: 8px; overflow-y: auto; font-size: 11px;
@@ -297,6 +322,15 @@
   </style>
 </head>
 <body>
+  <!-- 進行状況プログレスバー -->
+  <div id="progress-overlay">
+    <div id="progress-box">
+      <div id="progress-label">読み込み中... 0%</div>
+      <div id="progress-track"><div id="progress-fill"></div></div>
+      <div id="progress-sub">準備しています...</div>
+    </div>
+  </div>
+
   <button id="menu-trigger" title="メニュー">≡</button>
   <div id="menu-drawer">
     <button class="menu-item" data-doc="guide">使い方・操作ガイド</button>
@@ -472,6 +506,22 @@
     const gPath = "/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
     const MODEL_URL = h + gHost + gPath;
 
+    const progOverlay = document.getElementById("progress-overlay");
+    const progLabel = document.getElementById("progress-label");
+    const progFill = document.getElementById("progress-fill");
+    const progSub = document.getElementById("progress-sub");
+
+    function showProgress(pct, title, subText = "") {
+      progOverlay.style.display = "flex";
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      progFill.style.width = clamped + "%";
+      progLabel.textContent = `${title} ${clamped}%`;
+      if (subText) progSub.textContent = subText;
+    }
+    function hideProgress() {
+      progOverlay.style.display = "none";
+    }
+
     const [{ FaceLandmarker, FilesetResolver }, jszipMod] = await Promise.all([
       import(MP_BASE + "/+esm"),
       import(ZIP_URL)
@@ -489,7 +539,7 @@
           <h4>3. キャンバス編集とマルチ画像・ZIPファイルの活用</h4>
           <ul>
             <li>「キャンバス」または「ファイル読込」を押すと、レイヤー編集スタジオに切り替わります。</li>
-            <li>対応形式：<b>PNG, JPG, JPEG, WebP, SVG, HEIC, HEIF, ZIP</b>（複数ファイルの同時読み込み・縦横比自動維持に対応しています）。</li>
+            <li>対応形式：<b>PNG, JPG, JPEG, WebP, SVG, HEIC, HEIF, ZIP</b>（元画像の解像度と縦横比をそのまま100%引き継ぎます）。</li>
             <li>各レイヤーにはリアルタイムサムネイルと不透明度スライダーがあり、ペン・消ゴム・自動透過ツールで自由に描画・修正できます。</li>
             <li>各レイヤー下部の「連動」から「目連動」「口連動」「照れ」と反応範囲（0〜100）を指定し、「V体で動かす」を押すと自作アバターとしてトラッキングできます。</li>
           </ul>
@@ -646,7 +696,7 @@
         liveZipCanvas.width = stCanvas.width;
         liveZipCanvas.height = stCanvas.height;
         backDefaultBtn.style.display = "block";
-        statusText.textContent = "作成したV体アバターでトラッキング中";
+        statusText.textContent = "作成したV体アバターでトラッキング中（" + stCanvas.width + "x" + stCanvas.height + "）";
       } else {
         liveZipCanvas.style.display = "none";
         defaultCharEl.style.display = "flex";
@@ -660,6 +710,7 @@
     document.getElementById("btn-back-shape").addEventListener("click", () => switchToLive(false));
     document.getElementById("btn-apply-live").addEventListener("click", () => switchToLive(true));
     backDefaultBtn.addEventListener("click", () => switchToLive(false));
+
     const stylePanel = document.getElementById("style-panel");
     const settingsPanel = document.getElementById("settings-panel");
     document.getElementById("style-btn").addEventListener("click", () => stylePanel.style.display = stylePanel.style.display === "block" ? "none" : "block");
@@ -714,7 +765,7 @@
       tctx.drawImage(layer.canvas, (42 - w) / 2, (42 - h) / 2, w, h);
     }
 
-    // 縦横比を絶対に崩さずキャンバス中央へ描画
+    // 縦横比と解像度を崩さずキャンバス中央へ描画
     function drawImageKeepAspect(ctx, src, canvasW, canvasH) {
       const srcW = src.naturalWidth || src.width, srcH = src.naturalHeight || src.height;
       if (!srcW || !srcH) return;
@@ -723,7 +774,7 @@
       ctx.drawImage(src, (canvasW - drawW) / 2, (canvasH - drawH) / 2, drawW, drawH);
     }
 
-    function addLayer(name, imgOrCanvas = null, rigType = "always", minVal = 0, maxVal = 100) {
+    function addLayer(name, imgOrCanvas = null, rigType = "always", minVal = 0, maxVal = 100, skipUI = false) {
       const id = "L_" + Date.now() + "_" + Math.floor(Math.random() * 9999);
       const c = document.createElement("canvas");
       c.width = stCanvas.width; c.height = stCanvas.height;
@@ -737,8 +788,10 @@
       updateLayerThumbnail(layer);
       layers.unshift(layer);
       activeLayerId = id;
-      renderLayerUI();
-      compositeStudio();
+      if (!skipUI) {
+        renderLayerUI();
+        compositeStudio();
+      }
       return layer;
     }
 
@@ -746,7 +799,7 @@
     function pushUndo(layer) {
       if (!layer) return;
       undoStack.push({ layerId: layer.id, data: layer.ctx.getImageData(0, 0, layer.canvas.width, layer.canvas.height) });
-      if (undoStack.length > 8) undoStack.shift();
+      if (undoStack.length > 6) undoStack.shift();
     }
     document.getElementById("st-undo").addEventListener("click", () => {
       if (undoStack.length === 0) return;
@@ -771,6 +824,7 @@
         stCtx.beginPath(); stCtx.moveTo(stCanvas.width / 2, 0); stCtx.lineTo(stCanvas.width / 2, stCanvas.height); stCtx.stroke(); stCtx.restore();
       }
     }
+
     function hexToRgba(hex) {
       const n = parseInt(hex.slice(1), 16);
       return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255];
@@ -816,8 +870,9 @@
 
     function drawStroke(layer, p1, p2, pressure) {
       const baseSize = parseFloat(document.getElementById("opt-bsize").value);
+      const scaleFactor = Math.max(1, stCanvas.width / 512);
       const p = pressure > 0 ? pressure : 0.5;
-      const size = Math.max(1, baseSize * (0.3 + p * 1.1));
+      const size = Math.max(1, baseSize * scaleFactor * (0.3 + p * 1.1));
       const ctx = layer.ctx;
       ctx.save();
       ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = size;
@@ -861,7 +916,7 @@
       if (activePointers.size === 2) {
         const pts = Array.from(activePointers.values());
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-        if (lastPinchDist > 0) { viewScale = Math.max(0.2, Math.min(5, viewScale * (dist / lastPinchDist))); updateViewTransform(); }
+        if (lastPinchDist > 0) { viewScale = Math.max(0.2, Math.min(8, viewScale * (dist / lastPinchDist))); updateViewTransform(); }
         lastPinchDist = dist; return;
       }
       if (!isDrawing) return;
@@ -880,7 +935,7 @@
     };
     stCenter.addEventListener("pointerup", endPtr);
     stCenter.addEventListener("pointercancel", endPtr);
-    stCenter.addEventListener("wheel", (e) => { e.preventDefault(); viewScale = Math.max(0.2, Math.min(5, viewScale * (e.deltaY < 0 ? 1.1 : 0.9))); updateViewTransform(); }, { passive: false });
+    stCenter.addEventListener("wheel", (e) => { e.preventDefault(); viewScale = Math.max(0.2, Math.min(8, viewScale * (e.deltaY < 0 ? 1.1 : 0.9))); updateViewTransform(); }, { passive: false });
 
     document.querySelectorAll(".tool-btn[data-tool]").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -898,6 +953,7 @@
     document.getElementById("opt-onion").addEventListener("change", compositeStudio);
     document.getElementById("btn-add-layer").addEventListener("click", () => addLayer("新規レイヤー" + (layers.length + 1)));
     document.getElementById("btn-dup-layer").addEventListener("click", () => { const s = getActiveLayer(); if (s) addLayer(s.name + "_コピー", s.canvas, s.rigType, s.minVal, s.maxVal); });
+
     function renderLayerUI() {
       stLayerList.innerHTML = "";
       layers.forEach((l, idx) => {
@@ -984,7 +1040,6 @@
     async function blobToDecodedImage(blob, fileName) {
       let targetBlob = blob;
       if (/\.(heic|heif)$/i.test(fileName)) {
-        statusText.textContent = "HEIC/HEIF画像を変換中...";
         if (!heicLib) { const mod = await import(HEIC_URL); heicLib = mod.default || mod; }
         const converted = await heicLib({ blob, toType: "image/png" });
         targetBlob = Array.isArray(converted) ? converted[0] : converted;
@@ -995,13 +1050,10 @@
       return img;
     }
 
-    // 最初の画像の縦横比を保ったままキャンバス解像度を設定
+    // 縮小一切なし！元の画像の解像度（naturalWidth x naturalHeight）を100%そのまま引き継ぐ
     function fitCanvasToFirstImage(img) {
-      const w = img.naturalWidth || 512, h = img.naturalHeight || 512;
-      const maxSide = 1024;
-      const ratio = Math.min(1, maxSide / Math.max(w, h));
-      stCanvas.width = Math.round(w * ratio);
-      stCanvas.height = Math.round(h * ratio);
+      stCanvas.width = img.naturalWidth || 512;
+      stCanvas.height = img.naturalHeight || 512;
     }
 
     const fileInput = document.getElementById("file-input");
@@ -1013,59 +1065,93 @@
     fileInput.addEventListener("change", async (e) => {
       const files = Array.from(e.target.files || []);
       if (files.length === 0) return;
-      statusText.textContent = "ファイルを読み込み中...";
+
+      showProgress(5, "ファイルを解析中...", files[0].name);
+      await new Promise(r => setTimeout(r, 20));
 
       try {
         if (!isStudioOpen) { layers = []; undoStack = []; }
         let sized = layers.length > 0;
 
+        // 処理対象のアイテムリストを先に作成して総数を把握
+        const tasks = [];
         for (const file of files) {
           if (/\.zip$/i.test(file.name)) {
+            showProgress(10, "ZIPを展開中...", file.name);
             const buf = await file.arrayBuffer();
             const zip = await JSZip.loadAsync(buf, { decodeFileName: decodeZipFilename });
             const paths = Object.keys(zip.files).filter(p => !zip.files[p].dir && IMG_EXT_REGEX.test(p)).sort();
-
             for (const path of paths) {
-              const blob = await zip.files[path].async("blob");
-              const img = await blobToDecodedImage(blob, path);
-              if (!sized && img.naturalWidth > 0) { fitCanvasToFirstImage(img); sized = true; }
-              const parts = path.split("/");
-              const baseName = parts[parts.length - 1];
-              const folder = parts.length >= 2 ? parts[parts.length - 2] : "";
-              let rig = "always";
-              if (folder.includes("目") || baseName.includes("目")) rig = "eye";
-              else if (folder.includes("口") || baseName.includes("口")) rig = "mouth";
-              addLayer(baseName, img, rig, 0, 100);
+              tasks.push({ type: "zip", entry: zip.files[path], path });
             }
           } else if (IMG_EXT_REGEX.test(file.name) || file.type.startsWith("image/")) {
-            const img = await blobToDecodedImage(file, file.name);
-            if (!sized && img.naturalWidth > 0) { fitCanvasToFirstImage(img); sized = true; }
-            addLayer(file.name, img, "always", 0, 100);
+            tasks.push({ type: "file", file, path: file.name });
           }
         }
+
+        const total = Math.max(1, tasks.length);
+        for (let i = 0; i < tasks.length; i++) {
+          const t = tasks[i];
+          const pct = 15 + ((i + 1) / total) * 80;
+          showProgress(pct, `画像を読み込み中 (${i + 1}/${total})...`, t.path);
+
+          const blob = t.type === "zip" ? await t.entry.async("blob") : t.file;
+          const img = await blobToDecodedImage(blob, t.path);
+
+          if (!sized && img.naturalWidth > 0) {
+            fitCanvasToFirstImage(img);
+            sized = true;
+          }
+
+          const parts = t.path.split("/");
+          const baseName = parts[parts.length - 1];
+          const folder = parts.length >= 2 ? parts[parts.length - 2] : "";
+          let rig = "always";
+          if (t.type === "zip") {
+            if (folder.includes("目") || baseName.includes("目")) rig = "eye";
+            else if (folder.includes("口") || baseName.includes("口")) rig = "mouth";
+          }
+          addLayer(baseName, img, rig, 0, 100, true);
+
+          // ブラウザのUI描画をブロックしないよう数枚ごとに一瞬譲る
+          if (i % 3 === 0) await new Promise(r => setTimeout(r, 5));
+        }
+
+        showProgress(98, "レイヤーを構築中...", "完了まであと少しです");
+        await new Promise(r => setTimeout(r, 20));
 
         if (layers.length > 0) {
           if (!isStudioOpen) switchToStudio();
           else { renderLayerUI(); compositeStudio(); }
-          statusText.textContent = "ファイル読み込み完了（" + layers.length + "レイヤー）";
+          statusText.textContent = `読込完了（${layers.length}枚 / 元解像度 ${stCanvas.width}x${stCanvas.height}px）`;
         }
       } catch (err) {
         statusText.textContent = "読込エラー: " + err.message;
+      } finally {
+        hideProgress();
       }
     });
 
     document.getElementById("st-zip-out").addEventListener("click", async () => {
-      const outZip = new JSZip();
-      for (let i = 0; i < layers.length; i++) {
-        const l = layers[i];
-        const blob = await new Promise(res => l.canvas.toBlob(res, "image/png"));
-        const fname = String(i + 1).padStart(2, "0") + "_" + (l.name.replace(IMG_EXT_REGEX, "") || "layer") + ".png";
-        outZip.file(fname, blob);
-      }
-      const zipBlob = await outZip.generateAsync({ type: "blob", compression: "STORE" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(zipBlob); a.download = "avatar_layers.zip"; a.click();
-    });
-    function initDefaultSampleLayers() {
+      showProgress(5, "ZIP書き出し準備中...", "高解像度PNGをパッケージングします");
+      await new Promise(r => setTimeout(r, 20));
+      try {
+        const outZip = new JSZip();
+        const total = Math.max(1, layers.length);
+        for (let i = 0; i < layers.length; i++) {
+          const l = layers[i];
+          showProgress(10 + ((i + 1) / total) * 80, `書き出し中 (${i + 1}/${total})...`, l.name);
+          const blob = await new Promise(res => l.canvas.toBlob(res, "image/png"));
+          const fname = String(i + 1).padStart(2, "0") + "_" + (l.name.replace(IMG_EXT_REGEX, "") || "layer") + ".png";
+          outZip.file(fname, blob);
+        }
+        showProgress(95, "ZIPファイルを生成中...", "まもなくダウンロードされます");
+        const zipBlob = await outZip.generateAsync({ type: "blob", compression: "STORE" });
+const a = document.createElement("a"); a.href = URL.createObjectURL(zipBlob); a.download = "avatar_layers.zip"; a.click();
+} finally {
+hideProgress();
+}
+});    function initDefaultSampleLayers() {
       stCanvas.width = 512; stCanvas.height = 512;
       const base = addLayer("01_体と輪郭", null, "always", 0, 100);
       const b = base.ctx;
