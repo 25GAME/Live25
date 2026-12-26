@@ -68,7 +68,7 @@
       display: none; align-items: center; justify-content: center; z-index: 60; padding: 16px;
     }
     #info-modal {
-      width: min(520px, 94vw); max-height: 84vh; background: #1e1e2e;
+      width: min(540px, 94vw); max-height: 85vh; background: #1e1e2e;
       border: 1px solid #585b70; border-radius: 12px; padding: 18px;
       display: flex; flex-direction: column; box-shadow: 0 12px 32px rgba(0,0,0,0.75);
     }
@@ -78,10 +78,10 @@
     }
     #info-modal-title { margin: 0; font-size: 16px; color: #f9e2af; font-weight: bold; }
     #info-modal-body {
-      overflow-y: auto; font-size: 13px; line-height: 1.7; color: #cdd6f4; padding-right: 6px;
+      overflow-y: auto; font-size: 13px; line-height: 1.75; color: #cdd6f4; padding-right: 6px;
     }
     #info-modal-body h4 {
-      margin: 14px 0 6px; color: #89b4fa; font-size: 13.5px;
+      margin: 16px 0 6px; color: #89b4fa; font-size: 13.5px;
       border-left: 3px solid #89b4fa; padding-left: 8px;
     }
     #info-modal-body p { margin: 0 0 8px; }
@@ -565,39 +565,67 @@
       guide: {
         title: "使い方・操作ガイド",
         html: `
-          <h4>1. Live2DモデルZIP（.model3.json / .moc3）の読み込み</h4>
-          <p>「ファイル読込」からLive2Dランタイム入りZIP（tororo・hijikiなど）を選択すると、自動でLive2Dモードに切り替わり、顔の角度・目・口・物理演算が連動します。複数モデル入りのZIPは「モデル切替」で切り替えられます。</p>
-          <h4>2. ゆっくり式立ち絵ZIP・画像ファイルの動かし方</h4>
+          <h4>1. 基本のトラッキング操作</h4>
+          <p>カメラアクセスを許可すると、顔の傾き・まばたき・口パク・視線に合わせてアバターが連動します。正面位置がずれた場合は「位置リセット」ボタンを押してください。</p>
+          <h4>2. モデルZIP（Live2D形式）の読み込み</h4>
+          <p>「ファイル読込」からランタイム一式（.model3.json / .moc3 / テクスチャPNG）を含むZIPファイルを選択すると、自動でモデルモードに切り替わります。複数モデルが含まれる場合は「モデル切替」ボタンで切り替えられます。</p>
+          <h4>3. レイヤー分け立ち絵ZIP・画像ファイルの活用</h4>
           <ul>
-            <li>「ファイル読込」から立ち絵ZIPを読み込むと、フォルダ名（目・左目・右目・口・照れ）から連動設定と反応範囲が自動で割り当てられます。</li>
-            <li>笑顔目やジト目など余分な差分が重なっている場合は、使いたい差分だけ「表示」にして<b>「範囲自動等分」</b>ボタンを押すと0〜100%に再分割されます。</li>
+            <li>パーツ分けされた立ち絵ZIPを読み込むと、フォルダ名（目・左目・右目・口・照れ）から連動先と反応範囲が自動で割り当てられます。</li>
+            <li>複数の表情差分が重なっている場合は、使いたい差分だけ「表示」にして<b>「範囲自動等分」</b>ボタンを押すと0〜100%に再分割されます。</li>
+            <li>対応形式：<b>PNG, JPG, JPEG, WebP, SVG, HEIC, HEIF, ZIP</b>（元画像の解像度・縦横比をそのまま引き継ぎます）。</li>
           </ul>
-          <h4>3. キャンバス編集・書き出し</h4>
-          <p>対応形式：<b>PNG, JPG, JPEG, WebP, SVG, HEIC, HEIF, ZIP</b>（元解像度・縦横比を100%引き継ぎます）。</p>
         `
       },
       terms: {
         title: "利用規約",
         html: `
           <h4>第1条（適用範囲）</h4>
-          <p>本規約は、当Webアプリケーション（以下「本サービス」）の利用に関する一切の関係に適用されます。</p>
+          <p>本規約は、当Webアプリケーション（以下「本サービス」）の利用に関する一切の関係に適用されます。ユーザーは本サービスを利用した時点で、本規約のすべての条項に同意したものとみなされます。</p>
           <h4>第2条（知的財産権および素材の取り扱い）</h4>
-          <p>ユーザーが本サービスに読み込む画像・ZIP・Live2Dモデルデータについて、ユーザーは自らが正当な権利または利用許諾を有していることを保証するものとします。</p>
-          <h4>第3条（実況・配信・動画投稿について）</h4>
-          <p>収益化を含め、個人・法人問わず自由に行っていただけます（事前連絡不要）。投稿の際は概要欄にサイトURLの記載をお願いいたします。</p>
-          <h4>第4条（免責事項）</h4>
-          <p>本サービスの利用により生じたあらゆる損害について、運営者は一切の責任を負いません。</p>
+          <p>本サービスのプログラム、デザイン、標準アバターデータに関する知的財産権は運営者または正当な権利者に帰属します。ユーザーが本サービスに読み込む画像ファイル・ZIPファイル・モデルデータ等について、ユーザーは自らが正当な権利（著作権または利用許諾）を有していることを保証するものとし、第三者の権利を侵害する素材の無断利用を固く禁じます。</p>
+          <h4>第3条（実況・配信・動画投稿・収益化について）</h4>
+          <ul>
+            <li>本サービスを用いた実況・生配信・動画投稿は、収益化を含め個人・法人問わず自由に行っていただけます（事前の連絡は不要です）。</li>
+            <li>投稿または配信を行う際は、概要欄等に本サービスのURLを記載してください。</li>
+            <li>公序良俗に反する内容、違法行為、または本サービスや第三者のイメージを著しく損なう態様での利用は禁止します。</li>
+          </ul>
+          <h4>第4条（禁止事項）</h4>
+          <ul>
+            <li>法令または公序良俗に反する行為</li>
+            <li>第三者の著作権、肖像権、プライバシー権、その他の権利を侵害する行為</li>
+            <li>本サービスのシステムへの不正アクセス、リバースエンジニアリング、または運営を妨害する行為</li>
+          </ul>
+          <h4>第5条（第三者ソフトウェア・SDKの利用）</h4>
+          <p>本サービスは、顔認識およびモデル描画のためにMediaPipe、PixiJS、Live2D Cubism SDK等の第三者ライブラリを利用しています。ユーザーはこれらのライブラリに適用される各提供元のライセンス条件および利用規約を遵守するものとします。</p>
+          <h4>第6条（免責事項および保証の否認）</h4>
+          <p>本サービスは現状有姿で提供されるものであり、特定の目的への適合性、動作の完全性、継続性を保証するものではありません。本サービスの利用または利用不能によりユーザーまたは第三者に生じたあらゆる損害（データの消失、端末の不具合、配信トラブル等を含む）について、運営者は一切の責任を負いません。</p>
+          <h4>第7条（サービス内容の変更・中断・終了）</h4>
+          <p>運営者は、ユーザーへの事前通知なく本サービスの機能変更、仕様改定、一時中断、または提供終了を行うことができるものとします。</p>
+          <h4>第8条（準拠法および管轄）</h4>
+          <p>本規約の解釈および適用にあたっては日本法を準拠法とし、本サービスに関して紛争が生じた場合は運営者の所在地を管轄する裁判所を専属的合意管轄裁判所とします。</p>
         `
       },
       privacy: {
         title: "プライバシーポリシー",
         html: `
-          <h4>第1条（カメラ映像の完全ローカル処理）</h4>
-          <p>取得されたカメラ映像および顔認識データはすべてお使いの端末（ブラウザのメモリ）内のみでリアルタイム処理されます。</p>
-          <h4>第2条（外部サーバーへの送信・保存の不存在）</h4>
-          <p>カメラ映像、特徴点データ、読み込んだ画像・ZIP・モデルファイルが外部サーバーへ送信・保存されることは一切ありません。</p>
-          <h4>第3条（カメラの物理停止制御）</h4>
-          <p>「一時停止」中および「キャンバス編集モード」の閲覧中は、カメラデバイスへのアクセス自体をプログラム上で完全に停止します。</p>
+          <h4>第1条（基本方針）</h4>
+          <p>本サービスは、ユーザーのプライバシー保護を最優先事項として設計されています。カメラ映像、顔認識データ、およびユーザーが読み込む各種ファイルの取り扱いについて以下の通り定めます。</p>
+          <h4>第2条（カメラ映像・生体データの完全ローカル処理）</h4>
+          <p>本サービスは顔の動き（ランドマーク座標・表情スコア）を検出するためにお使いの端末のカメラを使用しますが、<b>取得されたカメラ映像および解析された顔データはすべてお使いの端末（Webブラウザのメモリ）内のみでリアルタイムに処理されます。</b></p>
+          <h4>第3条（外部サーバーへの送信・保存の不存在）</h4>
+          <p>カメラの映像データ、顔の特徴点データ、およびユーザーが本サービスに読み込んだ画像・ZIP・モデルファイルが、運営者のサーバーや外部の第三者サーバーへ送信・保存・収集・学習利用されることは一切ありません。</p>
+          <h4>第4条（カメラハードウェアの物理停止制御）</h4>
+          <p>プライバシー保護を徹底するため、以下の状態においてはカメラデバイスへのアクセスストリーム自体をプログラム上で即座に切断（ハードウェア停止）し、カメラを一切使用しません。</p>
+          <ul>
+            <li>「一時停止」ボタンを押している間</li>
+            <li>「キャンバス編集モード」を開いている間</li>
+            <li>「ファイル読込」からデータを展開・解析している間</li>
+          </ul>
+          <h4>第5条（外部通信・アクセス解析について）</h4>
+          <p>本サービスはアプリケーションの動作に必要なオープンソースライブラリおよびAIモデルファイルをCDN経由で取得しますが、その際にユーザーのカメラ映像や個人を特定する情報が送信されることはありません。</p>
+          <h4>第6条（プライバシーポリシーの変更）</h4>
+          <p>本ポリシーの内容は、法令の改正や機能改善に伴い、ユーザーへの事前通知なく改定されることがあります。改定後のポリシーは本サービス上に表示された時点から効力を生じるものとします。</p>
         `
       },
       contact: {
@@ -649,28 +677,28 @@
     const pauseBtn = document.getElementById("pause-btn");
     const statusText = document.getElementById("status");
 
-    let cameraStream = null, isCameraActive = false, isUserPaused = false, isStudioOpen = false;
+    let cameraStream = null, isCameraActive = false, isUserPaused = false, isStudioOpen = false, isFileLoading = false;
 
-    function stopCameraHardware() {
+    function stopCameraHardware(reason = "カメラ完全停止中（プライバシー保護）") {
       if (cameraStream) {
         cameraStream.getTracks().forEach(track => track.stop());
         cameraStream = null;
       }
       video.srcObject = null;
       isCameraActive = false;
-      camBadge.textContent = "カメラ完全停止中（プライバシー保護）";
+      camBadge.textContent = reason;
       camBadge.classList.add("off");
     }
 
     async function startCameraHardware() {
-      if (isCameraActive || isUserPaused || isStudioOpen) return;
+      if (isCameraActive || isUserPaused || isStudioOpen || isFileLoading) return;
       try {
         camBadge.textContent = "カメラ起動中...";
         camBadge.classList.remove("off");
         const stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: "user", width: { ideal: 240 }, height: { ideal: 180 }, frameRate: { ideal: 24, max: 30 } }
         });
-        if (isStudioOpen || isUserPaused) { stream.getTracks().forEach(t => t.stop()); return; }
+        if (isStudioOpen || isUserPaused || isFileLoading) { stream.getTracks().forEach(t => t.stop()); return; }
         cameraStream = stream;
         video.srcObject = stream;
         await new Promise(res => { video.onloadeddata = res; });
@@ -697,13 +725,12 @@
     const backDefaultBtn = document.getElementById("back-default-btn");
 
     let canvasW = 512, canvasH = 512;
-    // avatarMode: "shape" | "canvas" | "live2d"
     let avatarMode = "shape";
     let layers = [], activeLayerId = null, undoStack = [];
 
     function switchToStudio() {
       isStudioOpen = true;
-      stopCameraHardware();
+      stopCameraHardware("カメラ完全停止中（キャンバス編集中）");
       liveView.style.display = "none";
       studioView.style.display = "flex";
       if (layers.length === 0) initDefaultSampleLayers();
@@ -755,22 +782,29 @@
 
     function loadScriptTag(src) {
       return new Promise((resolve, reject) => {
-        if (document.querySelector(`script[src="${src}"]`)) { resolve(); return; }
+        const existing = document.querySelector(`script[src="${src}"]`);
+        if (existing && existing.dataset.loaded === "1") { resolve(); return; }
         const s = document.createElement("script");
         s.src = src;
-        s.onload = resolve;
+        s.async = false;
+        s.onload = () => { s.dataset.loaded = "1"; resolve(); };
         s.onerror = () => reject(new Error("スクリプト読込失敗: " + src));
         document.head.appendChild(s);
       });
     }
 
     async function ensureLive2DEngine() {
-      if (l2dEngineLoaded) return;
-      showProgress(12.0, "Live2Dエンジン読込中...", "Cubism Core / PixiJS を初期化しています", "");
+      if (l2dEngineLoaded && window.PIXI && window.PIXI.live2d) return;
+      showProgress(12.0, "描画エンジン読込中...", "Cubism Core / PixiJS を順番に初期化しています", "");
       await yieldFrame();
       await loadScriptTag(CUBISM_CORE_URL);
       await loadScriptTag(PIXI_URL);
+      // window.PIXI がグローバルに確実に公開されてから cubism4.min.js をロード
+      if (!window.PIXI) throw new Error("PixiJSの初期化に失敗しました");
       await loadScriptTag(PIXI_L2D_URL);
+      if (!window.PIXI.live2d || !window.PIXI.live2d.Live2DModel) {
+        throw new Error("Live2D表示プラグインの初期化に失敗しました");
+      }
       l2dEngineLoaded = true;
     }
 
@@ -786,10 +820,9 @@
 
     async function loadLive2DModelFromZip(zip, modelJsonPath) {
       await ensureLive2DEngine();
-      showProgress(45.0, "Live2Dモデル構築中...", "model3.json とテクスチャを解析中", modelJsonPath);
+      showProgress(45.0, "モデルデータ構築中...", "設定JSONとテクスチャを解析中", modelJsonPath);
       await yieldFrame();
 
-      // 古いBlobURLを解放
       l2dBlobUrls.forEach(u => URL.revokeObjectURL(u));
       l2dBlobUrls = [];
 
@@ -797,46 +830,55 @@
       const modelJson = JSON.parse(jsonText);
       const baseDir = modelJsonPath.includes("/") ? modelJsonPath.substring(0, modelJsonPath.lastIndexOf("/")) : "";
 
-      const toBlobUrl = async (relPath, mime = "") => {
-        if (!relPath) return relPath;
-        const fullPath = resolveZipRelativePath(baseDir, relPath);
-        const entry = zip.files[fullPath];
-        if (!entry) return relPath;
-        const rawBlob = await entry.async("blob");
-        const typedBlob = mime ? new Blob([rawBlob], { type: mime }) : rawBlob;
-        const url = URL.createObjectURL(typedBlob);
+      // ZIP内の全ファイルをメモリ上のBlobURLマップへ事前登録
+      const blobMap = {};
+      const allPaths = Object.keys(zip.files).filter(p => !zip.files[p].dir);
+      for (let i = 0; i < allPaths.length; i++) {
+        const p = allPaths[i];
+        if (!p.startsWith(baseDir)) continue;
+        const lower = p.toLowerCase();
+        if (lower.endsWith(".cmo3") || lower.endsWith(".can3")) continue;
+        let mime = "";
+        if (lower.endsWith(".json")) mime = "application/json";
+        else if (lower.endsWith(".png")) mime = "image/png";
+        else if (lower.endsWith(".moc3")) mime = "application/octet-stream";
+        const rawBlob = await zip.files[p].async("blob");
+        const url = URL.createObjectURL(mime ? new Blob([rawBlob], { type: mime }) : rawBlob);
         l2dBlobUrls.push(url);
-        return url;
-      };
+        blobMap[p] = url;
+      }
 
       const refs = modelJson.FileReferences || {};
-      if (refs.Moc) {
-        showProgress(55.0, "Live2Dモデル構築中...", "MOC3バイナリデータを展開中", refs.Moc);
-        refs.Moc = await toBlobUrl(refs.Moc, "application/octet-stream");
-      }
+      const mapRel = (relPath) => {
+        if (!relPath) return relPath;
+        const full = resolveZipRelativePath(baseDir, relPath);
+        return blobMap[full] || relPath;
+      };
+
+      if (refs.Moc) refs.Moc = mapRel(refs.Moc);
       if (Array.isArray(refs.Textures)) {
-        for (let i = 0; i < refs.Textures.length; i++) {
-          showProgress(65.0 + (i / refs.Textures.length) * 15, "テクスチャ展開中...", `テクスチャ (${i + 1}/${refs.Textures.length})`, refs.Textures[i]);
-          refs.Textures[i] = await toBlobUrl(refs.Textures[i], "image/png");
-        }
+        refs.Textures = refs.Textures.map(t => mapRel(t));
       }
-      if (refs.Physics) refs.Physics = await toBlobUrl(refs.Physics, "application/json");
-      if (refs.Pose) refs.Pose = await toBlobUrl(refs.Pose, "application/json");
-      if (refs.DisplayInfo) refs.DisplayInfo = await toBlobUrl(refs.DisplayInfo, "application/json");
+      if (refs.Physics) refs.Physics = mapRel(refs.Physics);
+      if (refs.Pose) refs.Pose = mapRel(refs.Pose);
+      if (refs.DisplayInfo) refs.DisplayInfo = mapRel(refs.DisplayInfo);
       if (refs.Motions) {
         for (const group of Object.values(refs.Motions)) {
           if (Array.isArray(group)) {
             for (const m of group) {
-              if (m.File) m.File = await toBlobUrl(m.File, "application/json");
+              if (m.File) m.File = mapRel(m.File);
             }
           }
         }
       }
+      if (Array.isArray(refs.Expressions)) {
+        for (const exp of refs.Expressions) {
+          if (exp.File) exp.File = mapRel(exp.File);
+        }
+      }
 
-      // pixi-live2d-display が拡張子を判定できるよう仮想URLオブジェクトを生成
-      const patchedJsonBlob = new Blob([JSON.stringify(modelJson)], { type: "application/json" });
-      const patchedJsonUrl = URL.createObjectURL(patchedJsonBlob);
-      l2dBlobUrls.push(patchedJsonUrl);
+      // pixi-live2d-display が JSON オブジェクト直接渡し＋urlメタデータで動作するよう構築
+      modelJson.url = modelJsonPath;
 
       if (!pixiApp) {
         pixiApp = new window.PIXI.Application({
@@ -856,23 +898,18 @@
         currentL2DModel = null;
       }
 
-      showProgress(88.0, "Live2Dレンダラー起動中...", "モデルをステージに配置しています", modelJsonPath);
+      showProgress(85.0, "モデルレンダラー起動中...", "モデルをステージに配置しています", modelJsonPath);
       await yieldFrame();
 
       const Live2DModel = window.PIXI.live2d.Live2DModel;
-      const model = await Live2DModel.from(
-        { url: patchedJsonUrl, name: modelJsonPath },
-        { autoInteract: false, autoUpdate: true }
-      );
+      const model = await Live2DModel.from(modelJson, { autoInteract: false, autoUpdate: true });
 
-      // ステージサイズに合わせて中央フィット
-      const scale = Math.min(640 / model.width, 760 / model.height);
+      const scale = Math.min(640 / Math.max(1, model.width), 760 / Math.max(1, model.height));
       model.scale.set(scale);
       model.anchor.set(0.5, 0.5);
       model.x = 340;
       model.y = 410;
 
-      // 自動まばたき・自動モーションをオフにしてカメラの顔認識と直結させる
       if (model.internalModel && model.internalModel.motionManager) {
         model.internalModel.motionManager.stopAllMotions();
       }
@@ -882,18 +919,22 @@
 
       const shortName = modelJsonPath.split("/").pop().replace(".model3.json", "");
       l2dSwitchBtn.textContent = `モデル切替 (${shortName})`;
-      statusText.textContent = `Live2D稼働中: ${shortName}`;
+      statusText.textContent = `Live2Dモデル稼働中: ${shortName}`;
     }
 
     l2dSwitchBtn.addEventListener("click", async () => {
       if (!l2dZipInstance || l2dModelPaths.length <= 1) return;
+      isFileLoading = true;
+      stopCameraHardware("カメラ停止中（モデル切替中）");
       l2dCurrentIndex = (l2dCurrentIndex + 1) % l2dModelPaths.length;
       try {
         await loadLive2DModelFromZip(l2dZipInstance, l2dModelPaths[l2dCurrentIndex]);
       } catch (err) {
-        statusText.textContent = "Live2D切替エラー: " + err.message;
+        statusText.textContent = "モデル切替エラー: " + err.message;
       } finally {
+        isFileLoading = false;
         hideProgress();
+        await startCameraHardware();
       }
     });
 
@@ -1290,7 +1331,7 @@
       stGuideCanvas.width = w; stGuideCanvas.height = h;
     }
 
-    function detectYukkuriRigType(folderName, fileName) {
+    function detectPartRigType(folderName, fileName) {
       const target = folderName + "/" + fileName;
       if (target.includes("左目")) return "eyeL";
       if (target.includes("右目")) return "eyeR";
@@ -1301,21 +1342,41 @@
     }
 
     const fileInput = document.getElementById("file-input");
-    document.getElementById("zip-btn").addEventListener("click", () => { fileInput.value = ""; fileInput.click(); });
-    document.getElementById("st-file-in").addEventListener("click", () => { fileInput.value = ""; fileInput.click(); });
+
+    function triggerFilePicker() {
+      // ファイル選択ダイアログを開く瞬間からカメラを完全停止
+      isFileLoading = true;
+      stopCameraHardware("カメラ完全停止中（ファイル選択・読込中）");
+      fileInput.value = "";
+      fileInput.click();
+    }
+
+    document.getElementById("zip-btn").addEventListener("click", triggerFilePicker);
+    document.getElementById("st-file-in").addEventListener("click", triggerFilePicker);
+
+    // キャンセル（選択せず閉じた）時もカメラ状態を復帰
+    fileInput.addEventListener("cancel", async () => {
+      isFileLoading = false;
+      await startCameraHardware();
+    });
 
     const IMG_EXT_REGEX = /\.(png|jpe?g|webp|svg|heic|heif)$/i;
     const yieldFrame = () => new Promise(r => requestAnimationFrame(r));
 
     fileInput.addEventListener("change", async (e) => {
       const files = Array.from(e.target.files || []);
-      if (files.length === 0) return;
+      if (files.length === 0) {
+        isFileLoading = false;
+        await startCameraHardware();
+        return;
+      }
 
+      isFileLoading = true;
+      stopCameraHardware("カメラ完全停止中（データ展開・読込中）");
       showProgress(1.0, "ファイル解析中...", "ステップ 1/4: ファイル種別を判定しています", files[0].name);
       await yieldFrame();
 
       try {
-        // ZIP内に .model3.json が含まれていればLive2Dモードで起動
         if (files.length === 1 && /\.zip$/i.test(files[0].name)) {
           const buf = await files[0].arrayBuffer();
           const zip = await JSZip.loadAsync(buf, { decodeFileName: decodeZipFilename });
@@ -1328,13 +1389,13 @@
             l2dModelPaths = modelFiles;
             l2dCurrentIndex = 0;
             await loadLive2DModelFromZip(zip, modelFiles[0]);
+            isFileLoading = false;
             await switchToLive("live2d");
             hideProgress();
             return;
           }
         }
 
-        // 通常画像・ゆっくり式立ち絵ZIPの読み込み処理
         if (!isStudioOpen) {
           layers.forEach(l => { if (l.canvas.parentNode) l.canvas.parentNode.removeChild(l.canvas); });
           layers = []; undoStack = [];
@@ -1377,7 +1438,7 @@
           const parts = t.path.split("/");
           const baseName = parts[parts.length - 1];
           const folder = parts.length >= 2 ? parts[parts.length - 2] : "";
-          const rig = t.type === "zip" ? detectYukkuriRigType(folder, baseName) : "always";
+          const rig = t.type === "zip" ? detectPartRigType(folder, baseName) : "always";
           addLayer(folder ? `${folder}/${baseName}` : baseName, img, rig, 0, 100, true);
         }
 
@@ -1386,15 +1447,20 @@
         showProgress(95.0, "画面構築中...", `ステップ 4/4: ${layers.length}枚のレイヤーリストを最終構築中`, `${canvasW} x ${canvasH} px`);
         await yieldFrame();
 
+        isFileLoading = false;
         if (layers.length > 0) {
           if (!isStudioOpen) switchToStudio();
           else { renderLayerUI(); syncLayerStackDOM(); }
           statusText.textContent = `読込完了（${layers.length}枚 / 元解像度 ${canvasW}x${canvasH}px）`;
+        } else {
+          await startCameraHardware();
         }
         showProgress(100.0, "完了しました", "読み込み完了", `${layers.length}レイヤー`);
         await yieldFrame();
       } catch (err) {
+        isFileLoading = false;
         statusText.textContent = "読込エラー: " + err.message;
+        await startCameraHardware();
       } finally {
         hideProgress();
       }
@@ -1469,7 +1535,7 @@
     pauseBtn.addEventListener("click", async () => {
       isUserPaused = !isUserPaused;
       if (isUserPaused) {
-        stopCameraHardware();
+        stopCameraHardware("カメラ完全停止中（プライバシー保護）");
         pauseBtn.textContent = "再開";
         pauseBtn.classList.add("paused");
         statusText.textContent = "一時停止中（カメラ完全OFF）";
@@ -1495,7 +1561,7 @@
         });
         pauseBtn.disabled = false;
         pauseBtn.textContent = "一時停止";
-        statusText.textContent = "準備完了（Live2D ZIP・ゆっくり立ち絵ZIP・画像に対応）";
+        statusText.textContent = "準備完了（モデルZIP・パーツZIP・各種画像に対応）";
         await startCameraHardware();
       } catch (err) {
         statusText.textContent = "初期化エラー: " + err.message;
@@ -1563,7 +1629,7 @@
     let lastEyeLOpen = 1, lastEyeROpen = 1, lastSmile = 0;
 
     function predictWebcam() {
-      if (!isCameraActive || isUserPaused || isStudioOpen) return;
+      if (!isCameraActive || isUserPaused || isStudioOpen || isFileLoading) return;
 
       frameSkip = (frameSkip + 1) % 2;
       if (faceLandmarker && frameSkip === 0 && video.currentTime !== lastVideoTime) {
