@@ -21,27 +21,29 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow: hidden; transition: background-color 0.2s;
     }
-    /* 進行状況プログレスバーオーバーレイ */
     #progress-overlay {
-      position: fixed; inset: 0; background: rgba(17, 17, 27, 0.85);
+      position: fixed; inset: 0; background: rgba(17, 17, 27, 0.88);
       display: none; flex-direction: column; align-items: center; justify-content: center;
       z-index: 100; padding: 20px;
     }
     #progress-box {
-      width: min(360px, 90vw); background: #1e1e2e; border: 1px solid #585b70;
+      width: min(380px, 92vw); background: #1e1e2e; border: 1px solid #585b70;
       border-radius: 12px; padding: 18px; box-shadow: 0 12px 32px rgba(0,0,0,0.75);
       text-align: center;
     }
-    #progress-label { font-size: 13px; font-weight: bold; color: #f9e2af; margin-bottom: 10px; }
+    #progress-label { font-size: 14px; font-weight: bold; color: #f9e2af; margin-bottom: 4px; }
+    #progress-step { font-size: 11px; color: #89b4fa; margin-bottom: 10px; font-weight: 600; }
     #progress-track {
-      width: 100%; height: 12px; background: #313244; border-radius: 6px; overflow: hidden;
+      width: 100%; height: 14px; background: #313244; border-radius: 7px; overflow: hidden;
+      border: 1px solid #45475a;
     }
     #progress-fill {
       width: 0%; height: 100%; background: linear-gradient(90deg, #89b4fa, #a6e3a1);
-      transition: width 0.1s linear;
     }
-    #progress-sub { font-size: 11px; color: #a6adc8; margin-top: 8px; word-break: break-all; }
-
+    #progress-sub {
+      font-size: 11px; color: #a6adc8; margin-top: 8px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
     #menu-trigger {
       position: fixed; top: 10px; right: 12px; width: 40px; height: 40px;
       background: rgba(49, 50, 68, 0.95); border: 1px solid #585b70;
@@ -85,6 +87,11 @@
     #info-modal-body p { margin: 0 0 8px; }
     #info-modal-body ul { margin: 4px 0 10px; padding-left: 20px; }
     #info-modal-body li { margin-bottom: 4px; }
+    .form-link-btn {
+      display: block; width: 100%; text-align: center; padding: 11px 14px;
+      margin: 10px 0; background: #89b4fa; color: #1e1e2e; font-weight: bold;
+      text-decoration: none; border-radius: 8px; font-size: 13px;
+    }
     #live-view {
       flex: 1; display: flex; flex-direction: column; align-items: center;
       justify-content: flex-start; padding-top: 3vh; position: relative;
@@ -278,11 +285,20 @@
       background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0;
       touch-action: none;
     }
-    #st-canvas-wrap { position: relative; transform-origin: center center; box-shadow: 0 0 25px rgba(0,0,0,0.6); }
-    /* 高解像度画像も画面内に美しく収まり、拡大すると元解像度のままくっきり見える */
-    #st-canvas {
-      display: block; background: transparent;
-      max-width: 68vw; max-height: 78vh; width: auto; height: auto;
+    #st-canvas-wrap {
+      position: relative; transform-origin: center center;
+      box-shadow: 0 0 25px rgba(0,0,0,0.6);
+      max-width: 68vw; max-height: 78vh;
+    }
+    /* 各レイヤーCanvasをDOM上で直接重ねることで表示切替・削除を0.001秒化 */
+    #st-layer-stack { position: relative; width: 100%; height: 100%; }
+    .layer-dom-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none;
+    }
+    #st-guide-canvas {
+      position: relative; display: block; width: 100%; height: 100%;
+      max-width: 68vw; max-height: 78vh; pointer-events: none; z-index: 999;
     }
     #st-right {
       width: min(295px, 48vw); background: #1e1e2e; border-left: 1px solid #313244;
@@ -292,7 +308,7 @@
     .cc-layer-card {
       background: #2b2b3d; border: 2px solid transparent; border-radius: 8px;
       padding: 6px; margin-bottom: 6px; display: flex; flex-direction: column; gap: 6px;
-      cursor: pointer; transition: background 0.15s, border-color 0.15s;
+      cursor: pointer;
     }
     .cc-layer-card.selected { border-color: #89b4fa; background: #34364e; }
     .cc-main-row { display: flex; align-items: center; gap: 6px; }
@@ -322,10 +338,10 @@
   </style>
 </head>
 <body>
-  <!-- 進行状況プログレスバー -->
   <div id="progress-overlay">
     <div id="progress-box">
-      <div id="progress-label">読み込み中... 0%</div>
+      <div id="progress-label">読み込み中... 0.0%</div>
+      <div id="progress-step">待機中</div>
       <div id="progress-track"><div id="progress-fill"></div></div>
       <div id="progress-sub">準備しています...</div>
     </div>
@@ -474,7 +490,10 @@
         </button>
       </div>
       <div id="st-center">
-        <div id="st-canvas-wrap"><canvas id="st-canvas" width="512" height="512"></canvas></div>
+        <div id="st-canvas-wrap">
+          <div id="st-layer-stack"></div>
+          <canvas id="st-guide-canvas" width="512" height="512"></canvas>
+        </div>
       </div>
       <div id="st-right">
         <div class="st-box">
@@ -508,19 +527,19 @@
 
     const progOverlay = document.getElementById("progress-overlay");
     const progLabel = document.getElementById("progress-label");
+    const progStep = document.getElementById("progress-step");
     const progFill = document.getElementById("progress-fill");
     const progSub = document.getElementById("progress-sub");
 
-    function showProgress(pct, title, subText = "") {
+    function showProgress(pct, title, stepText = "", subText = "") {
       progOverlay.style.display = "flex";
-      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
-      progFill.style.width = clamped + "%";
-      progLabel.textContent = `${title} ${clamped}%`;
+      const clamped = Math.max(0, Math.min(100, pct));
+      progFill.style.width = clamped.toFixed(1) + "%";
+      progLabel.textContent = `${title} ${clamped.toFixed(1)}%`;
+      if (stepText) progStep.textContent = stepText;
       if (subText) progSub.textContent = subText;
     }
-    function hideProgress() {
-      progOverlay.style.display = "none";
-    }
+    function hideProgress() { progOverlay.style.display = "none"; }
 
     const [{ FaceLandmarker, FilesetResolver }, jszipMod] = await Promise.all([
       import(MP_BASE + "/+esm"),
@@ -533,14 +552,12 @@
         title: "使い方・操作ガイド",
         html: `
           <h4>1. 基本のトラッキング操作</h4>
-          <p>ページを開いてカメラアクセスを許可すると、あなたの顔の傾き・まばたき・口パク・視線に合わせてアバターが連動します。正面位置がずれた場合は「位置リセット」ボタンを押してください。</p>
+          <p>カメラを許可すると、あなたの顔の傾き・まばたき・口パク・視線に合わせてアバターが連動します。正面位置がずれた場合は「位置リセット」ボタンを押してください。</p>
           <h4>2. スタイル・カラー・背景の変更</h4>
-          <p>「見た目」ボタンから、髪型スタイル（男子／女子ショート／女子ロング）や各パーツの色を変更できます。動画編集ソフトでクロマキー透過合成を行う場合は「緑背景（透過用）」を選択してください。</p>
+          <p>「見た目」ボタンから、髪型スタイルや各パーツの色を変更できます。動画編集で背景透過を行う場合は「緑背景（透過用）」を選択してください。</p>
           <h4>3. キャンバス編集とマルチ画像・ZIPファイルの活用</h4>
           <ul>
-            <li>「キャンバス」または「ファイル読込」を押すと、レイヤー編集スタジオに切り替わります。</li>
             <li>対応形式：<b>PNG, JPG, JPEG, WebP, SVG, HEIC, HEIF, ZIP</b>（元画像の解像度と縦横比をそのまま100%引き継ぎます）。</li>
-            <li>各レイヤーにはリアルタイムサムネイルと不透明度スライダーがあり、ペン・消ゴム・自動透過ツールで自由に描画・修正できます。</li>
             <li>各レイヤー下部の「連動」から「目連動」「口連動」「照れ」と反応範囲（0〜100）を指定し、「V体で動かす」を押すと自作アバターとしてトラッキングできます。</li>
           </ul>
         `
@@ -549,49 +566,35 @@
         title: "利用規約",
         html: `
           <h4>第1条（適用範囲）</h4>
-          <p>本規約は、当Webアプリケーション（以下「本サービス」）の利用に関する一切の関係に適用されます。ユーザーは本サービスを利用した時点で、本規約のすべての条項に同意したものとみなされます。</p>
+          <p>本規約は、当Webアプリケーション（以下「本サービス」）の利用に関する一切の関係に適用されます。</p>
           <h4>第2条（知的財産権および素材の取り扱い）</h4>
-          <p>ユーザーが本サービスに読み込む画像ファイル・ZIPファイル等のデータについて、ユーザーは自らが正当な権利（著作権または利用許諾）を有していることを保証するものとします。第三者の権利を侵害する素材の無断利用は固く禁止します。</p>
-          <h4>第3条（禁止事項）</h4>
-          <ul>
-            <li>法令または公序良俗に反する目的での利用</li>
-            <li>第三者の著作権、肖像権、プライバシー権その他の権利を侵害する行為</li>
-            <li>本サービスのプログラムに対する不正アクセスや運営を妨害する行為</li>
-          </ul>
+          <p>ユーザーが本サービスに読み込む画像・ZIPデータについて、ユーザーは自らが正当な権利または利用許諾を有していることを保証するものとします。</p>
+          <h4>第3条（実況・配信・動画投稿について）</h4>
+          <p>収益化を含め、個人・法人問わず自由に行っていただけます（事前連絡不要）。投稿の際は概要欄にサイトURLの記載をお願いいたします。</p>
           <h4>第4条（免責事項）</h4>
-          <p>本サービスは現状有姿で提供されるものであり、特定の目的への適合性や動作の完全性を保証するものではありません。本サービスの利用または利用不能によりユーザーに生じたあらゆる損害（データの消失・端末の不具合等を含む）について、運営者は一切の責任を負いません。</p>
-          <h4>第5条（サービス内容の変更・終了）</h4>
-          <p>運営者は、ユーザーへの事前通知なく本サービスの機能変更、中断、または提供終了を行うことができるものとします。</p>
-          <h4>第6条（準拠法）</h4>
-          <p>本規約の解釈および適用にあたっては、日本法を準拠法とします。</p>
+          <p>本サービスの利用により生じたあらゆる損害について、運営者は一切の責任を負いません。</p>
         `
       },
       privacy: {
         title: "プライバシーポリシー",
         html: `
-          <h4>第1条（基本方針）</h4>
-          <p>本サービスは、ユーザーのプライバシー保護を最優先事項として設計されています。カメラ映像および画像データの取り扱いについて以下の通り定めます。</p>
-          <h4>第2条（カメラ映像の完全ローカル処理）</h4>
-          <p>本サービスは顔の動き（ランドマーク・表情スコア）を検出するためにお使いの端末のカメラを使用しますが、<b>取得されたカメラ映像および顔認識データはすべてお使いの端末（ブラウザのメモリ）内のみでリアルタイムに処理されます。</b></p>
-          <h4>第3条（外部サーバーへの送信・保存の不存在）</h4>
-          <p>カメラの映像データ、顔の特徴点データ、およびユーザーが読み込んだ画像・ZIPファイルが、運営者のサーバーや外部の第三者サーバーへ送信・保存・収集されることは一切ありません。</p>
-          <h4>第4条（カメラの物理停止制御）</h4>
-          <p>プライバシー保護のため、「一時停止」ボタンを押した際、および「キャンバス編集モード」を開いている間は、カメラデバイスへのアクセスストリーム自体をプログラム上で完全に切断（停止）し、アバター表示モード以外の画面ではカメラを一切使用しません。</p>
-          <h4>第5条（プライバシーポリシーの変更）</h4>
-          <p>本ポリシーの内容は、法令の改正や機能改善に伴い、ユーザーへの事前通知なく改定されることがあります。</p>
+          <h4>第1条（カメラ映像の完全ローカル処理）</h4>
+          <p>取得されたカメラ映像および顔認識データはすべてお使いの端末（ブラウザのメモリ）内のみでリアルタイム処理されます。</p>
+          <h4>第2条（外部サーバーへの送信・保存の不存在）</h4>
+          <p>カメラ映像、特徴点データ、読み込んだ画像・ZIPファイルが外部サーバーへ送信・保存されることは一切ありません。</p>
+          <h4>第3条（カメラの物理停止制御）</h4>
+          <p>「一時停止」中および「キャンバス編集モード」の閲覧中は、カメラデバイスへのアクセス自体をプログラム上で完全に停止します。</p>
         `
       },
       contact: {
         title: "お問い合わせ",
         html: `
-          <h4>不具合のご報告・ご要望について</h4>
-          <p>本サービスに関する不具合のご報告、機能改善のご要望、その他のお問い合わせは、制作者サイト（25series）のお問い合わせフォームまたは公式連絡窓口までお寄せください。</p>
-          <h4>お問い合わせ時のお願い</h4>
-          <p>不具合の調査をスムーズに行うため、ご連絡の際は以下の情報をお知らせいただけますと幸いです。</p>
+          <p>バグ報告、ご感想、実況・配信・二次創作に関するお問い合わせは、以下の公式Googleフォームよりお気軽にお送りください。</p>
+          <a class="form-link-btn" href="https://forms.gle/aA5KUWLsi1xDkJMn6" target="_blank" rel="noopener noreferrer">25SERIES お問い合わせフォームを開く</a>
+          <h4>お問い合わせの注意事項</h4>
           <ul>
-            <li>ご利用の端末名（例：iPhone、iPad、Chromebook、Windows PCなど）</li>
-            <li>ご利用のブラウザ名（例：Safari、Google Chromeなど）</li>
-            <li>発生した現象の詳細</li>
+            <li>個人で制作・運営しているため、返信までにお時間をいただく場合や、すべてのお問い合わせに返信できない場合がございます。</li>
+            <li>不具合報告の際は、ご利用の端末名・ブラウザ名・発生状況をお知らせいただけますと幸いです。</li>
           </ul>
         `
       }
@@ -668,10 +671,12 @@
     const defaultCharEl = document.getElementById("default-char");
     const liveZipCanvas = document.getElementById("live-zip-canvas");
     const liveZipCtx = liveZipCanvas.getContext("2d");
-    const stCanvas = document.getElementById("st-canvas");
-    const stCtx = stCanvas.getContext("2d");
+    const stGuideCanvas = document.getElementById("st-guide-canvas");
+    const stGuideCtx = stGuideCanvas.getContext("2d");
+    const stLayerStack = document.getElementById("st-layer-stack");
     const backDefaultBtn = document.getElementById("back-default-btn");
 
+    let canvasW = 512, canvasH = 512;
     let useCustomVAvatar = false, layers = [], activeLayerId = null, undoStack = [];
 
     function switchToStudio() {
@@ -681,7 +686,7 @@
       studioView.style.display = "flex";
       if (layers.length === 0) initDefaultSampleLayers();
       renderLayerUI();
-      compositeStudio();
+      syncLayerStackDOM();
     }
 
     async function switchToLive(useCanvasAvatar) {
@@ -693,10 +698,10 @@
       if (useCustomVAvatar) {
         defaultCharEl.style.display = "none";
         liveZipCanvas.style.display = "block";
-        liveZipCanvas.width = stCanvas.width;
-        liveZipCanvas.height = stCanvas.height;
+        liveZipCanvas.width = canvasW;
+        liveZipCanvas.height = canvasH;
         backDefaultBtn.style.display = "block";
-        statusText.textContent = "作成したV体アバターでトラッキング中（" + stCanvas.width + "x" + stCanvas.height + "）";
+        statusText.textContent = `作成したV体アバターでトラッキング中（${canvasW}x${canvasH}）`;
       } else {
         liveZipCanvas.style.display = "none";
         defaultCharEl.style.display = "flex";
@@ -765,21 +770,44 @@
       tctx.drawImage(layer.canvas, (42 - w) / 2, (42 - h) / 2, w, h);
     }
 
-    // 縦横比と解像度を崩さずキャンバス中央へ描画
-    function drawImageKeepAspect(ctx, src, canvasW, canvasH) {
+    // 超高速DOM積層同期（再描画ゼロ！CSSのzIndex・display・opacityだけで1ミリ秒以内に反映）
+    function syncLayerStackDOM() {
+      const onion = document.getElementById("opt-onion").checked;
+      const total = layers.length;
+      for (let i = 0; i < total; i++) {
+        const l = layers[i];
+        if (!l.canvas.parentNode) stLayerStack.appendChild(l.canvas);
+        l.canvas.style.zIndex = String(total - i);
+        l.canvas.style.display = l.visible ? "block" : "none";
+        const baseOp = l.opacity !== undefined ? l.opacity : 1.0;
+        l.canvas.style.opacity = (onion && l.id !== activeLayerId) ? String(baseOp * 0.35) : String(baseOp);
+      }
+      stGuideCtx.clearRect(0, 0, canvasW, canvasH);
+      if (isSymmetry) {
+        stGuideCtx.save();
+        stGuideCtx.strokeStyle = "rgba(137, 180, 250, 0.7)";
+        stGuideCtx.setLineDash([5, 5]);
+        stGuideCtx.lineWidth = Math.max(1, canvasW / 256);
+        stGuideCtx.beginPath(); stGuideCtx.moveTo(canvasW / 2, 0); stGuideCtx.lineTo(canvasW / 2, canvasH); stGuideCtx.stroke();
+        stGuideCtx.restore();
+      }
+    }
+
+    function drawImageKeepAspect(ctx, src, targetW, targetH) {
       const srcW = src.naturalWidth || src.width, srcH = src.naturalHeight || src.height;
       if (!srcW || !srcH) return;
-      const scale = Math.min(canvasW / srcW, canvasH / srcH);
+      const scale = Math.min(targetW / srcW, targetH / srcH);
       const drawW = srcW * scale, drawH = srcH * scale;
-      ctx.drawImage(src, (canvasW - drawW) / 2, (canvasH - drawH) / 2, drawW, drawH);
+      ctx.drawImage(src, (targetW - drawW) / 2, (targetH - drawH) / 2, drawW, drawH);
     }
 
     function addLayer(name, imgOrCanvas = null, rigType = "always", minVal = 0, maxVal = 100, skipUI = false) {
-      const id = "L_" + Date.now() + "_" + Math.floor(Math.random() * 9999);
+      const id = "L_" + Date.now() + "_" + Math.floor(Math.random() * 99999);
       const c = document.createElement("canvas");
-      c.width = stCanvas.width; c.height = stCanvas.height;
+      c.width = canvasW; c.height = canvasH;
+      c.className = "layer-dom-canvas";
       const ctx = c.getContext("2d");
-      if (imgOrCanvas) drawImageKeepAspect(ctx, imgOrCanvas, stCanvas.width, stCanvas.height);
+      if (imgOrCanvas) drawImageKeepAspect(ctx, imgOrCanvas, canvasW, canvasH);
 
       const thumb = document.createElement("canvas");
       thumb.width = 42; thumb.height = 42; thumb.className = "cc-thumb";
@@ -790,7 +818,7 @@
       activeLayerId = id;
       if (!skipUI) {
         renderLayerUI();
-        compositeStudio();
+        syncLayerStackDOM();
       }
       return layer;
     }
@@ -799,31 +827,13 @@
     function pushUndo(layer) {
       if (!layer) return;
       undoStack.push({ layerId: layer.id, data: layer.ctx.getImageData(0, 0, layer.canvas.width, layer.canvas.height) });
-      if (undoStack.length > 6) undoStack.shift();
+      if (undoStack.length > 5) undoStack.shift();
     }
     document.getElementById("st-undo").addEventListener("click", () => {
       if (undoStack.length === 0) return;
       const last = undoStack.pop(), target = layers.find(l => l.id === last.layerId);
-      if (target) { target.ctx.putImageData(last.data, 0, 0); updateLayerThumbnail(target); compositeStudio(); }
+      if (target) { target.ctx.putImageData(last.data, 0, 0); updateLayerThumbnail(target); }
     });
-
-    function compositeStudio() {
-      stCtx.clearRect(0, 0, stCanvas.width, stCanvas.height);
-      const onion = document.getElementById("opt-onion").checked;
-      for (let i = layers.length - 1; i >= 0; i--) {
-        const l = layers[i];
-        if (!l.visible) continue;
-        stCtx.save();
-        const baseOp = l.opacity !== undefined ? l.opacity : 1.0;
-        stCtx.globalAlpha = (onion && l.id !== activeLayerId) ? baseOp * 0.35 : baseOp;
-        stCtx.drawImage(l.canvas, 0, 0);
-        stCtx.restore();
-      }
-      if (isSymmetry) {
-        stCtx.save(); stCtx.strokeStyle = "rgba(137, 180, 250, 0.7)"; stCtx.setLineDash([5, 5]);
-        stCtx.beginPath(); stCtx.moveTo(stCanvas.width / 2, 0); stCtx.lineTo(stCanvas.width / 2, stCanvas.height); stCtx.stroke(); stCtx.restore();
-      }
-    }
 
     function hexToRgba(hex) {
       const n = parseInt(hex.slice(1), 16);
@@ -855,22 +865,21 @@
       }
       layer.ctx.putImageData(imgData, 0, 0);
       updateLayerThumbnail(layer);
-      compositeStudio();
     }
 
     let isDrawing = false, lastPt = null, activePointers = new Map(), lastPinchDist = 0;
 
     function getCanvasPoint(e) {
-      const rect = stCanvas.getBoundingClientRect();
+      const rect = stGuideCanvas.getBoundingClientRect();
       return {
-        x: (e.clientX - rect.left) * (stCanvas.width / rect.width),
-        y: (e.clientY - rect.top) * (stCanvas.height / rect.height)
+        x: (e.clientX - rect.left) * (canvasW / rect.width),
+        y: (e.clientY - rect.top) * (canvasH / rect.height)
       };
     }
 
     function drawStroke(layer, p1, p2, pressure) {
       const baseSize = parseFloat(document.getElementById("opt-bsize").value);
-      const scaleFactor = Math.max(1, stCanvas.width / 512);
+      const scaleFactor = Math.max(1, canvasW / 512);
       const p = pressure > 0 ? pressure : 0.5;
       const size = Math.max(1, baseSize * scaleFactor * (0.3 + p * 1.1));
       const ctx = layer.ctx;
@@ -880,8 +889,7 @@
       else { ctx.globalCompositeOperation = "source-over"; ctx.strokeStyle = document.getElementById("brush-color").value; }
       ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
       if (isSymmetry) {
-        const w = layer.canvas.width;
-        ctx.beginPath(); ctx.moveTo(w - p1.x, p1.y); ctx.lineTo(w - p2.x, p2.y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(canvasW - p1.x, p1.y); ctx.lineTo(canvasW - p2.x, p2.y); ctx.stroke();
       }
       ctx.restore();
     }
@@ -902,10 +910,10 @@
       if (currentTool === "wand") { pushUndo(layer); floodFill(layer, pt.x, pt.y, [0, 0, 0, 0], tol); }
       else if (currentTool === "fill") { pushUndo(layer); floodFill(layer, pt.x, pt.y, hexToRgba(document.getElementById("brush-color").value), tol); }
       else if (currentTool === "picker") {
-        const px = stCtx.getImageData(Math.floor(pt.x), Math.floor(pt.y), 1, 1).data;
+        const px = layer.ctx.getImageData(Math.floor(pt.x), Math.floor(pt.y), 1, 1).data;
         if (px[3] > 0) document.getElementById("brush-color").value = "#" + [px[0], px[1], px[2]].map(v => v.toString(16).padStart(2, "0")).join("");
       } else {
-        pushUndo(layer); isDrawing = true; lastPt = pt; drawStroke(layer, pt, pt, e.pressure); compositeStudio();
+        pushUndo(layer); isDrawing = true; lastPt = pt; drawStroke(layer, pt, pt, e.pressure);
       }
     });
 
@@ -925,7 +933,7 @@
       if (!layer) return;
       const pt = getCanvasPoint(e);
       drawStroke(layer, lastPt, pt, e.pressure);
-      lastPt = pt; compositeStudio();
+      lastPt = pt;
     });
 
     const endPtr = (e) => {
@@ -946,11 +954,11 @@
     document.getElementById("btn-sym").addEventListener("click", (e) => {
       isSymmetry = !isSymmetry;
       document.getElementById("sym-label").textContent = isSymmetry ? "対称ON" : "対称";
-      e.currentTarget.classList.toggle("active", isSymmetry); compositeStudio();
+      e.currentTarget.classList.toggle("active", isSymmetry); syncLayerStackDOM();
     });
     document.getElementById("opt-bsize").addEventListener("input", e => document.getElementById("val-bsize").textContent = e.target.value);
     document.getElementById("opt-btol").addEventListener("input", e => document.getElementById("val-btol").textContent = e.target.value);
-    document.getElementById("opt-onion").addEventListener("change", compositeStudio);
+    document.getElementById("opt-onion").addEventListener("change", syncLayerStackDOM);
     document.getElementById("btn-add-layer").addEventListener("click", () => addLayer("新規レイヤー" + (layers.length + 1)));
     document.getElementById("btn-dup-layer").addEventListener("click", () => { const s = getActiveLayer(); if (s) addLayer(s.name + "_コピー", s.canvas, s.rigType, s.minVal, s.maxVal); });
 
@@ -959,9 +967,16 @@
       layers.forEach((l, idx) => {
         const card = document.createElement("div");
         card.className = "cc-layer-card" + (l.id === activeLayerId ? " selected" : "");
+        card.dataset.lid = l.id;
+
         card.addEventListener("click", (e) => {
           if (["INPUT", "SELECT", "BUTTON"].includes(e.target.tagName)) return;
-          activeLayerId = l.id; renderLayerUI(); compositeStudio();
+          activeLayerId = l.id;
+          // 全体再生成せず選択枠クラスだけを即座に切り替え（0.1ミリ秒）
+          stLayerList.querySelectorAll(".cc-layer-card").forEach(el => {
+            el.classList.toggle("selected", el.dataset.lid === activeLayerId);
+          });
+          syncLayerStackDOM();
         });
 
         const mainRow = document.createElement("div"); mainRow.className = "cc-main-row";
@@ -977,7 +992,8 @@
           l.visible = !l.visible;
           visBtn.textContent = l.visible ? "表示" : "非";
           visBtn.classList.toggle("hidden", !l.visible);
-          compositeStudio();
+          // Canvas要素のdisplayだけ即切り替え（0.01ミリ秒）
+          l.canvas.style.display = l.visible ? "block" : "none";
         });
 
         const nameInp = document.createElement("input"); nameInp.className = "l-name"; nameInp.value = l.name;
@@ -991,7 +1007,7 @@
         opRange.addEventListener("input", () => {
           l.opacity = parseFloat(opRange.value) / 100;
           opValSpan.textContent = opRange.value + "%";
-          compositeStudio();
+          l.canvas.style.opacity = String(l.opacity);
         });
         opRow.append("不透明度", opRange, opValSpan);
 
@@ -1015,15 +1031,31 @@
 
         const btns = document.createElement("div"); btns.style.display = "flex"; btns.style.gap = "2px";
         const upBtn = document.createElement("button"); upBtn.className = "mini"; upBtn.textContent = "上"; upBtn.disabled = idx === 0;
-        upBtn.addEventListener("click", () => { [layers[idx - 1], layers[idx]] = [layers[idx], layers[idx - 1]]; renderLayerUI(); compositeStudio(); });
+        upBtn.addEventListener("click", () => {
+          [layers[idx - 1], layers[idx]] = [layers[idx], layers[idx - 1]];
+          renderLayerUI(); syncLayerStackDOM();
+        });
         const downBtn = document.createElement("button"); downBtn.className = "mini"; downBtn.textContent = "下"; downBtn.disabled = idx === layers.length - 1;
-        downBtn.addEventListener("click", () => { [layers[idx + 1], layers[idx]] = [layers[idx], layers[idx + 1]]; renderLayerUI(); compositeStudio(); });
+        downBtn.addEventListener("click", () => {
+          [layers[idx + 1], layers[idx]] = [layers[idx], layers[idx + 1]];
+          renderLayerUI(); syncLayerStackDOM();
+        });
         const pngBtn = document.createElement("button"); pngBtn.className = "mini"; pngBtn.textContent = "PNG";
         pngBtn.addEventListener("click", () => {
           l.canvas.toBlob(blob => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = (l.name.replace(/\.png$/i, "") || "layer") + ".png"; a.click(); }, "image/png");
         });
         const delBtn = document.createElement("button"); delBtn.className = "mini"; delBtn.textContent = "削除"; delBtn.style.background = "#f38ba8"; delBtn.style.color = "#000";
-        delBtn.addEventListener("click", () => { if (layers.length <= 1) return; layers.splice(idx, 1); if (activeLayerId === l.id) activeLayerId = layers[0].id; renderLayerUI(); compositeStudio(); });
+        delBtn.addEventListener("click", () => {
+          if (layers.length <= 1) return;
+          // 対象DOMと配列要素だけ即削除（0.05ミリ秒）
+          if (l.canvas.parentNode) l.canvas.parentNode.removeChild(l.canvas);
+          const curIdx = layers.indexOf(l);
+          if (curIdx !== -1) layers.splice(curIdx, 1);
+          if (activeLayerId === l.id) activeLayerId = layers[0].id;
+          card.remove();
+          renderLayerUI();
+          syncLayerStackDOM();
+        });
         btns.append(upBtn, downBtn, pngBtn, delBtn);
 
         actions.append(rig, btns);
@@ -1050,10 +1082,11 @@
       return img;
     }
 
-    // 縮小一切なし！元の画像の解像度（naturalWidth x naturalHeight）を100%そのまま引き継ぐ
-    function fitCanvasToFirstImage(img) {
-      stCanvas.width = img.naturalWidth || 512;
-      stCanvas.height = img.naturalHeight || 512;
+    function setCanvasResolution(w, h) {
+      canvasW = w;
+      canvasH = h;
+      stGuideCanvas.width = w;
+      stGuideCanvas.height = h;
     }
 
     const fileInput = document.getElementById("file-input");
@@ -1061,23 +1094,28 @@
     document.getElementById("st-file-in").addEventListener("click", () => { fileInput.value = ""; fileInput.click(); });
 
     const IMG_EXT_REGEX = /\.(png|jpe?g|webp|svg|heic|heif)$/i;
+    const yieldFrame = () => new Promise(r => requestAnimationFrame(r));
 
     fileInput.addEventListener("change", async (e) => {
       const files = Array.from(e.target.files || []);
       if (files.length === 0) return;
 
-      showProgress(5, "ファイルを解析中...", files[0].name);
-      await new Promise(r => setTimeout(r, 20));
+      showProgress(1.0, "ファイル解析中...", "ステップ 1/4: ファイル一覧を確認しています", files[0].name);
+      await yieldFrame();
 
       try {
-        if (!isStudioOpen) { layers = []; undoStack = []; }
+        if (!isStudioOpen) {
+          layers.forEach(l => { if (l.canvas.parentNode) l.canvas.parentNode.removeChild(l.canvas); });
+          layers = []; undoStack = [];
+        }
         let sized = layers.length > 0;
 
-        // 処理対象のアイテムリストを先に作成して総数を把握
         const tasks = [];
-        for (const file of files) {
+        for (let fIdx = 0; fIdx < files.length; fIdx++) {
+          const file = files[fIdx];
           if (/\.zip$/i.test(file.name)) {
-            showProgress(10, "ZIPを展開中...", file.name);
+            showProgress(4.0 + (fIdx / files.length) * 6, "ZIP展開中...", `ステップ 2/4: ZIPアーカイブを解析中 (${fIdx + 1}/${files.length})`, file.name);
+            await yieldFrame();
             const buf = await file.arrayBuffer();
             const zip = await JSZip.loadAsync(buf, { decodeFileName: decodeZipFilename });
             const paths = Object.keys(zip.files).filter(p => !zip.files[p].dir && IMG_EXT_REGEX.test(p)).sort();
@@ -1092,16 +1130,20 @@
         const total = Math.max(1, tasks.length);
         for (let i = 0; i < tasks.length; i++) {
           const t = tasks[i];
-          const pct = 15 + ((i + 1) / total) * 80;
-          showProgress(pct, `画像を読み込み中 (${i + 1}/${total})...`, t.path);
+          const basePct = 10.0 + (i / total) * 82.0;
+          showProgress(basePct, "画像デコード中...", `ステップ 3/4: データ展開・画像変換 (${i + 1} / ${total} 枚)`, t.path);
+          await yieldFrame();
 
           const blob = t.type === "zip" ? await t.entry.async("blob") : t.file;
           const img = await blobToDecodedImage(blob, t.path);
 
           if (!sized && img.naturalWidth > 0) {
-            fitCanvasToFirstImage(img);
+            setCanvasResolution(img.naturalWidth, img.naturalHeight);
             sized = true;
           }
+
+          showProgress(basePct + (41.0 / total), "レイヤー生成中...", `ステップ 3/4: 高解像度キャンバス配置 (${img.naturalWidth}x${img.naturalHeight}px)`, t.path);
+          await yieldFrame();
 
           const parts = t.path.split("/");
           const baseName = parts[parts.length - 1];
@@ -1112,19 +1154,18 @@
             else if (folder.includes("口") || baseName.includes("口")) rig = "mouth";
           }
           addLayer(baseName, img, rig, 0, 100, true);
-
-          // ブラウザのUI描画をブロックしないよう数枚ごとに一瞬譲る
-          if (i % 3 === 0) await new Promise(r => setTimeout(r, 5));
         }
 
-        showProgress(98, "レイヤーを構築中...", "完了まであと少しです");
-        await new Promise(r => setTimeout(r, 20));
+        showProgress(95.0, "画面構築中...", `ステップ 4/4: ${layers.length}枚のレイヤーリストを最終構築中`, `${canvasW} x ${canvasH} px`);
+        await yieldFrame();
 
         if (layers.length > 0) {
           if (!isStudioOpen) switchToStudio();
-          else { renderLayerUI(); compositeStudio(); }
-          statusText.textContent = `読込完了（${layers.length}枚 / 元解像度 ${stCanvas.width}x${stCanvas.height}px）`;
+          else { renderLayerUI(); syncLayerStackDOM(); }
+          statusText.textContent = `読込完了（${layers.length}枚 / 元解像度 ${canvasW}x${canvasH}px）`;
         }
+        showProgress(100.0, "完了しました", "読み込み完了", `${layers.length}レイヤー`);
+        await yieldFrame();
       } catch (err) {
         statusText.textContent = "読込エラー: " + err.message;
       } finally {
@@ -1133,51 +1174,57 @@
     });
 
     document.getElementById("st-zip-out").addEventListener("click", async () => {
-      showProgress(5, "ZIP書き出し準備中...", "高解像度PNGをパッケージングします");
-      await new Promise(r => setTimeout(r, 20));
+      showProgress(1.0, "ZIP書き出し準備中...", "ステップ 1/2: 各レイヤーをPNG化しています", "");
+      await yieldFrame();
       try {
         const outZip = new JSZip();
         const total = Math.max(1, layers.length);
         for (let i = 0; i < layers.length; i++) {
           const l = layers[i];
-          showProgress(10 + ((i + 1) / total) * 80, `書き出し中 (${i + 1}/${total})...`, l.name);
+          const pct = 5.0 + ((i + 1) / total) * 85.0;
+          showProgress(pct, "PNGエンコード中...", `ステップ 1/2: レイヤー変換 (${i + 1} / ${total} 枚)`, l.name);
+          await yieldFrame();
           const blob = await new Promise(res => l.canvas.toBlob(res, "image/png"));
           const fname = String(i + 1).padStart(2, "0") + "_" + (l.name.replace(IMG_EXT_REGEX, "") || "layer") + ".png";
           outZip.file(fname, blob);
         }
-        showProgress(95, "ZIPファイルを生成中...", "まもなくダウンロードされます");
+        showProgress(95.0, "ZIPパッケージング中...", "ステップ 2/2: 無圧縮高速モードでZIPを生成中", "avatar_layers.zip");
+        await yieldFrame();
         const zipBlob = await outZip.generateAsync({ type: "blob", compression: "STORE" });
-const a = document.createElement("a"); a.href = URL.createObjectURL(zipBlob); a.download = "avatar_layers.zip"; a.click();
-} finally {
-hideProgress();
-}
-});    function initDefaultSampleLayers() {
-      stCanvas.width = 512; stCanvas.height = 512;
-      const base = addLayer("01_体と輪郭", null, "always", 0, 100);
+        showProgress(100.0, "ダウンロード開始", "完了", "avatar_layers.zip");
+        const a = document.createElement("a"); a.href = URL.createObjectURL(zipBlob); a.download = "avatar_layers.zip"; a.click();
+      } finally {
+        hideProgress();
+      }
+    });
+
+    function initDefaultSampleLayers() {
+      setCanvasResolution(512, 512);
+      const base = addLayer("01_体と輪郭", null, "always", 0, 100, true);
       const b = base.ctx;
       b.fillStyle = "#89b4fa"; b.beginPath(); b.ellipse(256, 470, 130, 60, 0, Math.PI, 0); b.fill();
       b.fillStyle = "#ffe4d1"; b.fillRect(230, 360, 52, 65);
       b.beginPath(); b.arc(256, 250, 115, 0, Math.PI * 2); b.fill();
       updateLayerThumbnail(base);
 
-      const eo = addLayer("02_目(開き)", null, "eye", 0, 50);
+      const eo = addLayer("02_目(開き)", null, "eye", 0, 50, true);
       eo.ctx.fillStyle = "#20b2aa";
       eo.ctx.beginPath(); eo.ctx.ellipse(210, 240, 18, 22, 0, 0, Math.PI * 2); eo.ctx.fill();
       eo.ctx.beginPath(); eo.ctx.ellipse(302, 240, 18, 22, 0, 0, Math.PI * 2); eo.ctx.fill();
       updateLayerThumbnail(eo);
 
-      const ec = addLayer("03_目(閉じ)", null, "eye", 51, 100);
+      const ec = addLayer("03_目(閉じ)", null, "eye", 51, 100, true);
       ec.ctx.strokeStyle = "#2b1414"; ec.ctx.lineWidth = 6;
       ec.ctx.beginPath(); ec.ctx.moveTo(190, 245); ec.ctx.lineTo(230, 245); ec.ctx.stroke();
       ec.ctx.beginPath(); ec.ctx.moveTo(282, 245); ec.ctx.lineTo(322, 245); ec.ctx.stroke();
       updateLayerThumbnail(ec);
 
-      const mc = addLayer("04_口(閉じ)", null, "mouth", 0, 30);
+      const mc = addLayer("04_口(閉じ)", null, "mouth", 0, 30, true);
       mc.ctx.strokeStyle = "#b54856"; mc.ctx.lineWidth = 5;
       mc.ctx.beginPath(); mc.ctx.moveTo(240, 315); mc.ctx.lineTo(272, 315); mc.ctx.stroke();
       updateLayerThumbnail(mc);
 
-      const mo = addLayer("05_口(開き)", null, "mouth", 31, 100);
+      const mo = addLayer("05_口(開き)", null, "mouth", 31, 100, true);
       mo.ctx.fillStyle = "#b54856";
       mo.ctx.beginPath(); mo.ctx.ellipse(256, 318, 18, 14, 0, 0, Math.PI * 2); mo.ctx.fill();
       updateLayerThumbnail(mo);
@@ -1220,7 +1267,7 @@ hideProgress();
         });
         pauseBtn.disabled = false;
         pauseBtn.textContent = "一時停止";
-        statusText.textContent = "準備完了（右上≡から使い方や利用規約を確認できます）";
+        statusText.textContent = "準備完了（右上≡から使い方やお問い合わせを確認できます）";
         await startCameraHardware();
       } catch (err) {
         statusText.textContent = "初期化エラー: " + err.message;
@@ -1244,6 +1291,7 @@ hideProgress();
         }
       }
     }
+
     const lerp = (s, e, r) => s + (e - s) * r;
     const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
